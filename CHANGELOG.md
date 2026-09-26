@@ -2,6 +2,7 @@
 
 ## 0.1.0 — 2026-09-26
 
+- Publishes the initial preview from its own Git repository for installation and future updates through the God catalogue. Native input, final rendered output and complete Editor UI acceptance remain pending; see `Documentation~/Validation.md`.
 - Introduces independently installable UI Foundations with God as its only required Geurts brick.
 - Adds UI Toolkit screen stacks, transactional replacement, modal dialogs, focus restoration and disposable button/toggle/slider bindings.
 - Adds editable main/pause/confirmation templates, Inspector button/layout/action authoring and game-owned action channels.
