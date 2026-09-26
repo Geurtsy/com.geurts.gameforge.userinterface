@@ -2,11 +2,11 @@
 
 Use an isolated Unity 6000.3 project with God 0.12.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0.
 
-## Draft checkpoint — 26 September 2026
+## Initial preview checkpoint — 26 September 2026
 
-Version 0.1.0 is an unreleased draft. The final source snapshot, including the initial EventSystem focus hookup and dropdown contrast changes, passed **37/37 EditMode tests and 7/7 PlayMode tests**, with zero failures or skipped tests. This includes two late-panel focus/ownership regressions and the actual native dropdown-tree theme regression. The suites completed at 04:31:30 UTC and 04:31:59 UTC respectively.
+Version 0.1.0 is the initial catalogue preview from the standalone package repository. Catalogue availability is distinct from completion of the native acceptance gates below. The final source snapshot, including the initial EventSystem focus hookup and dropdown contrast changes, passed **37/37 EditMode tests and 7/7 PlayMode tests**, with zero failures or skipped tests. This includes two late-panel focus/ownership regressions and the actual native dropdown-tree theme regression. The suites completed at 04:31:30 UTC and 04:31:59 UTC respectively.
 
-The isolated fixture records this snapshot in `Evidence/UnattendedFinalSource.json`: base commit `37f54f8a8f5cc882421aa50a5ffa24be88ab2d8a` plus local changes, 81 tracked Runtime/Editor/Tests/package files, and inventory SHA-256 `A44AB172F6321FEC4BADB0233CD399ABDF31A3F1CE72021EBBE1D0AFF341217F`. This identifies tested local source; it is not a released Git pin.
+The isolated fixture records this snapshot in `Evidence/UnattendedFinalSource.json`: base commit `37f54f8a8f5cc882421aa50a5ffa24be88ab2d8a` plus local changes, 81 tracked Runtime/Editor/Tests/package files, and inventory SHA-256 `A44AB172F6321FEC4BADB0233CD399ABDF31A3F1CE72021EBBE1D0AFF341217F`. That source was committed as `671527db8d3a2995e0e1dc907817afbd72b56898` and merged through [PR #1](https://github.com/Geurtsy/com.geurts.gameforge.userinterface/pull/1). Only release documentation changed afterward; the catalogue selects the final immutable release commit.
 
 The same unchanged source inventory compiled successfully into Windows Standalone64 Mono (`Mono2x`) and IL2CPP players, each with **zero reported build errors or warnings**. Both actual build reports record High managed stripping and development mode disabled. The builds ran unattended with `-batchmode -nographics`; results are recorded in `Evidence/MonoBuild.txt` and `Evidence/IL2CPPBuild.txt`. Neither final player was launched. Runtime and rendered acceptance of these final builds remain pending.
 
@@ -20,7 +20,7 @@ Earlier evidence applies to the source before the final dropdown contrast adjust
 | Windows Mono | Build succeeded with zero reported build errors or warnings. Four separate player phases passed 45, 11, 13 and 8 checks (77 total), covering immediate saves, process restart, Reset, custom authored screens and paused simulation. |
 | Rendered layout | Captures at 1280×720 and 640×480 supported main/pause/dialog/Appearance layout review. Dropdown captures exposed unreadable contrast and arrow visibility, addressed by the subsequent source fix. |
 
-The player harness injects synthetic Input System mouse and directional/submit/cancel keyboard state through the real runtime UI. It does not establish physical-device or OS Tab/Shift+Tab acceptance. The final dropdown appearance has not been rechecked in a rendered player, and the updated initial keyboard hookup has not completed manual OS-input acceptance. Interactive validation is stopped; these gates remain open. No final player runtime, complete native Editor UI, release or consumer-installation pass is claimed.
+The player harness injects synthetic Input System mouse and directional/submit/cancel keyboard state through the real runtime UI. It does not establish physical-device or OS Tab/Shift+Tab acceptance. The final dropdown appearance has not been rechecked in a rendered player, and the updated initial keyboard hookup has not completed manual OS-input acceptance. Interactive validation is stopped; these gates remain open. No final player runtime, complete native Editor UI, full acceptance or consumer-installation pass is claimed.
 
 ## Repeatable package suites
 
