@@ -18,9 +18,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         [BrickEditorMenu(UserInterfaceBrick.PackageId)]
         public static void Open()
         {
-            var window = GetWindow<UserInterfaceWindow>();
-            window.titleContent = new GUIContent("UI Foundations");
-            window.minSize = new Vector2(300, 300);
+            var window = ForgeEditorTheme.OpenWindow<UserInterfaceWindow>(new Vector2(300, 300), "UI Foundations");
             window.Show();
         }
 

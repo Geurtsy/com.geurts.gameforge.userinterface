@@ -1,4 +1,4 @@
-# Menu authoring — 0.1.1
+# Menu authoring — 0.1.2
 
 `MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` and the Editor window's template button create the same project-owned assets and prefab. The destination must be a new folder. Creation does not edit an open scene or Build Profile.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 — 2026-09-26
+
+- Open new UI Foundations Editor windows at a larger shared size, fitted to the main Unity Editor where the 300 × 300 minimum permits; retain existing windows and docking.
+- Require God 0.14.0 for its shared Editor window opener. Runtime menus, input, appearance and authoring behavior are unchanged; prior preview acceptance limits still apply.
+
 ## 0.1.1 — 2026-09-26
 
 - Fixes selected Heading, Body and Button fonts being hidden by Unity's inherited font definition. Approved fonts now reach the effective text font, including nested labels and native control text.

@@ -1,6 +1,6 @@
-# Validation — 0.1.1
+# Validation — 0.1.2
 
-Use an isolated Unity 6000.3 project with God 0.12.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0.
+Use an isolated Unity 6000.3 project with God 0.14.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0. The historical runtime checkpoints below used God 0.12.0 and do not establish the 0.1.2 window-sizing change.
 
 ## Font correction — 0.1.1, 26 September 2026
 
