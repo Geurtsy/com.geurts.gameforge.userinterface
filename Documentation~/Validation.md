@@ -1,12 +1,22 @@
-# Validation — 0.1.0
+# Validation — 0.1.1
 
 Use an isolated Unity 6000.3 project with God 0.12.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0.
+
+## Font correction — 0.1.1, 26 September 2026
+
+Four new runtime-panel regressions failed against the original font application: Unity continued resolving the inherited font definition instead of the chosen or developer-default font. After the correction, **37/37 EditMode and 11/11 PlayMode tests passed**, with zero failed or skipped tests.
+
+The regressions verify effective font resolution and changed glyph widths for Heading, Body and Button, nested labels and native dropdown text, Body-only selection, Default, Reset and developer-default changes. Test-only Courier New and Times New Roman fonts provide distinct measurements in the Windows fixture; product choices still use developer-approved imported assets. The tests run on a real `UIDocument` panel in hidden batch mode, without desktop input, screenshots or player launches. Results are recorded in `Evidence/FontRegressionBefore.xml`, `Evidence/FontFixEditMode.xml` and `Evidence/FontFixPlayMode.xml`.
+
+The frozen source inventory is recorded in `Evidence/FontFixSource.json`: 81 source/package/test files, SHA-256 `3A8A39EF012E53EC25249DA6BA018EA56D126DB6FA6B198272F33484AC8D8203`. These automated checks establish the font correction within their tested scope; the native acceptance gates listed below remain open.
+
+The same source also built Windows Standalone64 Mono and IL2CPP players with High managed stripping, development mode disabled, and zero reported build errors or warnings. Both builds used hidden `-batchmode -nographics`; neither player was launched. Reports are `Evidence/FontFixMonoBuild.txt` and `Evidence/FontFixIL2CPPBuild.txt`.
 
 ## Initial preview checkpoint — 26 September 2026
 
 Version 0.1.0 is the initial catalogue preview from the standalone package repository. Catalogue availability is distinct from completion of the native acceptance gates below. The final source snapshot, including the initial EventSystem focus hookup and dropdown contrast changes, passed **37/37 EditMode tests and 7/7 PlayMode tests**, with zero failures or skipped tests. This includes two late-panel focus/ownership regressions and the actual native dropdown-tree theme regression. The suites completed at 04:31:30 UTC and 04:31:59 UTC respectively.
 
-The isolated fixture records this snapshot in `Evidence/UnattendedFinalSource.json`: base commit `37f54f8a8f5cc882421aa50a5ffa24be88ab2d8a` plus local changes, 81 tracked Runtime/Editor/Tests/package files, and inventory SHA-256 `A44AB172F6321FEC4BADB0233CD399ABDF31A3F1CE72021EBBE1D0AFF341217F`. That source was committed as `671527db8d3a2995e0e1dc907817afbd72b56898` and merged through [PR #1](https://github.com/Geurtsy/com.geurts.gameforge.userinterface/pull/1). Only release documentation changed afterward; the catalogue selects the final immutable release commit.
+The isolated fixture records this snapshot in `Evidence/UnattendedFinalSource.json`: base commit `37f54f8a8f5cc882421aa50a5ffa24be88ab2d8a` plus local changes, 81 tracked Runtime/Editor/Tests/package files, and inventory SHA-256 `A44AB172F6321FEC4BADB0233CD399ABDF31A3F1CE72021EBBE1D0AFF341217F`. That source was committed as `671527db8d3a2995e0e1dc907817afbd72b56898` and merged through [PR #1](https://github.com/Geurtsy/com.geurts.gameforge.userinterface/pull/1). Only release documentation changed before the initial 0.1.0 publication; later corrections have their own checkpoints above.
 
 The same unchanged source inventory compiled successfully into Windows Standalone64 Mono (`Mono2x`) and IL2CPP players, each with **zero reported build errors or warnings**. Both actual build reports record High managed stripping and development mode disabled. The builds ran unattended with `-batchmode -nographics`; results are recorded in `Evidence/MonoBuild.txt` and `Evidence/IL2CPPBuild.txt`. Neither final player was launched. Runtime and rendered acceptance of these final builds remain pending.
 

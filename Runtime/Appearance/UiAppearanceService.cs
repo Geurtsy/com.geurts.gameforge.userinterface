@@ -55,7 +55,7 @@ namespace Geurts.GameForge.UserInterface
             return choice != null ? choice.Color : definition != null && UiTheme.Finite(definition.DefaultColor) ? definition.DefaultColor : UiTheme.DefaultColor(role);
         }
 
-        /// <summary>Resolves a font asset; null means inherit the panel's runtime theme.</summary>
+        /// <summary>Resolves a font asset; null retains the existing stylesheet and panel font cascade.</summary>
         public Font GetFont(UI_FONT_ROLE role)
         {
             var definition = Theme.FindFont(role);
@@ -129,8 +129,7 @@ namespace Geurts.GameForge.UserInterface
             ThrowIfDisposed();
             if (root == null) throw new ArgumentNullException(nameof(root));
             root.style.color = GetColor(UI_COLOR_ROLE.TEXT);
-            SetFont(root, GetFont(UI_FONT_ROLE.BODY));
-            ApplyTree(root);
+            ApplyTree(root, UI_FONT_ROLE.BODY);
         }
 
         /// <summary>Releases all tree subscriptions and the developer theme notification. It never saves or changes asset data.</summary>
@@ -252,8 +251,11 @@ namespace Geurts.GameForge.UserInterface
                 catch (Exception error) { ForgeLog.Exception(error, Theme, "UserInterface"); }
         }
 
-        private void ApplyTree(VisualElement element)
+        private void ApplyTree(VisualElement element, UI_FONT_ROLE fontRole)
         {
+            if (element.ClassListContains("ggf-heading")) fontRole = UI_FONT_ROLE.HEADING;
+            else if (element is Button || element.ClassListContains("ggf-button")) fontRole = UI_FONT_ROLE.BUTTON;
+            else if (element.ClassListContains("ggf-body")) fontRole = UI_FONT_ROLE.BODY;
             bool control = IsControl(element);
             var focused = element.panel?.focusController?.focusedElement as VisualElement;
             bool focus = focused != null && (focused == element || element.parent == focused);
@@ -276,16 +278,16 @@ namespace Geurts.GameForge.UserInterface
             else if (element is TextElement || control) element.style.color = GetColor(InheritedTextRole(element));
             if (element.ClassListContains("ggf-border")) SetBorders(element, GetColor(UI_COLOR_ROLE.BORDER));
             if (element.ClassListContains("ggf-focus")) SetBorders(element, GetColor(UI_COLOR_ROLE.FOCUS));
-            if (element.ClassListContains("ggf-heading")) SetFont(element, GetFont(UI_FONT_ROLE.HEADING));
-            else if (element is Button || element.ClassListContains("ggf-button")) SetFont(element, GetFont(UI_FONT_ROLE.BUTTON));
-            else if (element.ClassListContains("ggf-body")) SetFont(element, GetFont(UI_FONT_ROLE.BODY));
+            // Apply at text leaves so native control styles cannot mask a role's font and Body
+            // does not become the inherited default for unrelated Heading and Button roles.
+            if (element is TextElement) SetFont(element, GetFont(fontRole));
             if (element.ClassListContains(DropdownField.arrowUssClassName) || element.ClassListContains(GenericDropdownMenu.checkmarkUssClassName))
                 element.style.unityBackgroundImageTintColor = GetColor(UI_COLOR_ROLE.TEXT);
             if (element.ClassListContains(GenericDropdownMenu.separatorUssClassName)) element.style.backgroundColor = GetColor(UI_COLOR_ROLE.BORDER);
             if (element.ClassListContains("unity-toggle__checkmark")) element.style.unityBackgroundImageTintColor = GetColor(UI_COLOR_ROLE.ACCENT);
             if (element.ClassListContains("unity-base-slider__dragger") || element.ClassListContains("unity-base-slider__dragger-border")) element.style.backgroundColor = GetColor(UI_COLOR_ROLE.ACCENT);
             if (element.ClassListContains("unity-base-slider__tracker")) element.style.backgroundColor = GetColor(UI_COLOR_ROLE.BORDER);
-            for (int i = 0; i < element.hierarchy.childCount; i++) ApplyTree(element.hierarchy[i]);
+            for (int i = 0; i < element.hierarchy.childCount; i++) ApplyTree(element.hierarchy[i], fontRole);
         }
 
         private static bool IsControl(VisualElement element) => element is Button || element.ClassListContains("ggf-control") ||
@@ -305,7 +307,11 @@ namespace Geurts.GameForge.UserInterface
 
         private static void SetFont(VisualElement element, Font font)
         {
-            element.style.unityFontDefinition = StyleKeyword.Null;
+            // Unity resolves font definitions before the legacy Font property. Null removes
+            // both overrides on Default/Reset, allowing the authored USS cascade to resume.
+            element.style.unityFontDefinition = font
+                ? new StyleFontDefinition(FontDefinition.FromFont(font))
+                : new StyleFontDefinition(StyleKeyword.Null);
             element.style.unityFont = font ? new StyleFont(font) : new StyleFont(StyleKeyword.Null);
         }
 

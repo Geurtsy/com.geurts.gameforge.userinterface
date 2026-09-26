@@ -1,7 +1,10 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
+using Geurts.GameForge.God;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -10,6 +13,183 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface.Tests
 {
+    /// <summary>Exercises effective text fonts on a runtime panel without desktop input or player launches.</summary>
+    public sealed class FontAppearancePlayModeTests
+    {
+        private const string SampleText = "WWW iii MMM 111 Font choice";
+        private GameObject _owner;
+        private PanelSettings _panel;
+        private UiTheme _theme;
+        private UiAppearanceService _service;
+        private IDisposable _attachment;
+        private VisualElement _root;
+        private Font _panelFont, _choiceFont, _defaultFont;
+        private string _directory;
+
+        /// <summary>Creates an owned runtime panel and a conflicting inherited font definition.</summary>
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            _directory = Path.Combine(Path.GetTempPath(), "ForgeUiFontTest-" + Guid.NewGuid().ToString("N"));
+            _panelFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            // Test-only fonts distinguish measured glyph widths; production choices remain imported assets.
+            _choiceFont = Font.CreateDynamicFontFromOSFont("Courier New", 24);
+            _defaultFont = Font.CreateDynamicFontFromOSFont("Times New Roman", 24);
+            Assert.That(_panelFont && _choiceFont && _defaultFont, Is.True);
+            _theme = ScriptableObject.CreateInstance<UiTheme>();
+            ConfigureFonts(null, null, null);
+            _service = new UiAppearanceService(_theme, new BrickSettingsStore(_directory));
+            _panel = ScriptableObject.CreateInstance<PanelSettings>();
+            _owner = new GameObject("UI Foundations font regression panel");
+            var document = _owner.AddComponent<UIDocument>();
+            document.panelSettings = _panel;
+            var cascade = new VisualElement();
+            cascade.style.unityFontDefinition = FontDefinition.FromFont(_panelFont);
+            cascade.style.fontSize = 24;
+            document.rootVisualElement.Add(cascade);
+            _root = new VisualElement();
+            cascade.Add(_root);
+            yield return null;
+            Assert.That(_root.panel, Is.Not.Null, "These checks require an actual runtime panel.");
+        }
+
+        /// <summary>Releases only test-owned assets, subscriptions, panel and temporary preferences.</summary>
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            _attachment?.Dispose();
+            _service?.Dispose();
+            foreach (UnityEngine.Object owned in new UnityEngine.Object[] { _owner, _panel, _theme, _choiceFont, _defaultFont })
+                if (owned) UnityEngine.Object.Destroy(owned);
+            if (!string.IsNullOrEmpty(_directory) && Directory.Exists(_directory)) Directory.Delete(_directory, true);
+            yield return null;
+        }
+
+        /// <summary>Each role must replace the inherited font definition and change actual text measurement immediately.</summary>
+        [UnityTest]
+        public IEnumerator FontChoicesOverrideInheritedDefinitionForEveryRole()
+        {
+            var heading = AddText(_root, "ggf-heading");
+            var body = AddText(_root, "ggf-body");
+            var button = new Button { text = SampleText };
+            _root.Add(button);
+            _attachment = _service.Attach(_root);
+            yield return null;
+            var roles = new[] { UI_FONT_ROLE.HEADING, UI_FONT_ROLE.BODY, UI_FONT_ROLE.BUTTON };
+            var texts = new TextElement[] { heading, body, button };
+            var baselineWidths = new[] { Measure(heading), Measure(body), Measure(button) };
+            for (int i = 0; i < roles.Length; i++)
+            {
+                Assert.That(_service.SetFontChoice(roles[i], "approved"), Is.True, _service.LastError);
+                yield return null;
+                AssertEffectiveFont(texts[i], _choiceFont, roles[i] + " choice");
+                Assert.That(Mathf.Abs(Measure(texts[i]) - baselineWidths[i]), Is.GreaterThan(1f), roles[i] + " must change measured glyph widths, not only stored selection.");
+            }
+        }
+
+        /// <summary>Native nested text inherits its semantic role even when that child already defines a font.</summary>
+        [UnityTest]
+        public IEnumerator FontChoicesReachNestedNativeTextAndRespectRoleBoundaries()
+        {
+            var headingContainer = new VisualElement(); headingContainer.AddToClassList("ggf-heading"); _root.Add(headingContainer);
+            var heading = AddText(headingContainer, null);
+            var bodyContainer = new VisualElement(); bodyContainer.AddToClassList("ggf-body"); _root.Add(bodyContainer);
+            var dropdown = new DropdownField("Body field", new List<string> { SampleText }, 0);
+            bodyContainer.Add(dropdown);
+            var bodyText = dropdown.Q<TextElement>(className: "unity-base-popup-field__text");
+            Assert.That(bodyText, Is.Not.Null, "Verify native control structure before testing its font.");
+            bodyText.style.unityFontDefinition = FontDefinition.FromFont(_panelFont);
+            var button = new Button { text = SampleText }; bodyContainer.Add(button);
+            var buttonText = AddText(button, null);
+            buttonText.style.unityFontDefinition = FontDefinition.FromFont(_panelFont);
+            var explicitHeading = AddText(button, "ggf-heading");
+            _attachment = _service.Attach(_root);
+            Assert.That(_service.SetFontChoice(UI_FONT_ROLE.HEADING, "approved"), Is.True);
+            Assert.That(_service.SetFontChoice(UI_FONT_ROLE.BODY, "approved"), Is.True);
+            Assert.That(_service.SetFontChoice(UI_FONT_ROLE.BUTTON, "approved"), Is.True);
+            yield return null;
+            foreach (var text in new[] { heading, bodyText, buttonText, explicitHeading }) AssertEffectiveFont(text, _choiceFont, text.name);
+            Assert.That(_service.SetFontChoice(UI_FONT_ROLE.HEADING, string.Empty), Is.True);
+            yield return null;
+            AssertEffectiveFont(heading, _panelFont, "Heading Default");
+            AssertEffectiveFont(explicitHeading, _choiceFont, "Null nested Heading resumes the selected Button's normal inherited cascade");
+            AssertEffectiveFont(buttonText, _choiceFont, "Unchanged Button selection");
+            AssertEffectiveFont(bodyText, _choiceFont, "Unchanged Body selection");
+        }
+
+        /// <summary>A Body-only choice must leave null Heading and Button defaults on the panel font.</summary>
+        [UnityTest]
+        public IEnumerator BodyChoiceDoesNotReplaceNullHeadingOrButtonDefaults()
+        {
+            var heading = AddText(_root, "ggf-heading");
+            var body = AddText(_root, null);
+            var button = new Button { text = SampleText }; _root.Add(button);
+            var nestedButton = AddText(button, null);
+            _attachment = _service.Attach(_root);
+            Assert.That(_service.SetFontChoice(UI_FONT_ROLE.BODY, "approved"), Is.True);
+            yield return null;
+            AssertEffectiveFont(body, _choiceFont, "Unclassified text uses Body");
+            AssertEffectiveFont(heading, _panelFont, "Null Heading retains panel font");
+            AssertEffectiveFont(button, _panelFont, "Null Button retains panel font");
+            AssertEffectiveFont(nestedButton, _panelFont, "Nested null Button retains panel font");
+        }
+
+        /// <summary>Default selection and Reset restore current developer fonts, including null roles beside a non-null Body.</summary>
+        [UnityTest]
+        public IEnumerator DefaultAndResetRestoreCurrentDeveloperFontDefinitions()
+        {
+            ConfigureFonts(null, _defaultFont, null);
+            var heading = AddText(_root, "ggf-heading");
+            var body = AddText(_root, "ggf-body");
+            var button = new Button { text = SampleText }; _root.Add(button);
+            _attachment = _service.Attach(_root);
+            foreach (UI_FONT_ROLE role in Enum.GetValues(typeof(UI_FONT_ROLE))) Assert.That(_service.SetFontChoice(role, "approved"), Is.True);
+            yield return null;
+            Assert.That(_service.SetFontChoice(UI_FONT_ROLE.BODY, string.Empty), Is.True);
+            yield return null;
+            AssertEffectiveFont(body, _defaultFont, "Body Default");
+            AssertEffectiveFont(heading, _choiceFont, "Heading remains selected");
+            Assert.That(_service.Reset(), Is.True);
+            yield return null;
+            AssertEffectiveFont(heading, _panelFont, "Reset null Heading");
+            AssertEffectiveFont(body, _defaultFont, "Reset authored Body");
+            AssertEffectiveFont(button, _panelFont, "Reset null Button");
+            ConfigureFonts(_defaultFont, null, _defaultFont);
+            yield return null;
+            AssertEffectiveFont(heading, _defaultFont, "Updated developer Heading");
+            AssertEffectiveFont(body, _panelFont, "Updated developer null Body");
+            AssertEffectiveFont(button, _defaultFont, "Updated developer Button");
+        }
+
+        private void ConfigureFonts(Font heading, Font body, Font button)
+        {
+            _theme.Configure("font-regression", Array.Empty<UiColorRole>(), new[]
+            {
+                new UiFontRole(UI_FONT_ROLE.HEADING, heading, true, new UiFontChoice("approved", "Approved", _choiceFont)),
+                new UiFontRole(UI_FONT_ROLE.BODY, body, true, new UiFontChoice("approved", "Approved", _choiceFont)),
+                new UiFontRole(UI_FONT_ROLE.BUTTON, button, true, new UiFontChoice("approved", "Approved", _choiceFont))
+            });
+        }
+
+        private static Label AddText(VisualElement parent, string roleClass)
+        {
+            var text = new Label(SampleText) { name = roleClass ?? "nested-text" };
+            if (roleClass != null) text.AddToClassList(roleClass);
+            parent.Add(text);
+            return text;
+        }
+
+        private static void AssertEffectiveFont(TextElement element, Font expected, string reason)
+        {
+            var definition = element.resolvedStyle.unityFontDefinition;
+            var actual = definition.fontAsset ? definition.fontAsset.sourceFontFile : definition.font ? definition.font : element.resolvedStyle.unityFont;
+            Assert.That(actual, Is.SameAs(expected), reason + ": resolve the definition that Unity text generation prioritizes.");
+            Assert.That(Measure(element), Is.GreaterThan(0f), reason + ": text must remain measurable.");
+        }
+
+        private static float Measure(TextElement element) => element.MeasureTextSize(SampleText, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
+    }
+
     public sealed class HostRefreshPlayModeTests
     {
         private GameObject _owner;
