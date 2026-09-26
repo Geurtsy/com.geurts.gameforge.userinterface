@@ -4,6 +4,7 @@ using System.Collections;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
@@ -20,6 +21,8 @@ namespace Geurts.GameForge.UserInterface.Tests
         private ScreenAsset _main, _details, _pause;
         private UiAction _opened, _closed, _replacementClosed;
         private int _openCalls, _closeCalls, _replacementCloseCalls;
+        private GameObject _eventsOwner, _otherSelection;
+        private EventSystem _previousEvents;
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -55,9 +58,76 @@ namespace Geurts.GameForge.UserInterface.Tests
         {
             if (_host) CallHost("Release");
             _service?.Dispose();
+            if (_eventsOwner) UnityEngine.Object.Destroy(_eventsOwner);
+            if (_otherSelection) UnityEngine.Object.Destroy(_otherSelection);
+            if (_previousEvents) EventSystem.current = _previousEvents;
             foreach (UnityEngine.Object asset in new UnityEngine.Object[] { _owner, _panel, _theme, _menu, _main, _details, _pause, _opened, _closed, _replacementClosed })
                 if (asset) UnityEngine.Object.Destroy(asset);
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator InitialFocusConnectsWhenNativePanelHandlerAppearsLater()
+        {
+            var first = new Button { name = "late-panel-first", text = "First" };
+            _host.Navigator.CurrentView.Add(first);
+            first.Focus();
+            Assert.That(first.focusController.focusedElement, Is.SameAs(first));
+            var events = CreateLateEventSystem();
+            Assert.That(events.currentSelectedGameObject, Is.Null);
+            yield return null;
+            yield return null;
+            PanelEventHandler matching = FindMatchingHandler(events);
+            Assert.That(matching, Is.Not.Null, "Unity creates its native panel handler in EventSystem.Update.");
+            Assert.That(events.currentSelectedGameObject, Is.Null, "Creating a handler does not replay pre-existing element focus.");
+            CallHost("LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(matching.gameObject));
+            Assert.That(first.focusController.focusedElement, Is.SameAs(first));
+
+            // A rebuild/re-enable attachment receives a fresh bounded attempt without retaining the old view.
+            CallHost("Release");
+            CallHost("Attach", _service, null);
+            yield return null;
+            CallHost("LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(matching.gameObject));
+        }
+
+        [UnityTest]
+        public IEnumerator DeferredPanelHookupDoesNotTakeExistingSelectionOrSurviveRelease()
+        {
+            var first = new Button { name = "late-panel-first", text = "First" };
+            _host.Navigator.CurrentView.Add(first);
+            first.Focus();
+            var events = CreateLateEventSystem();
+            yield return null;
+            yield return null;
+            Assert.That(FindMatchingHandler(events), Is.Not.Null);
+            _otherSelection = new GameObject("Other UI selection");
+            events.SetSelectedGameObject(_otherSelection);
+            CallHost("LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(_otherSelection));
+            events.SetSelectedGameObject(null);
+            CallHost("LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.Null, "A skipped hookup must not steal focus later.");
+            CallHost("Release");
+            CallHost("LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.Null, "Release cancels pending panel selection.");
+        }
+
+        private EventSystem CreateLateEventSystem()
+        {
+            _previousEvents = EventSystem.current;
+            _eventsOwner = new GameObject("Late UI Foundations EventSystem", typeof(EventSystem));
+            var events = _eventsOwner.GetComponent<EventSystem>();
+            EventSystem.current = events;
+            return events;
+        }
+
+        private PanelEventHandler FindMatchingHandler(EventSystem events)
+        {
+            foreach (var handler in events.GetComponentsInChildren<PanelEventHandler>())
+                if (ReferenceEquals(handler.panel, _owner.GetComponent<UIDocument>().rootVisualElement.panel)) return handler;
+            return null;
         }
 
         [UnityTest]

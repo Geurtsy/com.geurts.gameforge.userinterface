@@ -5,6 +5,7 @@ using Geurts.GameForge.God;
 using QFSW.QC;
 using Sirenix.OdinInspector;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
@@ -21,6 +22,7 @@ namespace Geurts.GameForge.UserInterface
         [SerializeField, DisableInPlayMode, BoxGroup("Optional gameplay input"), Tooltip("Gameplay map names only. Never include UI. Uses God's shared suspension leases.")]
         private string[] _gameplayMaps = Array.Empty<string>();
         private readonly List<UiAuthoringAsset> _sources = new List<UiAuthoringAsset>();
+        private readonly List<PanelEventHandler> _panelFocusHandlers = new List<PanelEventHandler>();
         private BrickRegistry _registry;
         private UserInterfaceService _service;
         private UIDocument _document;
@@ -31,6 +33,7 @@ namespace Geurts.GameForge.UserInterface
         private bool _wasPauseVisible, _suppressGameActions;
         private UiAction _activePauseClosedAction;
         private int _changedFrame = -1;
+        private int _panelFocusAttempts;
         [ShowInInspector, ReadOnly, BoxGroup("Live status")]
         public string Status { get; private set; } = "Waiting for Play Mode.";
         public MenuAsset Menu => _menu;
@@ -151,10 +154,38 @@ namespace Geurts.GameForge.UserInterface
                 try { Attach(_service, snapshot); }
                 finally { _suppressGameActions = false; NavigationChanged(); }
             }
+            ConnectInitialPanelFocus();
             if (!_pauseRequested) return;
             _pauseRequested = false;
             if (Navigator != null && _menu && _changedFrame != Time.frameCount && Navigator.ScreenCount + Navigator.PopupCount == 0)
                 Navigator.OpenPopup(_menu.PauseScreenId);
+        }
+
+        // uGUI creates a panel's keyboard recipient in its Update, after early document focus can occur.
+        // Retry briefly after navigation without taking focus from another UI or the developer console.
+        private void ConnectInitialPanelFocus()
+        {
+            if (_panelFocusAttempts <= 0) return;
+            _panelFocusAttempts--;
+            var view = Navigator != null && !Navigator.IsDisposed ? Navigator.CurrentView : null;
+            if (view == null || _documentRoot == null || _quitting) { _panelFocusAttempts = 0; return; }
+            if (QuantumConsole.Instance && QuantumConsole.Instance.IsActive) { _panelFocusAttempts = 0; return; }
+            var events = EventSystem.current;
+            if (!events || !events.isActiveAndEnabled || _documentRoot.panel == null) return;
+            if (events.currentSelectedGameObject) { _panelFocusAttempts = 0; return; }
+            var focus = _documentRoot.focusController?.focusedElement as VisualElement;
+            if (focus == null) return;
+            if (focus != view && focus != view.parent && !view.Contains(focus)) { _panelFocusAttempts = 0; return; }
+            _panelFocusHandlers.Clear();
+            events.GetComponentsInChildren(false, _panelFocusHandlers);
+            foreach (var handler in _panelFocusHandlers)
+            {
+                if (!handler.isActiveAndEnabled || !ReferenceEquals(handler.panel, _documentRoot.panel)) continue;
+                _panelFocusAttempts = 0;
+                events.SetSelectedGameObject(handler.gameObject);
+                break;
+            }
+            _panelFocusHandlers.Clear();
         }
         private void ValidateInputMaps()
         {
@@ -185,6 +216,7 @@ namespace Geurts.GameForge.UserInterface
                 }
             }
             bool visible = Navigator != null && !Navigator.IsDisposed && Navigator.ScreenCount + Navigator.PopupCount > 0;
+            _panelFocusAttempts = visible ? 8 : 0;
             if (!visible) { ReleaseInput(); return; }
             if (_inputLease != null || !_gameplayActions) return;
             var maps = new List<InputActionMap>();
@@ -195,6 +227,8 @@ namespace Geurts.GameForge.UserInterface
         private void ReleaseInput() { var lease = _inputLease; _inputLease = null; lease?.Dispose(); }
         private void Release()
         {
+            _panelFocusAttempts = 0;
+            _panelFocusHandlers.Clear();
             bool wasPaused = _wasPauseVisible;
             var closed = _activePauseClosedAction;
             if (!_suppressGameActions) { _wasPauseVisible = false; _activePauseClosedAction = null; }

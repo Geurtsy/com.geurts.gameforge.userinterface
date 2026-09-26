@@ -200,6 +200,61 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_service.GetColor(UI_COLOR_ROLE.ACCENT), Is.EqualTo(Color.blue));
         }
 
+        [Test]
+        public void NativeDropdownSurfaceAndGlyphsTrackThemeWithoutOverridingItemStates()
+        {
+            var field = new DropdownField(new List<string> { "Default", "Alternate" }, 0);
+            var menu = new GenericDropdownMenu();
+            menu.AddItem("Default", true, () => { });
+            menu.AddItem("Alternate", false, () => { });
+            menu.AddSeparator(string.Empty);
+            // Inspect Unity's actual native menu tree using its public content container, without a window.
+            var popup = menu.contentContainer;
+            while (popup.parent != null) popup = popup.parent;
+            Assert.That(popup.ClassListContains(GenericDropdownMenu.ussClassName), Is.True);
+            var inner = popup.Q<ScrollView>(className: GenericDropdownMenu.containerInnerUssClassName);
+            var outer = popup.Q<VisualElement>(className: GenericDropdownMenu.containerOuterUssClassName);
+            var arrow = field.Q<VisualElement>(className: DropdownField.arrowUssClassName);
+            var labels = popup.Query<Label>(className: GenericDropdownMenu.labelUssClassName).ToList();
+            var marks = popup.Query<VisualElement>(className: GenericDropdownMenu.checkmarkUssClassName).ToList();
+            var items = popup.Query<VisualElement>(className: GenericDropdownMenu.itemUssClassName).ToList();
+            Assert.That(inner, Is.Not.Null);
+            Assert.That(outer, Is.Not.Null);
+            Assert.That(arrow, Is.Not.Null);
+            Assert.That(labels.Count, Is.EqualTo(2));
+            Assert.That(marks.Count, Is.EqualTo(2));
+            Assert.That(items.Count, Is.EqualTo(2));
+
+            using (var fieldAttachment = _service.Attach(field))
+            using (var popupAttachment = _service.Attach(popup))
+            {
+                AssertNativePalette(_service.GetColor(UI_COLOR_ROLE.PANEL), _service.GetColor(UI_COLOR_ROLE.TEXT), _service.GetColor(UI_COLOR_ROLE.BORDER));
+                var panel = new Color(0.08f, 0.12f, 0.18f);
+                var text = new Color(0.94f, 0.96f, 0.99f);
+                var border = new Color(0.4f, 0.55f, 0.7f);
+                _theme.Configure("test-theme", new[]
+                {
+                    new UiColorRole(UI_COLOR_ROLE.PANEL, panel), new UiColorRole(UI_COLOR_ROLE.TEXT, text),
+                    new UiColorRole(UI_COLOR_ROLE.BORDER, border)
+                }, Array.Empty<UiFontRole>());
+                AssertNativePalette(panel, text, border);
+            }
+
+            void AssertNativePalette(Color panel, Color text, Color border)
+            {
+                Assert.That(inner.style.backgroundColor.value, Is.EqualTo(panel));
+                Assert.That(outer.style.backgroundColor.value, Is.EqualTo(panel));
+                Assert.That(outer.style.borderBottomColor.value, Is.EqualTo(border));
+                Assert.That(arrow.style.unityBackgroundImageTintColor.value, Is.EqualTo(text));
+                foreach (var label in labels) Assert.That(label.style.color.value, Is.EqualTo(text));
+                foreach (var mark in marks) Assert.That(mark.style.unityBackgroundImageTintColor.value, Is.EqualTo(text));
+                Assert.That(popup.Q<VisualElement>(className: GenericDropdownMenu.separatorUssClassName).style.backgroundColor.value, Is.EqualTo(border));
+                Assert.That(popup.style.backgroundColor.keyword, Is.EqualTo(StyleKeyword.Null), "The full-panel click catcher must remain transparent.");
+                foreach (var item in items)
+                    Assert.That(item.style.backgroundColor.keyword, Is.EqualTo(StyleKeyword.Null), "Native hover/keyboard selection backgrounds must remain available.");
+            }
+        }
+
         private void Configure(Color defaultColor, bool playerSelectable, params UiColorChoice[] choices)
         {
             _theme.Configure("test-theme", new[] { new UiColorRole(UI_COLOR_ROLE.ACCENT, defaultColor, playerSelectable, choices) },

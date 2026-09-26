@@ -8,3 +8,5 @@
 - Adds shared semantic colors/fonts, developer-approved player choices, immediate appearance persistence and immediate Reset.
 - Automatically saves supported developer-authored source assets changed during Play, with visible status and Undo support.
 - Adds mouse/keyboard integration, optional God input suspension, lifecycle cleanup, optional Diagnostics contracts and focused validation suites.
+- Connects initial UI Toolkit focus to a late-created native EventSystem panel without taking selection from another UI or an active console.
+- Keeps vertical menu buttons in one column at narrow sizes, centers Appearance, and applies shared colors to native dropdown surfaces and glyphs while preserving native selection states.

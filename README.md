@@ -2,7 +2,9 @@
 
 Version **0.1.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
 
-God **0.12.0** is the only required Geurts brick. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** is required. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
+**Draft release:** native input and visual acceptance remain pending. See the dated [validation checkpoint](Documentation~/Validation.md) for completed checks and remaining gates.
+
+God **0.12.0** is the only required Geurts brick. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
 
 ## Create menus without code
 

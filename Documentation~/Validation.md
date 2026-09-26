@@ -1,10 +1,30 @@
 # Validation — 0.1.0
 
-Use an isolated Unity 6000.3 project with God 0.12.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0 and Unity Test Framework 1.6.0.
+Use an isolated Unity 6000.3 project with God 0.12.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0.
+
+## Draft checkpoint — 26 September 2026
+
+Version 0.1.0 is an unreleased draft. The final source snapshot, including the initial EventSystem focus hookup and dropdown contrast changes, passed **37/37 EditMode tests and 7/7 PlayMode tests**, with zero failures or skipped tests. This includes two late-panel focus/ownership regressions and the actual native dropdown-tree theme regression. The suites completed at 04:31:30 UTC and 04:31:59 UTC respectively.
+
+The isolated fixture records this snapshot in `Evidence/UnattendedFinalSource.json`: base commit `37f54f8a8f5cc882421aa50a5ffa24be88ab2d8a` plus local changes, 81 tracked Runtime/Editor/Tests/package files, and inventory SHA-256 `A44AB172F6321FEC4BADB0233CD399ABDF31A3F1CE72021EBBE1D0AFF341217F`. This identifies tested local source; it is not a released Git pin.
+
+The same unchanged source inventory compiled successfully into Windows Standalone64 Mono (`Mono2x`) and IL2CPP players, each with **zero reported build errors or warnings**. Both actual build reports record High managed stripping and development mode disabled. The builds ran unattended with `-batchmode -nographics`; results are recorded in `Evidence/MonoBuild.txt` and `Evidence/IL2CPPBuild.txt`. Neither final player was launched. Runtime and rendered acceptance of these final builds remain pending.
+
+Earlier evidence applies to the source before the final dropdown contrast adjustment:
+
+| Surface | Verified result |
+| --- | --- |
+| Package suites | 36 EditMode and 7 PlayMode tests passed. |
+| Real God/host lifecycle | 20 checks passed in each of three configurations: normal reload, domain reload disabled, and domain plus scene reload disabled (60 total). |
+| Source authoring persistence | Real Play authoring and separate Editor restart passed with domain reload enabled and disabled, including Undo/Redo, targeted saves and unrelated dirty asset/scene preservation. |
+| Windows Mono | Build succeeded with zero reported build errors or warnings. Four separate player phases passed 45, 11, 13 and 8 checks (77 total), covering immediate saves, process restart, Reset, custom authored screens and paused simulation. |
+| Rendered layout | Captures at 1280×720 and 640×480 supported main/pause/dialog/Appearance layout review. Dropdown captures exposed unreadable contrast and arrow visibility, addressed by the subsequent source fix. |
+
+The player harness injects synthetic Input System mouse and directional/submit/cancel keyboard state through the real runtime UI. It does not establish physical-device or OS Tab/Shift+Tab acceptance. The final dropdown appearance has not been rechecked in a rendered player, and the updated initial keyboard hookup has not completed manual OS-input acceptance. Interactive validation is stopped; these gates remain open. No final player runtime, complete native Editor UI, release or consumer-installation pass is claimed.
 
 ## Repeatable package suites
 
-Include this package in the test project's `testables` list. Run Unity's EditMode and PlayMode test runners with namespace filter `Geurts.GameForge.UserInterface`. EditMode checks cover navigation ownership, transactional failure, per-view cleanup, preference validation/save failure/Reset/revoked choices, and exact-asset Editor persistence. PlayMode checks cover focus restoration, modal keyboard containment, paused time scale and disposed bindings on an actual panel.
+Include this package in the test project's `testables` list. Run Unity's EditMode and PlayMode test runners with namespace filter `Geurts.GameForge.UserInterface`. EditMode checks cover navigation ownership, transactional failure, per-view cleanup, preference validation/save failure/Reset/revoked choices, and exact-asset Editor persistence. PlayMode checks cover focus restoration, late-created native EventSystem panel selection without overriding another UI, modal keyboard containment, paused time scale and disposed bindings on an actual panel.
 
 ## Acceptance gates beyond unit tests
 
@@ -13,7 +33,7 @@ Include this package in the test project's `testables` list. Run Unity's EditMod
 - Select an approved color and font, check the preference file while Appearance stays open, stop the process and restore in a new process. Reset through the UI, check immediate file removal of overrides, then restart again. Verify current/new defaults and revoked choices.
 - Edit real Menu, Screen, Theme and Action source assets during Play. Do not manually call Save, Flush or MarkChanged for this test. Check automatic status/file writes while playing, leave Play and restart the Editor in a separate process. Repeat with domain reload disabled. Preserve an unrelated dirty source and scene.
 - Exercise God disable/re-enable, host disable/destroy/re-enable, input suspension leases, callback disposal and focus restoration; repeat Play with domain reload enabled, disabled and combined scene/domain reload disabled.
-- Compile standalone Mono and IL2CPP players with High managed stripping. Validate registration and preference serialization in the built runtime without optional peer bricks.
+- Compile standalone Mono and IL2CPP players; use High managed stripping for IL2CPP. Validate registration and preference serialization in the built runtime without optional peer bricks.
 - Inspect the real Editor dashboard and source Inspectors at wide/narrow sizes using the shared Forge theme; verify visible save feedback and blocked-operation explanations.
 
 These are acceptance requirements, not a blanket claim that every platform/input combination has passed. The release evidence records exact results and any remaining limits. Controller, touch and non-Windows player acceptance are outside this initial input/validation scope.

@@ -92,7 +92,7 @@ namespace Geurts.GameForge.UserInterface
                     panel.style.alignSelf = _alignment == UI_MENU_ALIGNMENT.LEFT ? Align.FlexStart : _alignment == UI_MENU_ALIGNMENT.RIGHT ? Align.FlexEnd : Align.Center;
                 }
                 var actions = view.Q("menu-actions");
-                if (actions != null) { actions.style.flexDirection = _horizontalButtons ? FlexDirection.Row : FlexDirection.Column; actions.style.flexWrap = Wrap.Wrap; }
+                if (actions != null) { actions.style.flexDirection = _horizontalButtons ? FlexDirection.Row : FlexDirection.Column; actions.style.flexWrap = _horizontalButtons ? Wrap.Wrap : Wrap.NoWrap; }
                 var owned = new List<IDisposable>();
                 try
                 {

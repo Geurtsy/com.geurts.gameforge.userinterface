@@ -258,7 +258,11 @@ namespace Geurts.GameForge.UserInterface
             var focused = element.panel?.focusController?.focusedElement as VisualElement;
             bool focus = focused != null && (focused == element || element.parent == focused);
             if (element.ClassListContains("ggf-surface")) element.style.backgroundColor = GetColor(UI_COLOR_ROLE.SURFACE);
-            if (element.ClassListContains("ggf-panel") || element.ClassListContains("unity-base-dropdown__container-outer")) element.style.backgroundColor = GetColor(UI_COLOR_ROLE.PANEL);
+            // The native dropdown's inner ScrollView paints its own background over the outer frame.
+            // Leave item backgrounds unset so Unity retains its native hover/keyboard selection styling.
+            if (element.ClassListContains("ggf-panel") || element.ClassListContains(GenericDropdownMenu.containerOuterUssClassName) ||
+                element.ClassListContains(GenericDropdownMenu.containerInnerUssClassName)) element.style.backgroundColor = GetColor(UI_COLOR_ROLE.PANEL);
+            if (element.ClassListContains(GenericDropdownMenu.containerOuterUssClassName)) SetBorders(element, GetColor(UI_COLOR_ROLE.BORDER));
             if (control)
             {
                 element.style.backgroundColor = GetColor(element.ClassListContains("ggf-hover") ? UI_COLOR_ROLE.PANEL : UI_COLOR_ROLE.CONTROL);
@@ -275,6 +279,9 @@ namespace Geurts.GameForge.UserInterface
             if (element.ClassListContains("ggf-heading")) SetFont(element, GetFont(UI_FONT_ROLE.HEADING));
             else if (element is Button || element.ClassListContains("ggf-button")) SetFont(element, GetFont(UI_FONT_ROLE.BUTTON));
             else if (element.ClassListContains("ggf-body")) SetFont(element, GetFont(UI_FONT_ROLE.BODY));
+            if (element.ClassListContains(DropdownField.arrowUssClassName) || element.ClassListContains(GenericDropdownMenu.checkmarkUssClassName))
+                element.style.unityBackgroundImageTintColor = GetColor(UI_COLOR_ROLE.TEXT);
+            if (element.ClassListContains(GenericDropdownMenu.separatorUssClassName)) element.style.backgroundColor = GetColor(UI_COLOR_ROLE.BORDER);
             if (element.ClassListContains("unity-toggle__checkmark")) element.style.unityBackgroundImageTintColor = GetColor(UI_COLOR_ROLE.ACCENT);
             if (element.ClassListContains("unity-base-slider__dragger") || element.ClassListContains("unity-base-slider__dragger-border")) element.style.backgroundColor = GetColor(UI_COLOR_ROLE.ACCENT);
             if (element.ClassListContains("unity-base-slider__tracker")) element.style.backgroundColor = GetColor(UI_COLOR_ROLE.BORDER);
