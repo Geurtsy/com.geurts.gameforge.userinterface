@@ -1,0 +1,37 @@
+# Geurts Game Forge User Interface Foundations
+
+Version **0.1.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
+
+**Draft release:** native input and visual acceptance remain pending. See the dated [validation checkpoint](Documentation~/Validation.md) for completed checks and remaining gates.
+
+God **0.12.0** is the only required Geurts brick. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
+
+## Create menus without code
+
+1. Open **Tools > Geurts Game Forge > UI Foundations** and choose **Create editable menu templates** in Edit Mode.
+2. Add the generated `MenuHost.prefab` to your game scene. Keep God's normal bootstrap and input setup.
+3. Select `Menu.asset`, `Screens/MainMenu.asset` or `Screens/PauseMenu.asset`. Add/reorder button rows, edit captions, choose navigation actions, set layout and assign action assets in the Inspector.
+4. Select `Theme.asset` to set shared semantic colors and Heading, Body and Button fonts. Enable player choice only for roles you want exposed, then list the exact approved choices.
+5. Connect game behavior using `UiActionListener` on a game object: assign a generated action asset and wire its UnityEvent to your game component. `StartRequested`, `ReturnRequested`, `PauseOpened` and `PauseClosed` are requests; your game owns gameplay, scene transitions and time scale.
+
+The generated main menu, pause menu, confirmation dialog and Appearance window use the same foundation as new authored screens. Add a `ScreenAsset` to the Menu's screen list and target its unique id from a button. `appearance` is reserved.
+
+## Two kinds of saved state
+
+**Developer authoring:** project-owned Menu, Screen, Theme and Action `.asset` files edited in the Inspector during Play save automatically. Their Inspector shows pending, saved or failed status. Edits survive leaving Play and restarting the Editor. Undo is supported and its result saves too. There is no opt-in or copy-back step. Only changed supported source assets are saved; scenes, unrelated assets and package/vendor content are excluded.
+
+**Player appearance:** choosing an approved color/font in Appearance applies and saves immediately, while the window remains open. Reset immediately removes that theme's overrides and saves, so current and future developer defaults apply. Runtime choices use God's per-brick JSON format below `Application.persistentDataPath/GeurtsGameForge`, including in Editor Play; they never change authoring assets. Invalid, removed or newly disallowed saved choice ids revert to the current default.
+
+Host assignment and scene-object event wiring are configured before Play. These scene component fields are disabled during Play; source asset fields remain editable. Advanced UXML/USS files use Unity's normal UI Builder/file save workflow. Saving source assets can refresh the preview; navigation and focus are never saved to disk.
+
+## Integration and diagnostics
+
+The host uses an existing running God registry. Enable/disable the brick in God to start/stop all owned hosts. Optional gameplay action maps on the host use God's shared suspension leases; never include the UI map. No global input asset or time-scale policy is imposed.
+
+Use `UserInterfaceHost.Open`, `OpenPopup`, `Back`, `Close`, its `Navigator`, and `ScreenNavigator.Register` for code-driven screens. `UiControls.BindButton`, `BindToggle` and `BindSlider` return disposable registrations. Attach custom UI to `UiAppearanceService` with semantic classes to share appearance. See [authoring](Documentation~/Authoring.md), [API and Codex workflow](Documentation~/Integration.md), and [validation](Documentation~/Validation.md).
+
+The `UserInterface` log topic and `UserInterface.Lifecycle` health check work through God's optional Diagnostics contracts. `GeurtsGameForge.UserInterface.Status` is read-only and follows God's command authorization. God's fallback command policy remains authoritative when Diagnostics is absent.
+
+## Installation
+
+Install the catalogue's immutable source after God and the licensed prerequisites. A source checkout can be installed with Unity Package Manager **Add package from disk**, selecting `package.json`. Neither the package nor the sample redistributes licensed vendor assets.

@@ -1,0 +1,76 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using Geurts.GameForge.God.Editor;
+using UnityEditor;
+using UnityEngine;
+
+namespace Geurts.GameForge.UserInterface.Editor
+{
+    /// <summary>Shared Odin authoring Inspector with exact-asset automatic Play Mode persistence status.</summary>
+    public abstract class UiAuthoringEditor : ForgeThemedEditor
+    {
+        private ForgeEditorTheme _statusTheme;
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            foreach (var item in targets) if (item is UiAuthoringAsset asset) UiAuthoringPersistence.Track(asset);
+            UiAuthoringPersistence.StatusChanged += Saved;
+        }
+        private void Saved(UiAuthoringAsset asset) { foreach (var item in targets) if (item == asset) Repaint(); }
+        /// <summary>Draws persistent source authoring with truthful save feedback and retry on failures.</summary>
+        public override void OnInspectorGUI()
+        {
+            _statusTheme = _statusTheme ?? new ForgeEditorTheme();
+            using (_statusTheme.Scope())
+            {
+                EditorGUILayout.HelpBox(UiAuthoringPersistence.WorkflowLabel + ". Player Appearance choices are stored separately.", MessageType.Info);
+                var serializedBefore = new string[targets.Length];
+                for (int index = 0; index < targets.Length; index++)
+                    if (targets[index] is UiAuthoringAsset source) serializedBefore[index] = EditorJsonUtility.ToJson(source);
+                EditorGUI.BeginChangeCheck();
+                base.OnInspectorGUI();
+                if (EditorGUI.EndChangeCheck())
+                    for (int index = 0; index < targets.Length; index++)
+                        if (targets[index] is UiAuthoringAsset asset && serializedBefore[index] != EditorJsonUtility.ToJson(asset))
+                            UiAuthoringPersistence.MarkChanged(asset);
+                foreach (var item in targets)
+                {
+                    if (!(item is UiAuthoringAsset asset)) continue;
+                    var status = UiAuthoringPersistence.GetStatus(asset);
+                    var severity = status.State == UI_AUTHORING_SAVE_STATE.FAILED ? MessageType.Error : status.State == UI_AUTHORING_SAVE_STATE.UNAVAILABLE ? MessageType.Warning : MessageType.Info;
+                    EditorGUILayout.HelpBox(status.State + ": " + status.Message, severity);
+                    if ((status.State == UI_AUTHORING_SAVE_STATE.FAILED || status.State == UI_AUTHORING_SAVE_STATE.UNAVAILABLE) && GUILayout.Button("Retry saving this asset")) UiAuthoringPersistence.Save(asset);
+                }
+            }
+        }
+        protected override void OnDisable()
+        {
+            UiAuthoringPersistence.StatusChanged -= Saved;
+            foreach (var item in targets) if (item is UiAuthoringAsset asset) UiAuthoringPersistence.Untrack(asset);
+            _statusTheme?.Dispose(); _statusTheme = null;
+            base.OnDisable();
+        }
+    }
+    [CustomEditor(typeof(UserInterfaceHost)), CanEditMultipleObjects]
+    internal sealed class UserInterfaceHostEditor : ForgeThemedEditor { }
+    [CustomEditor(typeof(ScreenAsset)), CanEditMultipleObjects]
+    internal sealed class ScreenAssetEditor : UiAuthoringEditor { }
+    [CustomEditor(typeof(MenuAsset)), CanEditMultipleObjects]
+    internal sealed class MenuAssetEditor : UiAuthoringEditor { }
+    [CustomEditor(typeof(UiAction)), CanEditMultipleObjects]
+    internal sealed class UiActionEditor : UiAuthoringEditor { }
+    [CustomEditor(typeof(UiActionListener)), CanEditMultipleObjects]
+    internal sealed class UiActionListenerEditor : ForgeThemedEditor
+    {
+        private ForgeEditorTheme _noteTheme;
+        public override void OnInspectorGUI()
+        {
+            _noteTheme = _noteTheme ?? new ForgeEditorTheme();
+            using (_noteTheme.Scope())
+            {
+                EditorGUILayout.HelpBox("Scene action wiring uses Unity's scene/prefab workflow. Configure it before Play or edit the prefab source. Menu, Screen, Action and Theme source assets support automatic Play Mode saving.", MessageType.Info);
+                base.OnInspectorGUI();
+            }
+        }
+        protected override void OnDisable() { _noteTheme?.Dispose(); _noteTheme = null; base.OnDisable(); }
+    }
+}

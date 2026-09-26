@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:ScrollView name="menu-scroll" class="ggf-menu">
+    <ui:VisualElement name="menu-panel" class="ggf-menu-panel ggf-panel">
+      <ui:Label name="menu-title" text="Pause menu" class="ggf-heading" />
+      <ui:Label name="menu-description" text="Connect pause and resume to your game's policy." class="ggf-body" />
+      <ui:VisualElement name="menu-actions" />
+    </ui:VisualElement>
+  </ui:ScrollView>
+</ui:UXML>

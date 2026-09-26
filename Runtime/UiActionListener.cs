@@ -1,0 +1,20 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using Sirenix.OdinInspector;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace Geurts.GameForge.UserInterface
+{
+    /// <summary>Connects a menu action asset to existing scene behavior through UnityEvents.</summary>
+    public sealed class UiActionListener : MonoBehaviour
+    {
+        [SerializeField, Required, DisableInPlayMode, Tooltip("Action raised by menu buttons. Set scene wiring before Play or edit its source prefab asset.")]
+        private UiAction _action;
+        [SerializeField, DisableInPlayMode, Tooltip("Scene callbacks use Unity's scene/prefab workflow. Menu configuration lives in automatically saved assets.")]
+        private UnityEvent _onInvoke = new UnityEvent();
+        private UiAction _subscribed;
+        private void OnEnable() { _subscribed = _action; if (_subscribed) _subscribed.Invoked += Invoke; }
+        private void OnDisable() { if (_subscribed) _subscribed.Invoked -= Invoke; _subscribed = null; }
+        private void Invoke() { _onInvoke.Invoke(); }
+    }
+}

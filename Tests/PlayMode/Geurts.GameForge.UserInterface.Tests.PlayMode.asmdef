@@ -1,0 +1,7 @@
+{
+  "name": "Geurts.GameForge.UserInterface.Tests.PlayMode",
+  "rootNamespace": "Geurts.GameForge.UserInterface.Tests",
+  "references": ["Geurts.GameForge.UserInterface", "Geurts.GameForge.God", "Unity.ugui"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

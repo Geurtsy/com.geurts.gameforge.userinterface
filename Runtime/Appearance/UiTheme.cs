@@ -1,0 +1,207 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Geurts.GameForge.UserInterface
+{
+    /// <summary>Stable semantic color roles shared by built-in and consumer-authored UI.</summary>
+    public enum UI_COLOR_ROLE { SURFACE, PANEL, CONTROL, TEXT, MUTED, ACCENT, ON_ACCENT, BORDER, FOCUS, WARNING, ERROR }
+
+    /// <summary>Stable text roles; a null developer font inherits the panel's runtime theme font.</summary>
+    public enum UI_FONT_ROLE { HEADING, BODY, BUTTON }
+
+    /// <summary>A developer-approved, stable-id color choice. Player preferences store only its id.</summary>
+    [Serializable]
+    public sealed class UiColorChoice
+    {
+        [SerializeField, Required, Tooltip("Stable saved identity. Do not reuse an old identity for a different choice.")]
+        private string _id;
+        [SerializeField, Required, Tooltip("The readable choice shown in Appearance.")]
+        private string _label;
+        [SerializeField, Tooltip("The exact color approved for this role.")]
+        private Color _color = Color.white;
+        public string Id => _id;
+        public string Label => _label;
+        public Color Color => _color;
+
+        /// <summary>Creates a developer-approved color choice without touching preferences.</summary>
+        public UiColorChoice(string id, string label, Color color) { _id = id; _label = label; _color = color; }
+    }
+
+    /// <summary>A developer-approved font asset; fonts are never found from the operating system.</summary>
+    [Serializable]
+    public sealed class UiFontChoice
+    {
+        [SerializeField, Required, Tooltip("Stable saved identity. Keep this unchanged when renaming its label.")]
+        private string _id;
+        [SerializeField, Required, Tooltip("The readable font choice shown in Appearance.")]
+        private string _label;
+        [SerializeField, Required, Tooltip("An imported font asset approved for this role and included in the build.")]
+        private Font _font;
+        public string Id => _id;
+        public string Label => _label;
+        public Font Font => _font;
+
+        /// <summary>Creates a developer-approved font choice without enumerating or loading other fonts.</summary>
+        public UiFontChoice(string id, string label, Font font) { _id = id; _label = label; _font = font; }
+    }
+
+    /// <summary>Developer defaults and the closed list of player choices for one color role.</summary>
+    [Serializable]
+    public sealed class UiColorRole
+    {
+        [SerializeField, Tooltip("Semantic role used by all participating UI trees.")]
+        private UI_COLOR_ROLE _role;
+        [SerializeField, Tooltip("Developer default. Selecting Default always follows this current value.")]
+        private Color _defaultColor;
+        [SerializeField, Tooltip("Allow the player to select only from the approved choices below.")]
+        private bool _playerSelectable;
+        [SerializeField, ShowIf(nameof(_playerSelectable)), ListDrawerSettings(ShowFoldout = true, DefaultExpandedState = true), Tooltip("Exactly the additional choices approved for this role. Default is always available.")]
+        private UiColorChoice[] _choices = Array.Empty<UiColorChoice>();
+        public UI_COLOR_ROLE Role => _role;
+        public Color DefaultColor => _defaultColor;
+        public bool PlayerSelectable => _playerSelectable;
+        public IReadOnlyList<UiColorChoice> Choices => _choices ?? Array.Empty<UiColorChoice>();
+
+        /// <summary>Defines a color role for authoring or an isolated test. Player selection never calls this constructor.</summary>
+        public UiColorRole(UI_COLOR_ROLE role, Color defaultColor, bool playerSelectable = false, params UiColorChoice[] choices)
+        { _role = role; _defaultColor = defaultColor; _playerSelectable = playerSelectable; _choices = choices ?? Array.Empty<UiColorChoice>(); }
+    }
+
+    /// <summary>Developer font default and the closed list of approved assets for one text role.</summary>
+    [Serializable]
+    public sealed class UiFontRole
+    {
+        [SerializeField, Tooltip("Semantic text role used by all participating UI trees.")]
+        private UI_FONT_ROLE _role;
+        [SerializeField, Tooltip("Developer font asset. Leave empty to inherit the panel runtime theme font.")]
+        private Font _defaultFont;
+        [SerializeField, Tooltip("Allow the player to select only from the approved font assets below.")]
+        private bool _playerSelectable;
+        [SerializeField, ShowIf(nameof(_playerSelectable)), ListDrawerSettings(ShowFoldout = true, DefaultExpandedState = true), Tooltip("Exactly the additional fonts approved for this role. Default is always available.")]
+        private UiFontChoice[] _choices = Array.Empty<UiFontChoice>();
+        public UI_FONT_ROLE Role => _role;
+        public Font DefaultFont => _defaultFont;
+        public bool PlayerSelectable => _playerSelectable;
+        public IReadOnlyList<UiFontChoice> Choices => _choices ?? Array.Empty<UiFontChoice>();
+
+        /// <summary>Defines a font role for authoring or an isolated test.</summary>
+        public UiFontRole(UI_FONT_ROLE role, Font defaultFont = null, bool playerSelectable = false, params UiFontChoice[] choices)
+        { _role = role; _defaultFont = defaultFont; _playerSelectable = playerSelectable; _choices = choices ?? Array.Empty<UiFontChoice>(); }
+    }
+
+    /// <summary>Shared developer-authored appearance. Runtime player choices never mutate this asset.</summary>
+    [CreateAssetMenu(menuName = "Geurts Game Forge/User Interface/Theme", fileName = "UiTheme")]
+    public sealed class UiTheme : UiAuthoringAsset
+    {
+        [BoxGroup("Identity"), SerializeField, Required, Tooltip("Stable preference scope. Use a unique id per theme; changing it intentionally starts fresh player choices.")]
+        private string _themeId = Guid.NewGuid().ToString("N");
+        [BoxGroup("Colors"), SerializeField, ListDrawerSettings(ShowFoldout = true, DefaultExpandedState = true), Tooltip("One entry per semantic color role. Duplicates are invalid and use safe framework defaults.")]
+        private UiColorRole[] _colors = CreateDefaultColors();
+        [BoxGroup("Fonts"), SerializeField, ListDrawerSettings(ShowFoldout = true, DefaultExpandedState = true), Tooltip("One entry for Heading, Body and Button. Imported Font assets remain developer-owned.")]
+        private UiFontRole[] _fonts = { new UiFontRole(UI_FONT_ROLE.HEADING), new UiFontRole(UI_FONT_ROLE.BODY), new UiFontRole(UI_FONT_ROLE.BUTTON) };
+
+        public string ThemeId => _themeId;
+        public IReadOnlyList<UiColorRole> Colors => _colors ?? Array.Empty<UiColorRole>();
+        public IReadOnlyList<UiFontRole> Fonts => _fonts ?? Array.Empty<UiFontRole>();
+        [ShowInInspector, ReadOnly, BoxGroup("Validation")]
+        public string ValidationSummary => string.Join("\n", ValidateConfiguration());
+
+        /// <summary>Replaces authored theme data explicitly and notifies open UI. Never use for player preferences.</summary>
+        /// <param name="themeId">Stable preference scope.</param>
+        /// <param name="colors">Developer color role definitions.</param>
+        /// <param name="fonts">Developer font role definitions.</param>
+        public void Configure(string themeId, UiColorRole[] colors, UiFontRole[] fonts)
+        {
+            if (!ValidId(themeId)) throw new ArgumentException("Use a nonempty stable theme id with letters, digits, dots, underscores or hyphens.", nameof(themeId));
+            _themeId = themeId;
+            _colors = colors == null ? Array.Empty<UiColorRole>() : (UiColorRole[])colors.Clone();
+            _fonts = fonts == null ? Array.Empty<UiFontRole>() : (UiFontRole[])fonts.Clone();
+            NotifyChanged();
+        }
+
+        /// <summary>Returns the unique authored color role, or null when missing/ambiguous.</summary>
+        public UiColorRole FindColor(UI_COLOR_ROLE role)
+        {
+            UiColorRole match = null;
+            foreach (var item in Colors) if (item != null && item.Role == role) { if (match != null) return null; match = item; }
+            return match;
+        }
+
+        /// <summary>Returns the unique authored font role, or null when missing/ambiguous.</summary>
+        public UiFontRole FindFont(UI_FONT_ROLE role)
+        {
+            UiFontRole match = null;
+            foreach (var item in Fonts) if (item != null && item.Role == role) { if (match != null) return null; match = item; }
+            return match;
+        }
+
+        /// <summary>Reports actionable configuration problems without changing authored data.</summary>
+        public IReadOnlyList<string> ValidateConfiguration()
+        {
+            var errors = new List<string>();
+            if (!ValidId(_themeId)) errors.Add("Set a stable, nonempty Theme Id using letters, digits, dots, underscores or hyphens.");
+            foreach (UI_COLOR_ROLE role in Enum.GetValues(typeof(UI_COLOR_ROLE)))
+            {
+                var definition = FindColor(role);
+                if (definition == null) { errors.Add("Provide exactly one color definition for " + role + "."); continue; }
+                var ids = new HashSet<string>(StringComparer.Ordinal);
+                var labels = new HashSet<string>(StringComparer.Ordinal);
+                if (!Finite(definition.DefaultColor)) errors.Add(role + ": default color must be finite.");
+                foreach (var choice in definition.Choices)
+                    if (choice == null || !ValidId(choice.Id) || !ids.Add(choice.Id) || string.IsNullOrWhiteSpace(choice.Label) || choice.Label == "Default" || !labels.Add(choice.Label) || !Finite(choice.Color))
+                        errors.Add(role + ": choices need unique stable ids, unique nonempty labels and finite colors.");
+            }
+            foreach (UI_FONT_ROLE role in Enum.GetValues(typeof(UI_FONT_ROLE)))
+            {
+                var definition = FindFont(role);
+                if (definition == null) { errors.Add("Provide exactly one font definition for " + role + "."); continue; }
+                var ids = new HashSet<string>(StringComparer.Ordinal);
+                var labels = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var choice in definition.Choices)
+                    if (choice == null || !ValidId(choice.Id) || !ids.Add(choice.Id) || string.IsNullOrWhiteSpace(choice.Label) || choice.Label == "Default" || !labels.Add(choice.Label) || !choice.Font)
+                        errors.Add(role + ": choices need unique stable ids, unique nonempty labels and an imported Font asset.");
+            }
+            return errors;
+        }
+
+        internal static bool ValidId(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value) || value.Length > 96) return false;
+            foreach (char character in value) if (!(character >= 'a' && character <= 'z') && !(character >= 'A' && character <= 'Z') && !(character >= '0' && character <= '9') && character != '.' && character != '_' && character != '-') return false;
+            return true;
+        }
+
+        internal static bool Finite(Color color) => Finite(color.r) && Finite(color.g) && Finite(color.b) && Finite(color.a);
+        private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
+        internal static Color DefaultColor(UI_COLOR_ROLE role)
+        {
+            switch (role)
+            {
+                case UI_COLOR_ROLE.SURFACE: return new Color32(24, 29, 38, 255);
+                case UI_COLOR_ROLE.PANEL: return new Color32(36, 43, 56, 255);
+                case UI_COLOR_ROLE.CONTROL: return new Color32(49, 59, 75, 255);
+                case UI_COLOR_ROLE.TEXT: return new Color32(242, 245, 250, 255);
+                case UI_COLOR_ROLE.MUTED: return new Color32(189, 199, 216, 255);
+                case UI_COLOR_ROLE.ACCENT: return new Color32(151, 194, 247, 255);
+                case UI_COLOR_ROLE.ON_ACCENT: return new Color32(18, 32, 51, 255);
+                case UI_COLOR_ROLE.BORDER: return new Color32(109, 127, 151, 255);
+                case UI_COLOR_ROLE.FOCUS: return new Color32(255, 225, 131, 255);
+                case UI_COLOR_ROLE.WARNING: return new Color32(255, 226, 146, 255);
+                case UI_COLOR_ROLE.ERROR: return new Color32(255, 159, 159, 255);
+                default: throw new ArgumentOutOfRangeException(nameof(role));
+            }
+        }
+
+        private static UiColorRole[] CreateDefaultColors()
+        {
+            var roles = (UI_COLOR_ROLE[])Enum.GetValues(typeof(UI_COLOR_ROLE));
+            var result = new UiColorRole[roles.Length];
+            for (int i = 0; i < roles.Length; i++) result[i] = new UiColorRole(roles[i], DefaultColor(roles[i]));
+            return result;
+        }
+    }
+}

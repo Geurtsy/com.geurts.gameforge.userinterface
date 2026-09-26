@@ -1,0 +1,8 @@
+{
+  "name": "Geurts.GameForge.UserInterface",
+  "rootNamespace": "Geurts.GameForge.UserInterface",
+  "references": ["Geurts.GameForge.God", "QFSW.QC", "Unity.InputSystem", "Unity.ugui"],
+  "autoReferenced": true,
+  "overrideReferences": true,
+  "precompiledReferences": ["Sirenix.OdinInspector.Attributes.dll"]
+}

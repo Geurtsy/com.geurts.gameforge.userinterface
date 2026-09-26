@@ -1,0 +1,11 @@
+<linker>
+  <assembly fullname="Geurts.GameForge.UserInterface">
+    <type fullname="Geurts.GameForge.UserInterface.UserInterfaceBrick" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UserInterfacePreferences" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UiAppearancePreferences" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UiThemeSelection" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UiColorSelection" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UiFontSelection" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UserInterfaceCommands" preserve="all" />
+  </assembly>
+</linker>
