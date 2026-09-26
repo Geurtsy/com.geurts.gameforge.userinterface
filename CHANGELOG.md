@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — 2026-09-26
+
+- Fixes selected Heading, Body and Button fonts being hidden by Unity's inherited font definition. Approved fonts now reach the effective text font, including nested labels and native control text.
+- Keeps font roles scoped to their text instead of applying Body to the entire UI tree. Default and Reset clear both font overrides and restore normal stylesheet/panel inheritance.
+- Adds automated runtime-panel regression coverage for font selection and restoration. Native input and visual acceptance remain pending.
+
 ## 0.1.0 — 2026-09-26
 
 - Publishes the initial preview from its own Git repository for installation and future updates through the God catalogue. Native input, final rendered output and complete Editor UI acceptance remain pending; see `Documentation~/Validation.md`.

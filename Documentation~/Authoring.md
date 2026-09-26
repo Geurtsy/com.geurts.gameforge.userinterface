@@ -1,4 +1,4 @@
-# Menu authoring — 0.1.0
+# Menu authoring — 0.1.1
 
 `MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` and the Editor window's template button create the same project-owned assets and prefab. The destination must be a new folder. Creation does not edit an open scene or Build Profile.
 
@@ -12,7 +12,7 @@ Leave Layout empty for a generated menu, or use a VisualTreeAsset. Standard temp
 
 ## Shared appearance
 
-Color roles are Surface, Panel, Control, Text, Muted, Accent, On Accent, Border, Focus, Warning and Error. Font roles are Heading, Body and Button. Keep exactly one definition per role. A null default font inherits the runtime panel theme. Approved font choices reference imported Font assets; the player cannot browse installed system fonts or supply colors/fonts.
+Color roles are Surface, Panel, Control, Text, Muted, Accent, On Accent, Border, Focus, Warning and Error. Font roles are Heading, Body and Button. Keep exactly one definition per role. A null default font retains the existing stylesheet and panel font cascade. An explicit font applies to text in that role, including nested labels and native control text. If you nest one text role inside another text element and need an independent default, assign that role an explicit default font. Approved font choices reference imported Font assets; the player cannot browse installed system fonts or supply colors/fonts.
 
 Stable theme and choice ids are saved identities. Renaming a display label keeps player choices. Removing an id or disabling player selection makes stale choices resolve to the current default; the next player save retains only currently approved selections. Do not reuse an id for an unrelated choice. The Inspector reports duplicate ids/labels and malformed definitions. Appearance always includes Default plus the approved choices for selectable roles.
 

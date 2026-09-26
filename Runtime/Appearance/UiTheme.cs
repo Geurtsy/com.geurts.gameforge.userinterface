@@ -9,7 +9,7 @@ namespace Geurts.GameForge.UserInterface
     /// <summary>Stable semantic color roles shared by built-in and consumer-authored UI.</summary>
     public enum UI_COLOR_ROLE { SURFACE, PANEL, CONTROL, TEXT, MUTED, ACCENT, ON_ACCENT, BORDER, FOCUS, WARNING, ERROR }
 
-    /// <summary>Stable text roles; a null developer font inherits the panel's runtime theme font.</summary>
+    /// <summary>Stable text roles; a null developer font retains the existing stylesheet and panel font cascade.</summary>
     public enum UI_FONT_ROLE { HEADING, BODY, BUTTON }
 
     /// <summary>A developer-approved, stable-id color choice. Player preferences store only its id.</summary>
@@ -76,7 +76,7 @@ namespace Geurts.GameForge.UserInterface
     {
         [SerializeField, Tooltip("Semantic text role used by all participating UI trees.")]
         private UI_FONT_ROLE _role;
-        [SerializeField, Tooltip("Developer font asset. Leave empty to inherit the panel runtime theme font.")]
+        [SerializeField, Tooltip("Developer font asset. Leave empty to use the existing stylesheet and panel font cascade.")]
         private Font _defaultFont;
         [SerializeField, Tooltip("Allow the player to select only from the approved font assets below.")]
         private bool _playerSelectable;
