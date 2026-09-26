@@ -1,0 +1,46 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Geurts.GameForge.UserInterface
+{
+    /// <summary>Persistent authoring entry point for screens sharing one appearance policy.</summary>
+    [CreateAssetMenu(fileName = "UI_Menu", menuName = "Geurts Game Forge/UI Foundations/Menu")]
+    public sealed class MenuAsset : UiAuthoringAsset
+    {
+        [SerializeField, Required, BoxGroup("Shared appearance"), Tooltip("Shared colors, font roles and exact player-approved choices.")]
+        private UiTheme _theme;
+        [SerializeField, Required, BoxGroup("Screens"), Tooltip("Available screens and popups. Ids must be unique; appearance is reserved.")]
+        private ScreenAsset[] _screens = Array.Empty<ScreenAsset>();
+        [SerializeField, BoxGroup("Screens"), Tooltip("Initial screen id. Empty starts with no visible menu.")]
+        private string _initialScreenId = "main";
+        [SerializeField, BoxGroup("Pause entry"), Tooltip("Popup opened by the shortcut when navigation is empty. The game owns simulation pause.")]
+        private string _pauseScreenId = "pause";
+        [SerializeField, BoxGroup("Pause entry"), Tooltip("Enable Escape to open the pause popup when navigation is empty.")]
+        private bool _escapeOpensPause = true;
+        [SerializeField, BoxGroup("Pause entry"), Tooltip("Optional action raised when the pause view opens. Connect your game's pause behavior through an Action Listener.")]
+        private UiAction _pauseOpened;
+        [SerializeField, BoxGroup("Pause entry"), Tooltip("Optional action raised when the pause view closes or its host stops. The UI never changes time scale itself.")]
+        private UiAction _pauseClosed;
+
+        public UiTheme Theme => _theme;
+        public ScreenAsset[] Screens => _screens == null ? Array.Empty<ScreenAsset>() : (ScreenAsset[])_screens.Clone();
+        public string InitialScreenId => _initialScreenId;
+        public string PauseScreenId => _pauseScreenId;
+        public bool EscapeOpensPause => _escapeOpensPause;
+        public UiAction PauseOpened => _pauseOpened;
+        public UiAction PauseClosed => _pauseClosed;
+
+        /// <summary>Configures a new menu. Editor callers own Undo and asset persistence.</summary>
+        public void Configure(UiTheme theme, ScreenAsset[] screens, string initialScreenId, string pauseScreenId = "pause")
+        {
+            _theme = theme;
+            _screens = screens == null ? Array.Empty<ScreenAsset>() : (ScreenAsset[])screens.Clone();
+            _initialScreenId = initialScreenId; _pauseScreenId = pauseScreenId;
+        }
+
+        /// <summary>Assigns game-owned pause notifications without selecting a simulation policy.</summary>
+        public void ConfigurePauseActions(UiAction opened, UiAction closed) { _pauseOpened = opened; _pauseClosed = closed; }
+    }
+}

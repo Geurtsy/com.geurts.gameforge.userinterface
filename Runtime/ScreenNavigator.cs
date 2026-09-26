@@ -1,0 +1,488 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Geurts.GameForge.UserInterface
+{
+    /// <summary>
+    /// Owns screen history and modal pop-ups inside one UI Toolkit container. Use on Unity's main thread.
+    /// Native controls retain their mouse and keyboard behavior; modal Tab navigation stays within the top pop-up.
+    /// </summary>
+    public sealed class ScreenNavigator : IDisposable
+    {
+        private readonly Dictionary<string, ScreenDefinition> _definitions = new Dictionary<string, ScreenDefinition>(StringComparer.Ordinal);
+        private readonly List<Entry> _screens = new List<Entry>();
+        private readonly List<Entry> _popups = new List<Entry>();
+        private readonly List<VisualElement> _focusTargets = new List<VisualElement>();
+        private readonly VisualElement _root;
+        private readonly VisualElement _screensRoot;
+        private readonly VisualElement _popupsRoot;
+        private readonly int _maximumDepth;
+        private VisualElement _panelRoot;
+        private VisualElement _returnFocus;
+        private IVisualElementScheduledItem _focusWork;
+        private bool _transitioning;
+        private bool _disposeRequested;
+        private bool _redirectingFocus;
+
+        /// <summary>Raised after a committed change. Reentrant mutations throw; subscriber failures do not roll back a committed change.</summary>
+        public event Action Changed;
+
+        /// <summary>The top pop-up identity, otherwise the current screen identity, or null when empty.</summary>
+        public string CurrentId => Top?.Definition.Id;
+
+        /// <summary>The current consumer-created visual tree, or null when empty. The navigator owns its lifetime.</summary>
+        public VisualElement CurrentView => Top?.Content;
+
+        /// <summary>The number of open screens, including hidden history entries.</summary>
+        public int ScreenCount => _screens.Count;
+
+        /// <summary>The number of open modal pop-ups.</summary>
+        public int PopupCount => _popups.Count;
+
+        /// <summary>Whether a screen or popup identity is present, including hidden history.</summary>
+        public bool Contains(string id)
+        {
+            foreach (var entry in _screens) if (entry.Definition.Id == id) return true;
+            foreach (var entry in _popups) if (entry.Definition.Id == id) return true;
+            return false;
+        }
+
+        /// <summary>Whether owned trees and subscriptions have been released.</summary>
+        public bool IsDisposed { get; private set; }
+
+        // A source-asset preview refresh recreates views, but must retain screen history and popup layers.
+        // This snapshot is transient and deliberately contains no visual trees or serialized state.
+        internal NavigationSnapshot CaptureSnapshot()
+        {
+            CheckReady();
+            var screens = new string[_screens.Count];
+            var popups = new string[_popups.Count];
+            for (int index = 0; index < screens.Length; index++) screens[index] = _screens[index].Definition.Id;
+            for (int index = 0; index < popups.Length; index++) popups[index] = _popups[index].Definition.Id;
+            return new NavigationSnapshot(screens, popups);
+        }
+
+        internal sealed class NavigationSnapshot
+        {
+            internal readonly string[] Screens;
+            internal readonly string[] Popups;
+            internal NavigationSnapshot(string[] screens, string[] popups) { Screens = screens; Popups = popups; }
+        }
+
+        private Entry Top => _popups.Count > 0 ? _popups[_popups.Count - 1] : _screens.Count > 0 ? _screens[_screens.Count - 1] : null;
+
+        /// <summary>Adds an owned visual subtree without removing or restyling the container's existing children.</summary>
+        /// <param name="container">Consumer-owned UI Toolkit container.</param>
+        /// <param name="maximumDepth">Maximum combined screen and pop-up count; must be positive.</param>
+        public ScreenNavigator(VisualElement container, int maximumDepth = 32)
+        {
+            if (container == null) throw new ArgumentNullException(nameof(container));
+            if (maximumDepth < 1) throw new ArgumentOutOfRangeException(nameof(maximumDepth));
+            _maximumDepth = maximumDepth;
+            _root = new VisualElement { name = "geurts-ui-navigation", pickingMode = PickingMode.Ignore };
+            _root.AddToClassList("geurts-ui-navigation");
+            _root.style.flexGrow = 1;
+            _screensRoot = new VisualElement { name = "geurts-ui-screens", pickingMode = PickingMode.Ignore };
+            _screensRoot.style.flexGrow = 1;
+            _popupsRoot = new VisualElement { name = "geurts-ui-popups", pickingMode = PickingMode.Ignore };
+            FillOverlay(_popupsRoot);
+            _root.Add(_screensRoot);
+            _root.Add(_popupsRoot);
+            _root.RegisterCallback<NavigationCancelEvent>(OnCancel);
+            _root.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
+            _root.RegisterCallback<AttachToPanelEvent>(OnAttached);
+            _root.RegisterCallback<DetachFromPanelEvent>(OnDetached);
+            container.Add(_root);
+            HookPanel();
+        }
+
+        /// <summary>Registers a definition without creating its visual tree. Duplicate identities throw.</summary>
+        /// <param name="definition">Definition to register.</param>
+        public void Register(ScreenDefinition definition)
+        {
+            CheckReady();
+            if (definition == null) throw new ArgumentNullException(nameof(definition));
+            if (_definitions.ContainsKey(definition.Id)) throw new ArgumentException($"Screen '{definition.Id}' is already registered.", nameof(definition));
+            _definitions.Add(definition.Id, definition);
+        }
+
+        /// <summary>Removes an unused definition. Close or clear all instances of this identity before unregistering it.</summary>
+        /// <param name="id">Registered case-sensitive identity.</param>
+        /// <returns>Whether a definition was removed.</returns>
+        public bool Unregister(string id)
+        {
+            CheckReady();
+            if (id == null || !_definitions.ContainsKey(id)) return false;
+            foreach (Entry entry in _screens)
+                if (entry.Definition.Id == id) throw new InvalidOperationException($"Screen '{id}' still has an open view.");
+            foreach (Entry entry in _popups)
+                if (entry.Definition.Id == id) throw new InvalidOperationException($"Screen '{id}' still has an open view.");
+            return _definitions.Remove(id);
+        }
+
+        /// <summary>Pushes a new screen and hides the previous screen. The factory runs before any existing view changes.</summary>
+        /// <param name="id">Registered case-sensitive identity.</param>
+        /// <returns>False for an unknown identity, a full stack, or an open pop-up. Invalid factory output throws.</returns>
+        public bool Open(string id) => OpenInternal(id, false);
+
+        /// <summary>
+        /// Replaces all screen history and pop-ups with one screen. The factory is validated before existing views change.
+        /// This explicit operation can replace nondismissible views and works at the depth limit.
+        /// </summary>
+        /// <param name="id">Registered case-sensitive identity.</param>
+        /// <returns>False for an unknown identity. A failing factory leaves existing views intact.</returns>
+        public bool Replace(string id) => OpenInternal(id, false, true);
+
+        /// <summary>Pushes a modal pop-up, preserving the visible underlying view and its focus for restoration.</summary>
+        /// <param name="id">Registered case-sensitive identity.</param>
+        /// <returns>False for an unknown identity or full stack. A pop-up may also open above an empty screen stack.</returns>
+        public bool OpenPopup(string id) => OpenInternal(id, true);
+
+        /// <summary>Closes the top view when it is dismissible. A nondismissible pop-up blocks navigation to underlying screens.</summary>
+        /// <returns>Whether a view was closed.</returns>
+        public bool Back() => CloseInternal(true);
+
+        /// <summary>Programmatically closes the top view, including a nondismissible view.</summary>
+        /// <returns>Whether a view was closed.</returns>
+        public bool Close() => CloseInternal(false);
+
+        /// <summary>Closes all views and restores the focus held before the first view opened. Definitions remain registered.</summary>
+        public void Clear()
+        {
+            CheckReady();
+            if (Top == null) return;
+            _transitioning = true;
+            try
+            {
+                List<Exception> failures = ClearEntries();
+                RestoreOutsideFocus();
+                NotifyChanged(ref failures);
+                ThrowFailures(failures);
+            }
+            finally { EndTransition(); }
+        }
+
+        /// <summary>Releases owned subscriptions and removes only the owned subtree. Repeated calls are harmless.</summary>
+        public void Dispose()
+        {
+            if (IsDisposed) return;
+            if (_transitioning)
+            {
+                _disposeRequested = true;
+                return;
+            }
+            IsDisposed = true;
+            UnhookPanel();
+            List<Exception> failures = ClearEntries();
+            _root.UnregisterCallback<NavigationCancelEvent>(OnCancel);
+            _root.UnregisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
+            _root.UnregisterCallback<AttachToPanelEvent>(OnAttached);
+            _root.UnregisterCallback<DetachFromPanelEvent>(OnDetached);
+            _root.RemoveFromHierarchy();
+            _definitions.Clear();
+            _focusTargets.Clear();
+            Changed = null;
+            RestoreOutsideFocus();
+            ThrowFailures(failures);
+        }
+
+        private bool OpenInternal(string id, bool popup, bool replace = false)
+        {
+            CheckReady();
+            if (id == null || !_definitions.TryGetValue(id, out ScreenDefinition definition)) return false;
+            if (!replace && (ScreenCount + PopupCount >= _maximumDepth || (!popup && PopupCount > 0))) return false;
+            _transitioning = true;
+            try
+            {
+                VisualElement content = definition.Create();
+                if (content == null || content.parent != null || content.panel != null || ReferenceEquals(content, _root) || content.Contains(_root))
+                    throw new InvalidOperationException($"Screen '{id}' must create a fresh, unattached visual element.");
+                Entry previous = Top;
+                VisualElement focused = _root.focusController?.focusedElement as VisualElement;
+                if (previous == null) _returnFocus = focused;
+                else if (IsWithin(previous.Wrapper, focused)) previous.SavedFocus = focused;
+                var wrapper = new VisualElement { name = popup ? "geurts-ui-popup" : "geurts-ui-screen", focusable = true, tabIndex = -1 };
+                wrapper.AddToClassList(popup ? "geurts-ui-popup" : "geurts-ui-screen");
+                if (popup) FillOverlay(wrapper);
+                else wrapper.style.flexGrow = 1;
+                wrapper.Add(content);
+                var entry = new Entry(definition, wrapper, content);
+                List<Entry> retired = null;
+                if (replace)
+                {
+                    retired = new List<Entry>(_popups.Count + _screens.Count);
+                    for (int i = _popups.Count - 1; i >= 0; i--) retired.Add(_popups[i]);
+                    for (int i = _screens.Count - 1; i >= 0; i--) retired.Add(_screens[i]);
+                    CancelFocusWork();
+                    _popups.Clear();
+                    _screens.Clear();
+                    _popupsRoot.Clear();
+                    _screensRoot.Clear();
+                }
+                (popup ? _popups : _screens).Add(entry);
+                (popup ? _popupsRoot : _screensRoot).Add(wrapper);
+                RefreshVisibility();
+                FocusTop(false);
+                List<Exception> failures = null;
+                if (retired != null)
+                    foreach (Entry oldEntry in retired) ReleaseEntry(oldEntry, ref failures);
+                NotifyChanged(ref failures);
+                ThrowFailures(failures);
+                return true;
+            }
+            finally { EndTransition(); }
+        }
+
+        private bool CloseInternal(bool requireDismissible)
+        {
+            CheckReady();
+            Entry entry = Top;
+            if (entry == null || (requireDismissible && !entry.Definition.Dismissible)) return false;
+            _transitioning = true;
+            try
+            {
+                CancelFocusWork();
+                List<Entry> stack = _popups.Count > 0 ? _popups : _screens;
+                stack.RemoveAt(stack.Count - 1);
+                entry.Wrapper.RemoveFromHierarchy();
+                RefreshVisibility();
+                if (Top == null) RestoreOutsideFocus();
+                else FocusTop(true);
+                List<Exception> failures = null;
+                ReleaseEntry(entry, ref failures);
+                NotifyChanged(ref failures);
+                ThrowFailures(failures);
+                return true;
+            }
+            finally { EndTransition(); }
+        }
+
+        private void CheckReady()
+        {
+            if (IsDisposed) throw new ObjectDisposedException(nameof(ScreenNavigator));
+            if (_transitioning) throw new InvalidOperationException("Screen navigation cannot be mutated during a factory, focus callback, or Changed callback.");
+        }
+
+        private void EndTransition()
+        {
+            _transitioning = false;
+            if (_disposeRequested) Dispose();
+        }
+
+        private void RefreshVisibility()
+        {
+            Entry top = Top;
+            for (int i = 0; i < _screens.Count; i++)
+            {
+                Entry screen = _screens[i];
+                screen.Wrapper.style.display = i == _screens.Count - 1 ? DisplayStyle.Flex : DisplayStyle.None;
+                screen.Wrapper.SetEnabled(ReferenceEquals(screen, top));
+            }
+            foreach (Entry popup in _popups) popup.Wrapper.SetEnabled(ReferenceEquals(popup, top));
+        }
+
+        private List<Exception> ClearEntries()
+        {
+            CancelFocusWork();
+            Entry[] popups = _popups.ToArray();
+            Entry[] screens = _screens.ToArray();
+            _popups.Clear();
+            _screens.Clear();
+            _popupsRoot.Clear();
+            _screensRoot.Clear();
+            List<Exception> failures = null;
+            for (int i = popups.Length - 1; i >= 0; i--) ReleaseEntry(popups[i], ref failures);
+            for (int i = screens.Length - 1; i >= 0; i--) ReleaseEntry(screens[i], ref failures);
+            return failures;
+        }
+
+        private static void ReleaseEntry(Entry entry, ref List<Exception> failures)
+        {
+            try { entry.Definition.Release?.Invoke(entry.Content); }
+            catch (Exception exception) { (failures ??= new List<Exception>()).Add(exception); }
+        }
+
+        private void NotifyChanged(ref List<Exception> failures)
+        {
+            if (Changed == null) return;
+            foreach (Action callback in Changed.GetInvocationList())
+            {
+                if (_disposeRequested) break;
+                try { callback(); }
+                catch (Exception exception) { (failures ??= new List<Exception>()).Add(exception); }
+            }
+        }
+
+        private static void ThrowFailures(List<Exception> failures)
+        {
+            if (failures != null) throw new AggregateException("UI navigation completed, but one or more consumer callbacks failed.", failures);
+        }
+
+        private static void FillOverlay(VisualElement element)
+        {
+            element.style.position = Position.Absolute;
+            element.style.left = 0;
+            element.style.top = 0;
+            element.style.right = 0;
+            element.style.bottom = 0;
+        }
+
+        private void OnCancel(NavigationCancelEvent evt)
+        {
+            if (_transitioning || IsDisposed || Top == null) return;
+            // Even a nondismissible top view consumes cancel, so it cannot dismiss a surrounding UI.
+            try { Back(); }
+            finally { evt.StopPropagation(); }
+        }
+
+        private void OnKeyDown(KeyDownEvent evt)
+        {
+            if (_transitioning || IsDisposed || PopupCount == 0 || evt.keyCode != KeyCode.Tab || evt.ctrlKey || evt.altKey || evt.commandKey) return;
+            Entry top = Top;
+            CollectFocusTargets(top);
+            VisualElement focused = _root.focusController?.focusedElement as VisualElement;
+            int index = _focusTargets.IndexOf(focused);
+            if (_focusTargets.Count == 0) top.Wrapper.Focus();
+            else
+            {
+                int next = evt.shiftKey ? (index <= 0 ? _focusTargets.Count - 1 : index - 1) : (index + 1) % _focusTargets.Count;
+                _focusTargets[next].Focus();
+            }
+            evt.StopImmediatePropagation();
+        }
+
+        private void OnAttached(AttachToPanelEvent evt)
+        {
+            if (!ReferenceEquals(evt.target, _root) || IsDisposed) return;
+            HookPanel();
+            FocusTop(true);
+        }
+
+        private void OnDetached(DetachFromPanelEvent evt)
+        {
+            if (!ReferenceEquals(evt.target, _root)) return;
+            CancelFocusWork();
+            UnhookPanel();
+        }
+
+        private void HookPanel()
+        {
+            VisualElement panelRoot = _root.panel?.visualTree;
+            if (ReferenceEquals(panelRoot, _panelRoot)) return;
+            UnhookPanel();
+            _panelRoot = panelRoot;
+            _panelRoot?.RegisterCallback<FocusEvent>(OnPanelFocus, TrickleDown.TrickleDown);
+        }
+
+        private void UnhookPanel()
+        {
+            _panelRoot?.UnregisterCallback<FocusEvent>(OnPanelFocus, TrickleDown.TrickleDown);
+            _panelRoot = null;
+        }
+
+        // Track owned focus without taking focus from another document or independent UI container.
+        private void OnPanelFocus(FocusEvent evt)
+        {
+            if (_transitioning || _redirectingFocus || IsDisposed || Top == null) return;
+            if (IsWithin(Top.Wrapper, evt.target as VisualElement))
+            {
+                Top.SavedFocus = evt.target as VisualElement;
+                return;
+            }
+            if (PopupCount == 0 || !IsWithin(_root, evt.target as VisualElement)) return;
+            _redirectingFocus = true;
+            try { FocusTop(true); }
+            finally { _redirectingFocus = false; }
+        }
+
+        private void FocusTop(bool restore)
+        {
+            CancelFocusWork();
+            Entry entry = Top;
+            if (entry == null || _root.panel == null) return;
+            VisualElement target = FindFocus(entry, restore);
+            target.Focus();
+            if (!ReferenceEquals(target, entry.Wrapper) && ReferenceEquals(_root.focusController?.focusedElement, target)) return;
+            // A new tree may need its first layout before it can accept focus.
+            _focusWork = _root.schedule.Execute(() =>
+            {
+                _focusWork = null;
+                VisualElement current = _root.focusController?.focusedElement as VisualElement;
+                if (!IsDisposed && ReferenceEquals(Top, entry) && (ReferenceEquals(current, target) || !IsWithin(entry.Wrapper, current)))
+                    FindFocus(entry, restore).Focus();
+            });
+        }
+
+        private VisualElement FindFocus(Entry entry, bool restore)
+        {
+            if (restore && IsWithin(entry.Wrapper, entry.SavedFocus) && CanFocus(entry.SavedFocus)) return entry.SavedFocus;
+            if (!string.IsNullOrEmpty(entry.Definition.InitialFocus))
+            {
+                VisualElement initial = entry.Content.name == entry.Definition.InitialFocus ? entry.Content : entry.Content.Q(entry.Definition.InitialFocus);
+                if (CanFocus(initial)) return initial;
+            }
+            CollectFocusTargets(entry);
+            return _focusTargets.Count > 0 ? _focusTargets[0] : entry.Wrapper;
+        }
+
+        private void CollectFocusTargets(Entry entry)
+        {
+            _focusTargets.Clear();
+            CollectFocusTargets(entry.Content);
+            // Stable insertion sort preserves visual-tree order for equal tabIndex values.
+            for (int i = 1; i < _focusTargets.Count; i++)
+            {
+                VisualElement item = _focusTargets[i];
+                int j = i - 1;
+                while (j >= 0 && _focusTargets[j].tabIndex > item.tabIndex)
+                {
+                    _focusTargets[j + 1] = _focusTargets[j];
+                    j--;
+                }
+                _focusTargets[j + 1] = item;
+            }
+        }
+
+        private void CollectFocusTargets(VisualElement element)
+        {
+            if (!element.enabledInHierarchy || element.resolvedStyle.display == DisplayStyle.None || element.resolvedStyle.visibility == Visibility.Hidden) return;
+            if (element.tabIndex >= 0 && CanFocus(element)) _focusTargets.Add(element);
+            for (int i = 0; i < element.hierarchy.childCount; i++) CollectFocusTargets(element.hierarchy[i]);
+        }
+
+        private static bool CanFocus(VisualElement element) => element != null && element.canGrabFocus && element.enabledInHierarchy && element.resolvedStyle.display != DisplayStyle.None && element.resolvedStyle.visibility != Visibility.Hidden;
+
+        private static bool IsWithin(VisualElement root, VisualElement element) => element != null && (ReferenceEquals(root, element) || root.Contains(element));
+
+        private void RestoreOutsideFocus()
+        {
+            VisualElement target = _returnFocus;
+            _returnFocus = null;
+            if (target != null && !IsWithin(_root, target) && target.panel != null && CanFocus(target)) target.Focus();
+        }
+
+        private void CancelFocusWork()
+        {
+            _focusWork?.Pause();
+            _focusWork = null;
+        }
+
+        private sealed class Entry
+        {
+            internal readonly ScreenDefinition Definition;
+            internal readonly VisualElement Wrapper;
+            internal readonly VisualElement Content;
+            internal VisualElement SavedFocus;
+
+            internal Entry(ScreenDefinition definition, VisualElement wrapper, VisualElement content)
+            {
+                Definition = definition;
+                Wrapper = wrapper;
+                Content = content;
+            }
+        }
+    }
+}

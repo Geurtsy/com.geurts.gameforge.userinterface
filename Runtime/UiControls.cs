@@ -1,0 +1,74 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using UnityEngine.UIElements;
+
+namespace Geurts.GameForge.UserInterface
+{
+    /// <summary>Binds standard UI Toolkit controls to consumer-owned actions without requiring another brick.</summary>
+    public static class UiControls
+    {
+        /// <summary>Subscribes to a named button. Dispose the returned token to remove only this subscription.</summary>
+        /// <param name="root">Tree containing the control.</param>
+        /// <param name="name">Required control name.</param>
+        /// <param name="action">Consumer-owned action.</param>
+        /// <returns>An idempotent subscription token.</returns>
+        public static IDisposable BindButton(VisualElement root, string name, Action action)
+        {
+            if (action == null) throw new ArgumentNullException(nameof(action));
+            Button button = Require<Button>(root, name);
+            button.clicked += action;
+            return new Subscription(() => button.clicked -= action);
+        }
+
+        /// <summary>Subscribes to changes of a named toggle; binding does not change its value or invoke the callback.</summary>
+        /// <param name="root">Tree containing the control.</param>
+        /// <param name="name">Required control name.</param>
+        /// <param name="action">Receives the changed value.</param>
+        /// <returns>An idempotent subscription token.</returns>
+        public static IDisposable BindToggle(VisualElement root, string name, Action<bool> action)
+        {
+            if (action == null) throw new ArgumentNullException(nameof(action));
+            Toggle toggle = Require<Toggle>(root, name);
+            EventCallback<ChangeEvent<bool>> callback = evt => action(evt.newValue);
+            toggle.RegisterValueChangedCallback(callback);
+            return new Subscription(() => toggle.UnregisterValueChangedCallback(callback));
+        }
+
+        /// <summary>Subscribes to changes of a named float slider; the consumer owns the meaning and persistence of the value.</summary>
+        /// <param name="root">Tree containing the control.</param>
+        /// <param name="name">Required control name.</param>
+        /// <param name="action">Receives the changed value.</param>
+        /// <returns>An idempotent subscription token.</returns>
+        public static IDisposable BindSlider(VisualElement root, string name, Action<float> action)
+        {
+            if (action == null) throw new ArgumentNullException(nameof(action));
+            Slider slider = Require<Slider>(root, name);
+            EventCallback<ChangeEvent<float>> callback = evt => action(evt.newValue);
+            slider.RegisterValueChangedCallback(callback);
+            return new Subscription(() => slider.UnregisterValueChangedCallback(callback));
+        }
+
+        private static T Require<T>(VisualElement root, string name) where T : VisualElement
+        {
+            if (root == null) throw new ArgumentNullException(nameof(root));
+            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("A control name is required.", nameof(name));
+            T control = root.name == name ? root as T : root.Q<T>(name);
+            return control ?? throw new ArgumentException($"No {typeof(T).Name} named '{name}' exists in the supplied tree.", nameof(name));
+        }
+
+        private sealed class Subscription : IDisposable
+        {
+            private Action _release;
+
+            internal Subscription(Action release) { _release = release; }
+
+            /// <summary>Removes the owned subscription once.</summary>
+            public void Dispose()
+            {
+                Action release = _release;
+                _release = null;
+                release?.Invoke();
+            }
+        }
+    }
+}

@@ -1,0 +1,237 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using Geurts.GameForge.God;
+using QFSW.QC;
+using Sirenix.OdinInspector;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace Geurts.GameForge.UserInterface
+{
+    /// <summary>Connects a game-owned document and persistent menu asset to God's running UI brick.</summary>
+    [DisallowMultipleComponent, RequireComponent(typeof(UIDocument))]
+    public sealed class UserInterfaceHost : MonoBehaviour
+    {
+        [SerializeField, Required, DisableInPlayMode, BoxGroup("Authoring source"), Tooltip("Edit this source Menu asset during Play: its authored settings save automatically. Navigation remains transient.")]
+        private MenuAsset _menu;
+        [SerializeField, DisableInPlayMode, BoxGroup("Optional gameplay input"), Tooltip("Explicit game action asset to suspend while UI is displayed. Empty keeps input policy entirely in the game.")]
+        private InputActionAsset _gameplayActions;
+        [SerializeField, DisableInPlayMode, BoxGroup("Optional gameplay input"), Tooltip("Gameplay map names only. Never include UI. Uses God's shared suspension leases.")]
+        private string[] _gameplayMaps = Array.Empty<string>();
+        private readonly List<UiAuthoringAsset> _sources = new List<UiAuthoringAsset>();
+        private BrickRegistry _registry;
+        private UserInterfaceService _service;
+        private UIDocument _document;
+        private VisualElement _documentRoot;
+        private ForgeInputSuspensionLease _inputLease;
+        private InputAction _pauseShortcut;
+        private bool _attaching, _quitting, _refreshRequested, _pauseRequested;
+        private bool _wasPauseVisible, _suppressGameActions;
+        private UiAction _activePauseClosedAction;
+        private int _changedFrame = -1;
+        [ShowInInspector, ReadOnly, BoxGroup("Live status")]
+        public string Status { get; private set; } = "Waiting for Play Mode.";
+        public MenuAsset Menu => _menu;
+        public ScreenNavigator Navigator { get; private set; }
+        public event Action<ScreenNavigator> Ready;
+        public event Action Released;
+
+        /// <summary>Assigns a source menu before enabling a host; never writes asset or scene files.</summary>
+        public void Configure(MenuAsset menu) { _menu = menu; if (Application.isPlaying && isActiveAndEnabled) RefreshMenu(); }
+
+        private void OnEnable()
+        {
+            _quitting = false;
+            _document = GetComponent<UIDocument>();
+            if (Application.isPlaying) Reconnect();
+        }
+        private void Start() { if (Application.isPlaying) Reconnect(); }
+        private void OnApplicationQuit() { _quitting = true; }
+        private void OnDisable()
+        {
+            if (_registry != null) _registry.Changed -= RegistryChanged;
+            _registry = null;
+            Release(); Status = "Host disabled.";
+        }
+
+        /// <summary>Reconnects after an explicitly replaced document or God registry without starting other bricks.</summary>
+        [Button("Reconnect host"), EnableIf("CanReconnect")]
+        public void Reconnect()
+        {
+            if (!Application.isPlaying || !isActiveAndEnabled || _quitting) return;
+            if (!ReferenceEquals(BrickHost.Current, _registry))
+            {
+                if (_registry != null) _registry.Changed -= RegistryChanged;
+                Release(); _registry = BrickHost.Current;
+                if (_registry != null) _registry.Changed += RegistryChanged;
+            }
+            RegistryChanged();
+        }
+        private bool CanReconnect() => Application.isPlaying && isActiveAndEnabled;
+
+        private void RegistryChanged()
+        {
+            if (_attaching || _quitting || !isActiveAndEnabled) return;
+            var registration = _registry?.Find(UserInterfaceBrick.PackageId);
+            var service = registration?.Status == BRICK_STATUS.RUNNING ? (registration.Brick as UserInterfaceBrick)?.Service : null;
+            if (service == null || service.IsDisposed)
+            {
+                Release(); Status = "Unavailable: enable UI Foundations in Game Forge God."; return;
+            }
+            if (!_document) _document = GetComponent<UIDocument>();
+            if (_service == service && Navigator != null && !Navigator.IsDisposed && _documentRoot == _document.rootVisualElement) return;
+            Attach(service, null);
+        }
+
+        private void Attach(UserInterfaceService service, ScreenNavigator.NavigationSnapshot snapshot)
+        {
+            Release();
+            if (!_document || !_document.enabled || !_document.panelSettings || _document.rootVisualElement == null)
+            { Status = "Assign Panel Settings and enable the UI Document, then reconnect."; return; }
+            if (!_menu || !_menu.Theme) { Status = "Assign a Menu asset with a shared Theme, then reconnect."; return; }
+            _attaching = true;
+            try
+            {
+                ValidateInputMaps();
+                var screens = _menu.Screens;
+                var ids = new HashSet<string>(StringComparer.Ordinal) { "appearance" };
+                foreach (var screen in screens)
+                {
+                    if (!screen || string.IsNullOrWhiteSpace(screen.Id) || !ids.Add(screen.Id))
+                        throw new InvalidOperationException("Assign unique screen ids; appearance is reserved.");
+                }
+                _service = service; _service.Stopped += ServiceStopped;
+                _documentRoot = _document.rootVisualElement;
+                Navigator = service.Attach(_documentRoot);
+                var appearance = service.GetAppearance(_menu.Theme);
+                foreach (var screen in screens) { Navigator.Register(screen.ToDefinition(Navigator, appearance)); Observe(screen); }
+                Observe(_menu);
+                var windows = new Dictionary<VisualElement, AppearanceView>();
+                Navigator.Register(new ScreenDefinition("appearance", () =>
+                {
+                    var window = new AppearanceView(appearance, () => Navigator?.Close());
+                    windows.Add(window.Root, window); return window.Root;
+                }, null, true, root => { if (windows.TryGetValue(root, out var window)) { windows.Remove(root); window.Dispose(); } }));
+                Navigator.Changed += NavigationChanged;
+                Ready?.Invoke(Navigator);
+                if (snapshot != null)
+                {
+                    // Removed source identities are skipped; surviving history retains its original layer and order.
+                    foreach (string id in snapshot.Screens) Navigator.Open(id);
+                    foreach (string id in snapshot.Popups) Navigator.OpenPopup(id);
+                }
+                else if (!string.IsNullOrWhiteSpace(_menu.InitialScreenId) && !Navigator.Open(_menu.InitialScreenId))
+                    throw new InvalidOperationException("Unknown initial screen: " + _menu.InitialScreenId);
+                _pauseShortcut = new InputAction("UI Foundations pause entry", InputActionType.Button, "<Keyboard>/escape");
+                _pauseShortcut.performed += PauseRequested; _pauseShortcut.Enable();
+                Status = "Ready. Source asset authoring saves automatically.";
+                NavigationChanged();
+            }
+            catch (Exception error) { Release(); Status = "Failed: " + error.Message; ForgeLog.Exception(error, this, "UserInterface"); }
+            finally { _attaching = false; }
+        }
+
+        private void Observe(UiAuthoringAsset source) { _sources.Add(source); source.Changed += RefreshMenu; }
+        private void RefreshMenu() { _refreshRequested = true; }
+        private void PauseRequested(InputAction.CallbackContext context)
+        {
+            if (!_menu || !_menu.EscapeOpensPause || Navigator == null || Navigator.ScreenCount + Navigator.PopupCount != 0 || _changedFrame == Time.frameCount) return;
+            if (QuantumConsole.Instance && QuantumConsole.Instance.IsActive) return;
+            _pauseRequested = true;
+        }
+        private void LateUpdate()
+        {
+            if (_refreshRequested && !_attaching && _service != null && !_service.IsDisposed)
+            {
+                _refreshRequested = false;
+                var snapshot = Navigator != null && !Navigator.IsDisposed ? Navigator.CaptureSnapshot() : null;
+                _suppressGameActions = true;
+                try { Attach(_service, snapshot); }
+                finally { _suppressGameActions = false; NavigationChanged(); }
+            }
+            if (!_pauseRequested) return;
+            _pauseRequested = false;
+            if (Navigator != null && _menu && _changedFrame != Time.frameCount && Navigator.ScreenCount + Navigator.PopupCount == 0)
+                Navigator.OpenPopup(_menu.PauseScreenId);
+        }
+        private void ValidateInputMaps()
+        {
+            if (!_gameplayActions) return;
+            foreach (var name in _gameplayMaps ?? Array.Empty<string>())
+            {
+                if (string.Equals(name, "UI", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Keep the UI action map enabled.");
+                if (string.IsNullOrWhiteSpace(name) || _gameplayActions.FindActionMap(name) == null) throw new InvalidOperationException("Gameplay map not found: " + name);
+            }
+        }
+        private void NavigationChanged()
+        {
+            _changedFrame = Time.frameCount;
+            bool pauseVisible = _menu && Navigator != null && !Navigator.IsDisposed && Navigator.Contains(_menu.PauseScreenId);
+            if (!_suppressGameActions && pauseVisible != _wasPauseVisible)
+            {
+                _wasPauseVisible = pauseVisible;
+                if (pauseVisible)
+                {
+                    _activePauseClosedAction = _menu.PauseClosed;
+                    InvokeGameAction(_menu.PauseOpened);
+                }
+                else
+                {
+                    var closed = _activePauseClosedAction;
+                    _activePauseClosedAction = null;
+                    InvokeGameAction(closed);
+                }
+            }
+            bool visible = Navigator != null && !Navigator.IsDisposed && Navigator.ScreenCount + Navigator.PopupCount > 0;
+            if (!visible) { ReleaseInput(); return; }
+            if (_inputLease != null || !_gameplayActions) return;
+            var maps = new List<InputActionMap>();
+            foreach (var name in _gameplayMaps ?? Array.Empty<string>()) maps.Add(_gameplayActions.FindActionMap(name, true));
+            _inputLease = ForgeInputSuspension.Acquire(maps);
+        }
+        private void ServiceStopped() { Release(); Status = "UI Foundations stopped. Enable it in Game Forge God to reconnect."; }
+        private void ReleaseInput() { var lease = _inputLease; _inputLease = null; lease?.Dispose(); }
+        private void Release()
+        {
+            bool wasPaused = _wasPauseVisible;
+            var closed = _activePauseClosedAction;
+            if (!_suppressGameActions) { _wasPauseVisible = false; _activePauseClosedAction = null; }
+            foreach (var source in _sources) if (source) source.Changed -= RefreshMenu;
+            _sources.Clear();
+            if (_pauseShortcut != null) { _pauseShortcut.performed -= PauseRequested; _pauseShortcut.Dispose(); _pauseShortcut = null; }
+            _pauseRequested = false;
+            var navigator = Navigator; var service = _service;
+            Navigator = null; _service = null; _documentRoot = null;
+            if (service != null) service.Stopped -= ServiceStopped;
+            if (navigator != null) navigator.Changed -= NavigationChanged;
+            try { if (navigator != null) service?.Release(navigator); }
+            catch (Exception error) { ForgeLog.Exception(error, this, "UserInterface"); }
+            try { ReleaseInput(); } catch (Exception error) { ForgeLog.Exception(error, this, "UserInterface"); }
+            if (wasPaused && !_suppressGameActions) InvokeGameAction(closed);
+            if (navigator != null && Released != null)
+                foreach (Action listener in Released.GetInvocationList())
+                    try { listener(); } catch (Exception error) { ForgeLog.Exception(error, this, "UserInterface"); }
+        }
+
+        private void InvokeGameAction(UiAction action)
+        {
+            if (!action) return;
+            try { action.Invoke(); } catch (Exception error) { ForgeLog.Exception(error, this, "UserInterface"); }
+        }
+        /// <summary>Opens a registered screen when running.</summary>
+        public bool Open(string id) => Navigator != null && Navigator.Open(id);
+        /// <summary>Opens a modal popup when running.</summary>
+        public bool OpenPopup(string id) => Navigator != null && Navigator.OpenPopup(id);
+        /// <summary>Dismisses the top dismissible view.</summary>
+        public bool Back() => Navigator != null && Navigator.Back();
+        /// <summary>Closes the top view including nondismissible views.</summary>
+        public bool Close() => Navigator != null && Navigator.Close();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void ReconnectRetainedHosts()
+        {
+            foreach (var host in FindObjectsByType<UserInterfaceHost>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) host.Reconnect();
+        }
+    }
+}

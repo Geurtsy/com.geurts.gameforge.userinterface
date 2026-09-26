@@ -1,0 +1,8 @@
+{
+  "name": "Geurts.GameForge.UserInterface.Tests.EditMode",
+  "rootNamespace": "Geurts.GameForge.UserInterface.Tests",
+  "references": ["Geurts.GameForge.UserInterface", "Geurts.GameForge.God"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

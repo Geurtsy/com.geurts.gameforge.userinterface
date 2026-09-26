@@ -1,0 +1,10 @@
+.ggf-menu { flex-grow: 1; }
+.ggf-menu .unity-scroll-view__content-container { flex-grow: 1; justify-content: center; padding: 24px; }
+.ggf-menu-panel { width: 100%; max-width: 460px; padding: 28px; border-radius: 12px; border-width: 1px; margin-top: 12px; margin-bottom: 12px; }
+.ggf-heading { font-size: 30px; -unity-font-style: bold; white-space: normal; margin-bottom: 12px; }
+.ggf-body { font-size: 16px; white-space: normal; margin-bottom: 18px; }
+.ggf-button { min-height: 44px; font-size: 17px; padding: 10px 18px; margin: 4px 0; border-width: 1px; border-radius: 6px; white-space: normal; }
+.ggf-button:focus { border-width: 3px; }
+.ggf-button:hover { -unity-font-style: bold; }
+.ggf-button:active { opacity: 0.85; }
+.ggf-button:disabled { opacity: 0.55; }
