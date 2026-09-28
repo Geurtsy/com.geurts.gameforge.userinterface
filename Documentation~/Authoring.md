@@ -1,4 +1,4 @@
-# Menu authoring — 0.1.2
+# Menu authoring — 0.2.0
 
 `MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` and the Editor window's template button create the same project-owned assets and prefab. The destination must be a new folder. Creation does not edit an open scene or Build Profile.
 
@@ -6,7 +6,19 @@
 
 The Menu asset lists screens by reference and selects initial/pause ids. Each Screen asset has an id, heading, description, maximum width, alignment, vertical/horizontal button layout, initial focus, dismissibility and ordered button list. Each button names an element, optionally replaces its caption, chooses an action and can invoke a game action asset after successful navigation. Enable Primary to use the shared Accent/On Accent colors; the starter Start, Resume and Confirm buttons demonstrate this.
 
-Actions: open a screen, open a modal popup, replace the whole stack, Back, close the top view, close all views, Appearance, or invoke a game action. Back respects dismissibility; explicit Close does not. Replacement validates the new view before releasing the old stack. Popups block the underlying view and contain keyboard Tab/Shift+Tab. Closing restores focus where possible. Escape cancels the top dismissible view; with no view open it opens the configured pause popup.
+Actions: open a screen, open a modal popup, replace the whole stack, Back, close the top view, close all views, Appearance, invoke a game action, Quit Application, Open Settings, Resume or Return to Main. Existing serialized action numbers remain unchanged. Back respects dismissibility; explicit Close does not. Replacement validates the new view before releasing the old stack. Popups block the underlying view and contain keyboard Tab/Shift+Tab. Closing restores focus where possible. Escape cancels the top dismissible view; with no view open it opens the configured pause popup.
+
+Open Settings opens the `settings` screen as a popup. Resume closes the nearest `pause` view and any views above it, preserving earlier screens; it does nothing if Pause is absent. Return to Main replaces the stack with `main`; it changes UI only. Use the existing target-based actions for other screen ids. Neither operation changes time scale, loads a scene nor starts gameplay.
+
+Quit Application invokes an optional game hook before calling `Application.Quit`. It does not clear menus as a substitute for exiting. Unity ignores application quit requests in the Editor, so the template's confirmation can be tried there safely. The generated Quit confirmation uses ordinary popup, Close and Quit actions. Cancel leaves its caller intact. Game-specific Start, Continue and Restart remain explicit extension hooks.
+
+## Editable Settings demo
+
+`Layouts/SettingsDemo.uxml` contains a `SettingsDemoPanel` with native UI Toolkit controls, semantic appearance classes, value labels and Reset Demo. Edit the project-owned UXML in UI Builder or as a file. Keep its named controls and value labels when changing layout; their names provide the demo bindings.
+
+The panel captures the authored defaults for each new view. Slider, toggle and dropdown changes update only that view's displayed values and demo status. Reset Demo restores that view's defaults without resetting Appearance. Closing and reopening Settings, or rebuilding views after a source edit, starts a fresh demo. Detaching the panel removes its control callbacks; reattaching restores them without duplicating callbacks.
+
+The demo does not call audio, display, quality, input or persistence APIs and needs no Settings or Audio brick. To build a real settings screen, explicitly replace its demo behavior with your game's chosen settings contract.
 
 Leave Layout empty for a generated menu, or use a VisualTreeAsset. Standard template names are `menu-title`, `menu-description`, `menu-panel` and `menu-actions`. Buttons missing from the UXML are generated within `menu-actions`; existing matching buttons are bound by name. Keep binding names unique. Advanced custom elements can use the same disposable control bindings and semantic theme classes.
 

@@ -10,3 +10,7 @@
 .ggf-button:hover { -unity-font-style: bold; }
 .ggf-button:active { opacity: 0.85; }
 .ggf-button:disabled { opacity: 0.55; }
+.ggf-settings-field { flex-direction: column; align-items: stretch; margin-bottom: 16px; }
+.ggf-settings-field > .unity-base-field__label { min-width: 0; margin-bottom: 6px; white-space: normal; }
+.ggf-settings-field > .unity-base-field__input { min-height: 28px; }
+.ggf-settings-values { margin-top: 12px; }

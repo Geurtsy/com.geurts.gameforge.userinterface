@@ -29,7 +29,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                 if (current.Exists && (current.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("Linked template destinations are unsupported.");
             EnsureFolder(folder);
             EnsureFolder(folder + "/Layouts"); EnsureFolder(folder + "/Screens"); EnsureFolder(folder + "/Actions");
-            foreach (string name in new[] { "MainMenu.uxml", "PauseMenu.uxml", "Dialog.uxml", "RuntimeTheme.tss" })
+            foreach (string name in new[] { "MainMenu.uxml", "PauseMenu.uxml", "SettingsDemo.uxml", "Dialog.uxml", "RuntimeTheme.tss" })
                 if (!AssetDatabase.CopyAsset(Templates + name, folder + "/Layouts/" + name)) throw new IOException("Could not copy template " + name);
             var theme = ScriptableObject.CreateInstance<UiTheme>();
             var colors = theme.Colors.ToArray();
@@ -45,21 +45,40 @@ namespace Geurts.GameForge.UserInterface.Editor
             theme.Configure(Guid.NewGuid().ToString("N"), colors, fonts);
             AssetDatabase.CreateAsset(theme, folder + "/Theme.asset");
             var start = NewAction(folder, "StartRequested");
+            var continuing = NewAction(folder, "ContinueRequested");
+            var restart = NewAction(folder, "RestartRequested");
             var returning = NewAction(folder, "ReturnRequested");
             var pauseOpened = NewAction(folder, "PauseOpened");
             var pauseClosed = NewAction(folder, "PauseClosed");
-            var main = NewScreen(folder, "MainMenu", "main", "Main menu", "A starting point for your game. Customize these source assets in the Inspector.", "MainMenu.uxml", false,
-                new UiButtonBinding { ElementName = "start", Caption = "Start", Primary = true, Action = UI_BUTTON_ACTION.CLOSE_ALL, GameAction = start },
-                new UiButtonBinding { ElementName = "appearance", Caption = "Appearance", Action = UI_BUTTON_ACTION.APPEARANCE });
-            var pause = NewScreen(folder, "PauseMenu", "pause", "Pause menu", "Your game decides whether simulation pauses. Press Escape to return.", "PauseMenu.uxml", true,
-                new UiButtonBinding { ElementName = "resume", Caption = "Resume", Primary = true, Action = UI_BUTTON_ACTION.CLOSE },
+            var main = NewScreen(folder, "MainMenu", "main", "Main menu", "Editable menu template. Start and Continue are game hooks: connect their Action assets before using them. Unconnected hooks keep this menu open.", "MainMenu.uxml", false,
+                new UiButtonBinding { ElementName = "start", Caption = "Start (game hook)", Primary = true, Action = UI_BUTTON_ACTION.INVOKE_ACTION, GameAction = start },
+                new UiButtonBinding { ElementName = "continue", Caption = "Continue (game hook)", Action = UI_BUTTON_ACTION.INVOKE_ACTION, GameAction = continuing },
+                new UiButtonBinding { ElementName = "settings", Caption = "Settings demo", Action = UI_BUTTON_ACTION.OPEN_SETTINGS },
                 new UiButtonBinding { ElementName = "appearance", Caption = "Appearance", Action = UI_BUTTON_ACTION.APPEARANCE },
-                new UiButtonBinding { ElementName = "return", Caption = "Main menu", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-return" });
-            var dialog = NewScreen(folder, "ConfirmReturn", "confirm-return", "Return to main menu?", "This template requests the game-owned action when you confirm.", "Dialog.uxml", true,
+                new UiButtonBinding { ElementName = "quit", Caption = "Quit", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-quit" });
+            var pause = NewScreen(folder, "PauseMenu", "pause", "Pause menu", "Your game owns simulation pause. Restart is an unconnected game hook until its Action asset is wired.", "PauseMenu.uxml", true,
+                new UiButtonBinding { ElementName = "resume", Caption = "Resume", Primary = true, Action = UI_BUTTON_ACTION.RESUME },
+                new UiButtonBinding { ElementName = "restart", Caption = "Restart (game hook)", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-restart" },
+                new UiButtonBinding { ElementName = "settings", Caption = "Settings demo", Action = UI_BUTTON_ACTION.OPEN_SETTINGS },
+                new UiButtonBinding { ElementName = "appearance", Caption = "Appearance", Action = UI_BUTTON_ACTION.APPEARANCE },
+                new UiButtonBinding { ElementName = "return", Caption = "Main menu", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-return" },
+                new UiButtonBinding { ElementName = "quit", Caption = "Quit", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-quit" });
+            var settings = ScriptableObject.CreateInstance<ScreenAsset>();
+            settings.Configure("settings", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(folder + "/Layouts/SettingsDemo.uxml"), null, SettingsDemoPanel.MasterVolumeName, true,
+                new[] { new UiButtonBinding { ElementName = "back", Caption = "Back", Primary = true, Action = UI_BUTTON_ACTION.BACK } });
+            settings.ConfigurePresentation("Settings demo", "Try local audio and display controls. Nothing here changes real settings or saves preferences.", 580);
+            AssetDatabase.CreateAsset(settings, folder + "/Screens/SettingsDemo.asset");
+            var dialog = NewScreen(folder, "ConfirmReturn", "confirm-return", "Return to main menu?", "Returns to the menu and requests ReturnRequested. Connect that Action asset to your game's leave-session behavior; the template does not load scenes.", "Dialog.uxml", true,
                 new UiButtonBinding { ElementName = "cancel", Caption = "Keep playing", Action = UI_BUTTON_ACTION.CLOSE },
-                new UiButtonBinding { ElementName = "confirm", Caption = "Return to main menu", Primary = true, Action = UI_BUTTON_ACTION.REPLACE_SCREEN, TargetScreen = "main", GameAction = returning });
+                new UiButtonBinding { ElementName = "confirm", Caption = "Return to main menu", Primary = true, Action = UI_BUTTON_ACTION.RETURN_TO_MAIN, GameAction = returning });
+            var restartDialog = NewScreen(folder, "ConfirmRestart", "confirm-restart", "Request a restart?", "Game hook only: connect RestartRequested to your game's restart behavior. Until connected, this request leaves the menu and game unchanged.", "Dialog.uxml", true,
+                new UiButtonBinding { ElementName = "cancel", Caption = "Cancel", Action = UI_BUTTON_ACTION.CLOSE },
+                new UiButtonBinding { ElementName = "confirm", Caption = "Request restart (game hook)", Primary = true, Action = UI_BUTTON_ACTION.INVOKE_ACTION, GameAction = restart });
+            var quit = NewScreen(folder, "ConfirmQuit", "confirm-quit", "Quit application?", "Closes the running player. In the Unity Editor this request is ignored and Play Mode stays running.", "Dialog.uxml", true,
+                new UiButtonBinding { ElementName = "cancel", Caption = "Cancel", Action = UI_BUTTON_ACTION.CLOSE },
+                new UiButtonBinding { ElementName = "confirm", Caption = "Quit application", Primary = true, Action = UI_BUTTON_ACTION.QUIT_APPLICATION });
             var menu = ScriptableObject.CreateInstance<MenuAsset>();
-            menu.Configure(theme, new[] { main, pause, dialog }, "main");
+            menu.Configure(theme, new[] { main, pause, settings, dialog, restartDialog, quit }, "main");
             menu.ConfigurePauseActions(pauseOpened, pauseClosed);
             AssetDatabase.CreateAsset(menu, folder + "/Menu.asset");
             var panel = ScriptableObject.CreateInstance<PanelSettings>();

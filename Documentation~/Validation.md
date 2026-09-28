@@ -1,6 +1,20 @@
-# Validation — 0.1.2
+# Validation — 0.2.0
 
-Use an isolated Unity 6000.3 project with God 0.14.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0. The historical runtime checkpoints below used God 0.12.0 and do not establish the 0.1.2 window-sizing change.
+Use an isolated Unity 6000.3 project with God 0.14.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0. The historical 0.1.0 and 0.1.1 runtime checkpoints below used God 0.12.0; they do not establish the 0.1.2 window-sizing change.
+
+## Common menu actions and Settings demo — 0.2.0, 28 September 2026
+
+The frozen 0.2.0 source passed **41/41 EditMode and 20/20 PlayMode tests**, with zero failed or skipped tests, against the declared minimum God **0.14.0** (`80690bb69c627daa7a1de78cde27c293fddf81bc`). This includes the existing font regressions, legacy serialized action numbers, common action routing, quit callback ordering and disposal, imported editable Settings UXML, view-local control values, Reset, detach/reattach and shared theme refresh. The four initial runtime failures were synthetic-submit focus errors in the new test helpers; correcting those helpers resolved them without changing production code. Initial reports are retained separately.
+
+A fresh six-screen template also passed **24/24 generated-menu checks** through the real God bootstrap and host in isolated Editor Play. These cover Main/Pause Settings callers, Back focus, pause callbacks, gameplay-only input suspension, all demo controls and Reset, and unchanged real audio/display/quality settings, preferences and source assets. The fixture's first attempt needed an explicit prefab-instance override recording before saving its scene; that fixture-only correction is separate from package behavior.
+
+Reports are `Evidence/CommonMenuEditMode.xml`, `Evidence/CommonMenuPlayMode.xml` and `Evidence/CommonMenuGeneratedPlay.json`. `Evidence/CommonMenuSource.json` records 91 Runtime/Editor/Tests/package files with SHA-256 inventory `794211131DDE562B85EFB9C024E930A2DA1F6A18CD2693A2336744AD0472346F`. Import reported the pre-existing obsolete `InstanceIDToObject` warning in `UiAuthoringPersistence.cs`; it reported no compile errors.
+
+The Windows Standalone64 Mono player built with High managed stripping, development mode disabled and zero build errors or warnings. A separately launched hidden `-batchmode -nographics` player then passed **28/28 checks**, including the same Settings/caller/input checks, Quit cancellation, reopening confirmation and activation of the generated production Quit button. No exit callback was substituted. Its `Application.quitting` marker was followed by actual process termination with exit code **0** within the bounded timeout. Reports are `Evidence/CommonMenuMonoBuild.txt`, `Evidence/CommonMenuHeadlessQuit.json` and `Evidence/CommonMenuHeadlessQuitExit.json`.
+
+The same source also built a Windows Standalone64 IL2CPP player with High managed stripping, development mode disabled and zero build errors or warnings (`Evidence/CommonMenuIL2CPPBuild.txt`). That IL2CPP player was not launched; the process-exit proof above applies to Mono.
+
+All checks use isolated background processes and direct UI Toolkit events or local control values. They do not establish physical input, rendered layout or complete native Editor-window acceptance. The open consumer project was not operated on or upgraded; all 57 recorded scene, settings, build-profile and package files retained their hashes and timestamps (`Evidence/CommonMenuLivePreservation.json`). In-memory dirty state was not inspected.
 
 ## Font correction — 0.1.1, 26 September 2026
 

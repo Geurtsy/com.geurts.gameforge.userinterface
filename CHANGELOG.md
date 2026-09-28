@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-09-28
+
+- Adds Inspector actions for Quit Application, Settings, Resume and Return to Main while preserving existing serialized action numbers and navigation APIs.
+- Expands editable menu templates with shared Quit confirmation, Settings access from Main and Pause, and explicit game-owned Start, Continue and Restart hooks.
+- Adds an editable Settings demo with audio sliders, fullscreen, quality, displayed local values and Reset Demo. It changes no real game settings or Appearance preferences and preserves the caller's pause and input ownership.
+- Keeps the font correction, shared appearance, automatic Play authoring persistence and God-only required Geurts dependency. Native input and rendered visual acceptance remain pending.
+
 ## 0.1.2 — 2026-09-26
 
 - Open new UI Foundations Editor windows at a larger shared size, fitted to the main Unity Editor where the 300 × 300 minimum permits; retain existing windows and docking.

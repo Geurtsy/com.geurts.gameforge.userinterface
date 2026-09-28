@@ -1,4 +1,4 @@
-# Integration and Codex workflow — 0.1.2
+# Integration and Codex workflow — 0.2.0
 
 ## Ownership
 
@@ -15,7 +15,9 @@ Appearance choices use a fresh God `BrickSettingsStore` envelope for each save, 
 | `ScreenAsset.Configure`, `ConfigurePresentation` | Explicit screen/button/layout authoring |
 | `UiTheme.Configure`, `ValidateConfiguration` | Theme definition and current validation |
 | `UserInterfaceHost.Ready`, `Released`, `Navigator` | Observe host ownership without global singletons |
+| `UserInterfaceHost.OpenSettings`, `OpenAppearance`, `Resume`, `ReturnToMain` | Common menu navigation through the existing host navigator |
 | `ScreenNavigator.Register(ScreenDefinition)` | Factory, initial focus, dismissal policy and release callback |
+| `ScreenAsset.ToDefinition(navigator, appearance, quitApplication)` | Per-definition quit callback for safe tests or platform-specific integration; the existing overload uses `Application.Quit` |
 | `Open`, `OpenPopup`, `Replace`, `Back`, `Close`, `Clear` | Transient navigation; return false for rejected operations |
 | `UiControls.BindButton/BindToggle/BindSlider` | Explicit callbacks with disposable ownership |
 | `UiAction.Invoke`, `UiActionListener` | Game-owned actions with source-asset/scene-target separation |
@@ -24,6 +26,10 @@ Appearance choices use a fresh God `BrickSettingsStore` envelope for each save, 
 | `UiAuthoringPersistence.GetStatus` | Editor-only pending/saved/failed authoring state |
 
 Screen factories must return a new unparented VisualElement. Release callbacks must dispose per-view resources. Mutations during another navigation mutation are rejected. Maximum depth bounds combined screens/popups. External document children remain owned by the game.
+
+Settings is an ordinary popup with id `settings`, so Back preserves the calling screen, pause state and existing input suspension lease. `SettingsDemoPanel` binds only its own native controls while attached; it has no settings store and does not initialize optional bricks. Its values are deliberately discarded with the view. Appearance retains its independent immediate-save contract.
+
+Quit does not stop Editor Play or close the Unity Editor. Tests can inject a callback into one Screen definition without changing global application behavior. A real player termination check must run in a separate process; a callback test alone does not establish process exit.
 
 ## Files and repeatable automation
 
