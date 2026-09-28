@@ -15,7 +15,6 @@ namespace Geurts.GameForge.UserInterface
         private readonly Dictionary<string, ScreenDefinition> _definitions = new Dictionary<string, ScreenDefinition>(StringComparer.Ordinal);
         private readonly List<Entry> _screens = new List<Entry>();
         private readonly List<Entry> _popups = new List<Entry>();
-        private readonly List<VisualElement> _focusTargets = new List<VisualElement>();
         private readonly VisualElement _root;
         private readonly VisualElement _screensRoot;
         private readonly VisualElement _popupsRoot;
@@ -23,6 +22,8 @@ namespace Geurts.GameForge.UserInterface
         private VisualElement _panelRoot;
         private VisualElement _returnFocus;
         private IVisualElementScheduledItem _focusWork;
+        private int _focusGeneration;
+        private int _focusEventGeneration;
         private bool _transitioning;
         private bool _disposeRequested;
         private bool _redirectingFocus;
@@ -183,7 +184,6 @@ namespace Geurts.GameForge.UserInterface
             _root.UnregisterCallback<DetachFromPanelEvent>(OnDetached);
             _root.RemoveFromHierarchy();
             _definitions.Clear();
-            _focusTargets.Clear();
             Changed = null;
             RestoreOutsideFocus();
             ThrowFailures(failures);
@@ -342,15 +342,15 @@ namespace Geurts.GameForge.UserInterface
         {
             if (_transitioning || IsDisposed || PopupCount == 0 || evt.keyCode != KeyCode.Tab || evt.ctrlKey || evt.altKey || evt.commandKey) return;
             Entry top = Top;
-            CollectFocusTargets(top);
-            VisualElement focused = _root.focusController?.focusedElement as VisualElement;
-            int index = _focusTargets.IndexOf(focused);
-            if (_focusTargets.Count == 0) top.Wrapper.Focus();
-            else
-            {
-                int next = evt.shiftKey ? (index <= 0 ? _focusTargets.Count - 1 : index - 1) : (index + 1) % _focusTargets.Count;
-                _focusTargets[next].Focus();
-            }
+            // Keyboard events retain the actual focused leaf. focusedElement is retargeted to the
+            // outer composite (for example Slider), which cannot identify its inline text input.
+            var focused = evt.target as VisualElement;
+            if (!IsWithin(top.Wrapper, focused)) focused = null;
+            var direction = evt.shiftKey ? VisualElementFocusChangeDirection.left : VisualElementFocusChangeDirection.right;
+            var next = top.FocusRing.GetNextFocusable(focused, direction) as VisualElement;
+            // A delegating composite at the boundary can end the native sequence; restart it to wrap.
+            next ??= top.FocusRing.GetNextFocusable(null, direction) as VisualElement;
+            (next ?? top.Wrapper).Focus();
             evt.StopImmediatePropagation();
         }
 
@@ -386,6 +386,7 @@ namespace Geurts.GameForge.UserInterface
         // Track owned focus without taking focus from another document or independent UI container.
         private void OnPanelFocus(FocusEvent evt)
         {
+            _focusEventGeneration++;
             if (_transitioning || _redirectingFocus || IsDisposed || Top == null) return;
             if (IsWithin(Top.Wrapper, evt.target as VisualElement))
             {
@@ -403,54 +404,50 @@ namespace Geurts.GameForge.UserInterface
             CancelFocusWork();
             Entry entry = Top;
             if (entry == null || _root.panel == null) return;
+            int generation = _focusGeneration;
+            int focusEventsBefore = _focusEventGeneration;
             VisualElement target = FindFocus(entry, restore);
             target.Focus();
-            if (!ReferenceEquals(target, entry.Wrapper) && ReferenceEquals(_root.focusController?.focusedElement, target)) return;
-            // A new tree may need its first layout before it can accept focus.
+            if (generation != _focusGeneration || IsDisposed || !ReferenceEquals(Top, entry)) return;
+            VisualElement waitingFocus = _root.focusController?.focusedElement as VisualElement;
+            if (IsWithin(entry.Content, waitingFocus)) return;
+            if (!ReferenceEquals(waitingFocus, entry.Wrapper) && focusEventsBefore != _focusEventGeneration) return;
+            // The native focus ring excludes descendants until style/layout is ready. Retry a bounded
+            // number of panel updates, giving up if another control or independent UI takes focus.
+            int attempts = 0;
             _focusWork = _root.schedule.Execute(() =>
             {
-                _focusWork = null;
+                if (generation != _focusGeneration) return;
                 VisualElement current = _root.focusController?.focusedElement as VisualElement;
-                if (!IsDisposed && ReferenceEquals(Top, entry) && (ReferenceEquals(current, target) || !IsWithin(entry.Wrapper, current)))
-                    FindFocus(entry, restore).Focus();
-            });
+                if (IsDisposed || !ReferenceEquals(Top, entry) ||
+                    (!ReferenceEquals(current, waitingFocus) && !ReferenceEquals(current, entry.Wrapper)))
+                {
+                    CancelFocusWork();
+                    return;
+                }
+                focusEventsBefore = _focusEventGeneration;
+                FindFocus(entry, restore).Focus();
+                // Focus callbacks can open another view, dispose this navigator or choose independent UI.
+                // An obsolete retry must never cancel work started by such a callback.
+                if (generation != _focusGeneration || IsDisposed || !ReferenceEquals(Top, entry)) return;
+                var nextFocus = _root.focusController?.focusedElement as VisualElement;
+                if (IsWithin(entry.Content, nextFocus) ||
+                    (!ReferenceEquals(nextFocus, entry.Wrapper) &&
+                        (!ReferenceEquals(nextFocus, current) || focusEventsBefore != _focusEventGeneration)) || ++attempts >= 4)
+                    CancelFocusWork();
+                else waitingFocus = nextFocus;
+            }).Every(1);
         }
 
         private VisualElement FindFocus(Entry entry, bool restore)
         {
-            if (restore && IsWithin(entry.Wrapper, entry.SavedFocus) && CanFocus(entry.SavedFocus)) return entry.SavedFocus;
+            if (restore && IsWithin(entry.Content, entry.SavedFocus) && CanFocus(entry.SavedFocus)) return entry.SavedFocus;
             if (!string.IsNullOrEmpty(entry.Definition.InitialFocus))
             {
                 VisualElement initial = entry.Content.name == entry.Definition.InitialFocus ? entry.Content : entry.Content.Q(entry.Definition.InitialFocus);
                 if (CanFocus(initial)) return initial;
             }
-            CollectFocusTargets(entry);
-            return _focusTargets.Count > 0 ? _focusTargets[0] : entry.Wrapper;
-        }
-
-        private void CollectFocusTargets(Entry entry)
-        {
-            _focusTargets.Clear();
-            CollectFocusTargets(entry.Content);
-            // Stable insertion sort preserves visual-tree order for equal tabIndex values.
-            for (int i = 1; i < _focusTargets.Count; i++)
-            {
-                VisualElement item = _focusTargets[i];
-                int j = i - 1;
-                while (j >= 0 && _focusTargets[j].tabIndex > item.tabIndex)
-                {
-                    _focusTargets[j + 1] = _focusTargets[j];
-                    j--;
-                }
-                _focusTargets[j + 1] = item;
-            }
-        }
-
-        private void CollectFocusTargets(VisualElement element)
-        {
-            if (!element.enabledInHierarchy || element.resolvedStyle.display == DisplayStyle.None || element.resolvedStyle.visibility == Visibility.Hidden) return;
-            if (element.tabIndex >= 0 && CanFocus(element)) _focusTargets.Add(element);
-            for (int i = 0; i < element.hierarchy.childCount; i++) CollectFocusTargets(element.hierarchy[i]);
+            return entry.FocusRing.GetNextFocusable(null, VisualElementFocusChangeDirection.right) as VisualElement ?? entry.Wrapper;
         }
 
         private static bool CanFocus(VisualElement element) => element != null && element.canGrabFocus && element.enabledInHierarchy && element.resolvedStyle.display != DisplayStyle.None && element.resolvedStyle.visibility != Visibility.Hidden;
@@ -466,6 +463,7 @@ namespace Geurts.GameForge.UserInterface
 
         private void CancelFocusWork()
         {
+            _focusGeneration++;
             _focusWork?.Pause();
             _focusWork = null;
         }
@@ -475,6 +473,7 @@ namespace Geurts.GameForge.UserInterface
             internal readonly ScreenDefinition Definition;
             internal readonly VisualElement Wrapper;
             internal readonly VisualElement Content;
+            internal readonly VisualElementFocusRing FocusRing;
             internal VisualElement SavedFocus;
 
             internal Entry(ScreenDefinition definition, VisualElement wrapper, VisualElement content)
@@ -482,6 +481,7 @@ namespace Geurts.GameForge.UserInterface
                 Definition = definition;
                 Wrapper = wrapper;
                 Content = content;
+                FocusRing = new VisualElementFocusRing(wrapper);
             }
         }
     }

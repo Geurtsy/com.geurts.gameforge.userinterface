@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-09-29
+
+- Builds new Settings demos entirely from the Screen asset's ordered controls: headings, Master/Music sliders, Fullscreen, Quality, Reset Demo and Back.
+- Adds reusable Dropdown controls, string value assets and dynamic string scene callbacks, preserving existing control and action numbers.
+- Adds Reset Local Controls for silent per-view resets without changing shared channels, real settings, Appearance or source defaults.
+- Adds a create-only ordered Settings screen action for explicit adoption in existing menus; retains customized assets and legacy Settings UXML behavior.
+- Fixes modal Tab traversal through composite native controls so slider inputs remain reachable alongside other ordered rows.
+
 ## 0.3.0 — 2026-09-29
 
 - Adds one ordered menu Controls list with headings, buttons, toggles and sliders, while preserving existing button assets and action numbers.

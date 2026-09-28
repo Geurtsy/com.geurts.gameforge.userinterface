@@ -1,12 +1,13 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace Geurts.GameForge.UserInterface
 {
     /// <summary>Native control kinds; zero preserves existing serialized buttons.</summary>
-    public enum UI_CONTROL_KIND { BUTTON = 0, TOGGLE = 1, SLIDER = 2, HEADING = 3 }
+    public enum UI_CONTROL_KIND { BUTTON = 0, TOGGLE = 1, SLIDER = 2, HEADING = 3, DROPDOWN = 4 }
 
     /// <summary>One ordered menu element, generated in menu-actions or bound to a named UXML control.</summary>
     [Serializable]
@@ -24,7 +25,7 @@ namespace Geurts.GameForge.UserInterface
         public UI_BUTTON_ACTION Action;
         [ShowIf(nameof(NeedsTarget)), Tooltip("Registered target screen id.")]
         public string TargetScreen;
-        [ShowIf(nameof(IsButton)), Tooltip("Optional game action after successful navigation, by Invoke Action, or before Quit.")]
+        [ShowIf(nameof(SupportsGameAction)), Tooltip("Optional game action after successful navigation, by Invoke Action, or before Quit. Reset Local Controls never invokes a game action.")]
         public UiAction GameAction;
         [ShowIf(nameof(IsToggle)), Tooltip("Optional shared runtime value. Connect its user-change event to game behavior; it never saves settings automatically.")]
         public UiBoolValue ToggleValue;
@@ -40,15 +41,33 @@ namespace Geurts.GameForge.UserInterface
         public float SliderDefault;
         [ShowIf(nameof(IsSlider)), Tooltip("Show the native editable number field next to the slider.")]
         public bool SliderShowInputField = true;
+        [ShowIf(nameof(IsDropdown)), ValidateInput(nameof(ValidChoices), "Add at least one nonempty choice with no duplicates."), Tooltip("Ordered nonempty, unique choices. Matching is case-sensitive; a view captures its own copy.")]
+        public string[] DropdownChoices = Array.Empty<string>();
+        [ShowIf(nameof(IsDropdown)), Tooltip("Optional shared string value. Unknown external values display the first choice without changing the channel.")]
+        public UiStringValue DropdownValue;
+        [ShowIf(nameof(UsesDropdownDefault)), ValidateInput(nameof(ValidDropdownDefault), "Choose a default included in Dropdown Choices."), Tooltip("Initial view-local choice when no channel is assigned. Must match a listed choice exactly.")]
+        public string DropdownDefault;
 
         private bool IsButton => Kind == UI_CONTROL_KIND.BUTTON;
+        private bool SupportsGameAction => IsButton && Action != UI_BUTTON_ACTION.RESET_LOCAL_CONTROLS;
         private bool IsToggle => Kind == UI_CONTROL_KIND.TOGGLE;
         private bool IsSlider => Kind == UI_CONTROL_KIND.SLIDER;
+        private bool IsDropdown => Kind == UI_CONTROL_KIND.DROPDOWN;
         private bool UsesToggleDefault => IsToggle && !ToggleValue;
         private bool UsesSliderDefault => IsSlider && !SliderValue;
+        private bool UsesDropdownDefault => IsDropdown && !DropdownValue;
         private bool NeedsTarget => IsButton && (Action == UI_BUTTON_ACTION.OPEN_SCREEN || Action == UI_BUTTON_ACTION.OPEN_POPUP || Action == UI_BUTTON_ACTION.REPLACE_SCREEN);
         private bool ValidMinimum(float value) => !IsSlider || UiFloatValue.IsFinite(value) && UiFloatValue.IsFinite(SliderMaximum) && value < SliderMaximum;
         private bool ValidMaximum(float value) => !IsSlider || UiFloatValue.IsFinite(value) && UiFloatValue.IsFinite(SliderMinimum) && value > SliderMinimum;
         private bool ValidDefault(float value) => !UsesSliderDefault || UiFloatValue.IsFinite(value) && value >= SliderMinimum && value <= SliderMaximum;
+        private bool ValidChoices(string[] values) => !IsDropdown || HasValidDropdownChoices(values);
+        private bool ValidDropdownDefault(string value) => !UsesDropdownDefault || DropdownChoices != null && Array.IndexOf(DropdownChoices, value) >= 0;
+        internal static bool HasValidDropdownChoices(string[] values)
+        {
+            if (values == null || values.Length == 0) return false;
+            var unique = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string value in values) if (string.IsNullOrWhiteSpace(value) || !unique.Add(value)) return false;
+            return true;
+        }
     }
 }

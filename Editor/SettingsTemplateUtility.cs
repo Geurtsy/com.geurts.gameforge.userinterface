@@ -1,0 +1,60 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace Geurts.GameForge.UserInterface.Editor
+{
+    /// <summary>Creates an editable Settings demo without converting existing menus or choosing game settings behavior.</summary>
+    public static class SettingsTemplateUtility
+    {
+        /// <summary>Creates a new Settings Screen asset whose ordered controls own only per-view demo values.</summary>
+        /// <param name="assetPath">Unused .asset path in an existing project-owned folder below Assets/_Project/UI.</param>
+        /// <returns>The new screen. Existing menus, screens and UXML files remain unchanged.</returns>
+        public static ScreenAsset Create(string assetPath)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Create an ordered Settings screen in Edit Mode; its source can then be edited during Play.");
+            if (string.IsNullOrWhiteSpace(assetPath) || !assetPath.StartsWith("Assets/_Project/UI/", StringComparison.Ordinal) ||
+                assetPath.Contains("..") || assetPath.Contains("\\") || !assetPath.EndsWith(".asset", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Choose a new .asset path below Assets/_Project/UI.", nameof(assetPath));
+            string parent = assetPath.Substring(0, assetPath.LastIndexOf('/'));
+            if (!AssetDatabase.IsValidFolder(parent))
+                throw new IOException("Choose an existing UI folder, or create editable menu templates first.");
+            string full = Path.GetFullPath(Path.Combine(Application.dataPath, "..", assetPath));
+            string boundary = Path.GetFullPath(Path.Combine(Application.dataPath, "_Project", "UI")) + Path.DirectorySeparatorChar;
+            if (!full.StartsWith(boundary, StringComparison.OrdinalIgnoreCase) || File.Exists(full) || Directory.Exists(full) || File.Exists(full + ".meta"))
+                throw new IOException("Settings destination must be a new asset inside Assets/_Project/UI. Existing assets are never replaced.");
+            for (var current = new DirectoryInfo(Path.GetDirectoryName(full)); current != null; current = current.Parent)
+                if (current.Exists && (current.Attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new IOException("Linked Settings destinations are unsupported.");
+
+            var screen = ScriptableObject.CreateInstance<ScreenAsset>();
+            try
+            {
+                screen.ConfigureControls("settings", null, null, "demo-master-volume", true, new[]
+                {
+                    new UiControlBinding { Kind = UI_CONTROL_KIND.HEADING, ElementName = "audio-heading", Caption = "Audio" },
+                    new UiControlBinding { Kind = UI_CONTROL_KIND.SLIDER, ElementName = "demo-master-volume", Caption = "Master volume", SliderMinimum = 0, SliderMaximum = 100, SliderDefault = 80, SliderShowInputField = true },
+                    new UiControlBinding { Kind = UI_CONTROL_KIND.SLIDER, ElementName = "demo-music-volume", Caption = "Music volume", SliderMinimum = 0, SliderMaximum = 100, SliderDefault = 60, SliderShowInputField = true },
+                    new UiControlBinding { Kind = UI_CONTROL_KIND.HEADING, ElementName = "display-heading", Caption = "Display" },
+                    new UiControlBinding { Kind = UI_CONTROL_KIND.TOGGLE, ElementName = "demo-fullscreen", Caption = "Fullscreen", ToggleDefault = true },
+                    new UiControlBinding { Kind = UI_CONTROL_KIND.DROPDOWN, ElementName = "demo-quality", Caption = "Quality", DropdownChoices = new[] { "Low", "Medium", "High" }, DropdownDefault = "High" },
+                    new UiControlBinding { ElementName = "demo-reset", Caption = "Reset Demo", Action = UI_BUTTON_ACTION.RESET_LOCAL_CONTROLS },
+                    new UiControlBinding { ElementName = "back", Caption = "Back", Primary = true, Action = UI_BUTTON_ACTION.BACK }
+                });
+                screen.ConfigurePresentation("Settings demo", "Demo only: audio and display values belong to this open view. No real settings or saved preferences change.", 580);
+                AssetDatabase.CreateAsset(screen, assetPath);
+                if (!EditorUtility.IsPersistent(screen)) throw new IOException("Could not create the ordered Settings screen.");
+                AssetDatabase.SaveAssetIfDirty(screen);
+                return screen;
+            }
+            catch
+            {
+                if (!EditorUtility.IsPersistent(screen)) UnityEngine.Object.DestroyImmediate(screen);
+                throw;
+            }
+        }
+    }
+}

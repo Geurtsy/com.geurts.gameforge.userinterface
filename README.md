@@ -1,6 +1,6 @@
 # Geurts Game Forge User Interface Foundations
 
-Version **0.3.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
+Version **0.4.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
 
 **Initial preview:** available from its own Git repository through the God catalogue. Native input and visual acceptance remain pending. See the dated [validation checkpoint](Documentation~/Validation.md) for completed checks and remaining gates.
 
@@ -12,15 +12,15 @@ New UI Foundations windows prefer 1000 × 760, reduced to fit the main Unity Edi
 
 1. Open **Tools > Geurts Game Forge > UI Foundations** and choose **Create editable menu templates** in Edit Mode.
 2. Add the generated `MenuHost.prefab` to your game scene. Keep God's normal bootstrap and input setup.
-3. Select a Screen asset and add rows to **Controls**. Choose **Heading**, **Button**, **Toggle** or **Slider**, then reorder rows to build the menu. Set text, slider limits and the action or value asset for each interactive control. Existing button lists become button rows in this same list.
+3. Select a Screen asset and edit **Ordered controls**. Choose **Heading**, **Button**, **Toggle**, **Slider** or **Dropdown**, then reorder rows to build the menu. Set captions, local defaults, slider limits, dropdown choices and optional action/value assets. Existing button lists become button rows in this same list.
 4. Select `Theme.asset` to set shared semantic colors and Heading, Body and Button fonts. Enable player choice only for roles you want exposed, then list the exact approved choices.
-5. Connect game behavior with `UiActionListener`, `UiBoolValueListener` or `UiFloatValueListener` on a game object. Assign the same action/value asset used by the control, then wire its UnityEvent to your component. For toggles and sliders, choose a **dynamic bool** or **dynamic float** callback to receive the changed value. Your game owns settings, saves, scene transitions and time scale.
+5. Connect game behavior with `UiActionListener`, `UiBoolValueListener`, `UiFloatValueListener` or `UiStringValueListener` on a game object. Assign the same action/value asset used by the control, then wire its UnityEvent to your component. Choose a **dynamic bool**, **dynamic float** or **dynamic string** callback to receive the changed value. Your game owns settings, saves, scene transitions and time scale.
 
 The generated menus include Settings, Appearance, Resume, return to Main Menu and Quit confirmation. Quit requests a real application exit in a built player; Unity ignores it in the Editor. Start, Continue and Restart require your game's callbacks.
 
-Settings is an editable demo with audio sliders, fullscreen and quality controls, displayed values and its own **Reset Demo**. Values belong only to that open view and reset when it is reopened or rebuilt. They do not change real settings, Appearance preferences or authored defaults. Settings opens above Main or Pause, and Back returns to its caller without resuming a paused game.
+Settings is an editable demo whose headings, audio sliders, fullscreen toggle, Quality dropdown, **Reset Demo** and **Back** are all rows in its Screen asset's **Ordered controls**. It uses the generated layout, so list order determines display order. Values belong only to that open view and reset when it is reopened or rebuilt. Reset Demo silently restores that view's authored local defaults. They do not change real settings, Appearance preferences or source assets. Settings opens above Main or Pause, and Back returns to its caller without resuming a paused game.
 
-These views use the same foundation as new authored screens. Add a `ScreenAsset` to the Menu's screen list and target its unique id from a button. `appearance` is reserved for the shared Appearance view; the Settings shortcut targets the template's `settings` id. Creating a new template does not replace existing project-owned menus; existing menus can adopt the new actions and copy the Settings layout explicitly.
+These views use the same foundation as new authored screens. Add a `ScreenAsset` to the Menu's screen list and target its unique id from a button. `appearance` is reserved for the shared Appearance view; the Settings shortcut targets the template's `settings` id. Existing menus can use **Create ordered Settings screen** in the UI Foundations window, then explicitly replace their Menu's existing `settings` entry with the new Screen asset. Older assets and customized UXML remain intact; see the [adoption steps](Documentation~/Authoring.md#adopt-this-in-an-existing-menu).
 
 New templates also include **Controls Example** with headings, a button, a toggle and a slider. Use the same controls to build your own settings screen. Value assets share runtime values across views; your game initializes them with `SetValue` and receives user changes through typed listeners. Applying and saving real settings remains your game's choice.
 
@@ -36,7 +36,7 @@ Host assignment and scene-object event wiring are configured before Play. These 
 
 The host uses an existing running God registry. Enable/disable the brick in God to start/stop all owned hosts. Optional gameplay action maps on the host use God's shared suspension leases; never include the UI map. No global input asset or time-scale policy is imposed.
 
-Use `UserInterfaceHost.Open`, `OpenPopup`, `Back`, `Close`, its `Navigator`, and `ScreenNavigator.Register` for code-driven screens. `UiControls.BindButton`, `BindToggle` and `BindSlider` return disposable registrations. Attach custom UI to `UiAppearanceService` with semantic classes to share appearance. See [authoring](Documentation~/Authoring.md), [API and Codex workflow](Documentation~/Integration.md), and [validation](Documentation~/Validation.md).
+Use `UserInterfaceHost.Open`, `OpenPopup`, `Back`, `Close`, its `Navigator`, and `ScreenNavigator.Register` for code-driven screens. `UiControls.BindButton`, `BindToggle`, `BindSlider` and `BindDropdown` return disposable registrations. Attach custom UI to `UiAppearanceService` with semantic classes to share appearance. See [authoring](Documentation~/Authoring.md), [API and Codex workflow](Documentation~/Integration.md), and [validation](Documentation~/Validation.md).
 
 The `UserInterface` log topic and `UserInterface.Lifecycle` health check work through God's optional Diagnostics contracts. `GeurtsGameForge.UserInterface.Status` is read-only and follows God's command authorization. God's fallback command policy remains authoritative when Diagnostics is absent.
 

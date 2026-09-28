@@ -1,4 +1,4 @@
-# Integration and Codex workflow — 0.3.0
+# Integration and Codex workflow — 0.4.0
 
 ## Ownership
 
@@ -11,21 +11,22 @@ Appearance choices use a fresh God `BrickSettingsStore` envelope for each save, 
 | Surface | Use |
 | --- | --- |
 | `MenuTemplateUtility.Create(folder)` | Editor-only create-only complete authoring set |
+| `SettingsTemplateUtility.Create(assetPath)` | Editor-only ordered Settings Screen; requires an unused asset path in an existing project UI folder |
 | `MenuAsset.Configure`, `ConfigurePauseActions` | Explicit source configuration; caller owns Editor dirty marking |
-| `ScreenAsset.ConfigureControls`, `Controls`, `ConfigurePresentation` | Ordered heading/button/toggle/slider authoring; `Configure` and `UiButtonBinding` remain compatible |
+| `ScreenAsset.ConfigureControls`, `Controls`, `ConfigurePresentation` | Ordered heading/button/toggle/slider/dropdown authoring; `Configure` and `UiButtonBinding` remain compatible |
 | `UiTheme.Configure`, `ValidateConfiguration` | Theme definition and current validation |
 | `UserInterfaceHost.Ready`, `Released`, `Navigator` | Observe host ownership without global singletons |
 | `UserInterfaceHost.OpenSettings`, `OpenAppearance`, `Resume`, `ReturnToMain` | Common menu navigation through the existing host navigator |
 | `ScreenNavigator.Register(ScreenDefinition)` | Factory, initial focus, dismissal policy and release callback |
 | `ScreenAsset.ToDefinition(navigator, appearance, quitApplication)` | Per-definition quit callback for safe tests or platform-specific integration; the existing overload uses `Application.Quit` |
 | `Open`, `OpenPopup`, `Replace`, `Back`, `Close`, `Clear` | Transient navigation; return false for rejected operations |
-| `UiControls.BindButton/BindToggle/BindSlider` | Explicit callbacks with disposable ownership |
+| `UiControls.BindButton/BindToggle/BindSlider/BindDropdown` | Explicit callbacks with disposable ownership |
 | `UiAction.Invoke`, `UiActionListener` | Game-owned actions with source-asset/scene-target separation |
-| `UiBoolValue`, `UiFloatValue` | Authored defaults and transient shared values; `ConfigureDefault` changes authoring data |
+| `UiBoolValue`, `UiFloatValue`, `UiStringValue` | Authored defaults and transient shared values; `ConfigureDefault` changes authoring data |
 | `SetValue`, `ValueChanged` | Silent game-to-UI synchronization, with no user callback |
 | `SubmitValue`, `UserChanged` | UI-to-game typed callback on a changed value |
 | `ResetValue`, `DefaultValue`, `Value` | Silent default reset and read-only authored/current values |
-| `UiBoolValueListener`, `UiFloatValueListener` | Scene UnityEvents receiving dynamic bool/float values |
+| `UiBoolValueListener`, `UiFloatValueListener`, `UiStringValueListener` | Scene UnityEvents receiving dynamic bool/float/string values |
 | `UiAppearanceService.Attach` | Apply shared roles; dispose on view release |
 | `SetColorChoice`, `SetFontChoice`, `Reset` | Save immediately; return success, expose `LastError` on failure |
 | `UiAuthoringPersistence.GetStatus` | Editor-only pending/saved/failed authoring state |
@@ -34,7 +35,7 @@ Screen factories must return a new unparented VisualElement. Release callbacks m
 
 ## Settings and arbitrary game connections
 
-Assign the same value asset to a Screen control and its scene listener. The listener's UnityEvent can call any compatible public method on the selected component, such as `SetMusicVolume(float)` or `SetHintsEnabled(bool)`. UI Foundations does not select those methods or call audio/display/persistence APIs itself. A heading is a Label and has no callback.
+Assign the same value asset to a Screen control and its scene listener. The listener's UnityEvent can call any compatible public method on the selected component, such as `SetMusicVolume(float)`, `SetHintsEnabled(bool)` or `SetQuality(string)`. UI Foundations does not select those methods or call audio/display/persistence APIs itself. A heading is a Label and has no callback.
 
 For code-based integration, retain subscriptions for the lifetime of the consumer:
 
@@ -51,7 +52,11 @@ musicVolume.UserChanged -= ApplyMusicVolume;
 
 Channel current values are nonserialized and reset for a new Play/application session, including when domain reload is disabled. Opening or closing a view does not reset them. Defaults remain authoring data and use the existing automatic source-save workflow. No setting is persisted unless its game-owned consumer does so.
 
-Settings is an ordinary popup with id `settings`, so Back preserves the calling screen, pause state and existing input suspension lease. `SettingsDemoPanel` binds only its own native controls while attached; it has no settings store and does not initialize optional bricks. Its values are deliberately discarded with the view. Appearance retains its independent immediate-save contract.
+Dropdowns require distinct, nonempty authored choices and a matching local default. A shared string value absent from a dropdown's choices displays the first choice without changing the shared value or invoking callbacks. String channels reject null; empty strings remain valid channel data even though dropdown choices cannot be empty.
+
+Settings is an ordinary popup with id `settings`, so Back preserves the calling screen, pause state and existing input suspension lease. New templates use a Screen with no custom layout and eight ordered control rows. The `RESET_LOCAL_CONTROLS` button action silently restores captured defaults for unchanneled toggles, sliders and dropdowns in that view. It skips shared value assets and does not invoke a Game Action. Defaults are captured after authored values are applied, remain stable across detach/reattach, and are recaptured for a newly created view. Appearance retains its independent immediate-save contract.
+
+The legacy `SettingsDemoPanel` and packaged `SettingsDemo.uxml` remain supported for existing menus. The create-only Settings utility and UI Foundations window action make a separate Screen asset; callers explicitly assign it into the existing Menu's screen list. No existing Menu references or UXML files are migrated automatically.
 
 Quit does not stop Editor Play or close the Unity Editor. Tests can inject a callback into one Screen definition without changing global application behavior. A real player termination check must run in a separate process; a callback test alone does not establish process exit.
 

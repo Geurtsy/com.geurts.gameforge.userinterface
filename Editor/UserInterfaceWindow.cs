@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface.Editor
 {
-    /// <summary>Read-only setup guidance; package settings and lifecycle remain owned by Game Forge God.</summary>
+    /// <summary>Setup guidance and explicit create-only authoring; package settings and lifecycle remain owned by Game Forge God.</summary>
     public sealed class UserInterfaceWindow : EditorWindow
     {
         private Label _status;
@@ -40,15 +40,24 @@ namespace Geurts.GameForge.UserInterface.Editor
             status.Add(new Button(RefreshState) { text = "Refresh status" });
             var setup = Card(scroll, "Set up a host");
             AddLabel(setup, "Create editable templates, then drag MenuHost.prefab into your test scene. Mouse and keyboard use the Input System UI actions.", null);
-            AddLabel(setup, "Edit a Screen's ordered Controls list to add buttons, toggles, sliders and headings. Set captions, defaults and slider ranges, then assign Action or Bool/Float Value assets. Use scene listeners' typed UnityEvents to connect existing game behavior. Advanced layouts use Unity UI Builder.", null);
+            AddLabel(setup, "Edit a Screen's Ordered controls list to add buttons, toggles, sliders, dropdowns and headings. Set captions, defaults, choices and slider ranges, then optionally assign Action or Bool/Float/String Value assets. Use scene listeners' typed UnityEvents to connect existing game behavior. Advanced layouts use Unity UI Builder.", null);
             AddLabel(setup, "Select Theme to set shared color/font roles and exactly which options players may choose. Source asset edits during Play save automatically; player Appearance choices save separately. The game owns pause behavior.", null);
             var create = new Button(CreateTemplates) { text = "Create editable menu templates" };
             create.AddToClassList("forge-primary");
             create.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
             setup.Add(create);
             AddLabel(setup, "Create templates in Edit Mode. Existing source assets remain editable during Play and show automatic save status in their Inspectors.", "forge-secondary");
+            var adoption = Card(scroll, "Use ordered Settings in an existing menu");
+            AddLabel(adoption, "Create a new Settings screen, then open your Menu asset and replace only its existing settings entry in Screens with the new asset. Keep one settings id in that list. Existing screens and UXML are retained; this action does not convert or overwrite them.", null);
+            var createSettings = new Button(CreateOrderedSettings) { text = "Create ordered Settings screen" };
+            bool canCreateSettings = !EditorApplication.isPlayingOrWillChangePlaymode && AssetDatabase.IsValidFolder("Assets/_Project/UI");
+            createSettings.SetEnabled(canCreateSettings);
+            adoption.Add(createSettings);
+            AddLabel(adoption, EditorApplication.isPlayingOrWillChangePlaymode ? "Unavailable during Play. Stop Play to create a new Settings asset." :
+                !AssetDatabase.IsValidFolder("Assets/_Project/UI") ? "Create editable menu templates first to establish the project UI folder." :
+                "The new Settings demo uses view-local values and Reset Demo. Nothing is saved as a player preference or applied to real game settings.", "forge-secondary");
             var sample = Card(scroll, "Main menu and pause menu sample");
-            AddLabel(sample, "The templates include Main, Pause, a demo Settings menu, a reusable Controls example, return and Quit confirmations, plus shared Appearance. Controls example uses shared value channels and an unconnected button hook; it changes no real settings. Demo Settings remains local to its open view. Start, Continue and Restart require game callbacks; Quit exits built players and is ignored in the Editor. No Audio, Settings, Save/Load, Scene Loading or Diagnostics brick is required.", null);
+            AddLabel(sample, "The templates include Main, Pause, an ordered Settings demo, a reusable Controls example, return and Quit confirmations, plus shared Appearance. Controls example uses shared value channels and an unconnected button hook; it changes no real settings. Settings rows and defaults are editable in its Screen asset; demo values remain local to the open view. Legacy Settings UXML remains supported. Start, Continue and Restart require game callbacks; Quit exits built players and is ignored in the Editor. No Audio, Settings, Save/Load, Scene Loading or Diagnostics brick is required.", null);
             sample.Add(new Button(() => UnityEditor.PackageManager.UI.Window.Open(UserInterfaceBrick.PackageId)) { text = "Open package and Samples" });
             var settings = Card(scroll, "Lifecycle and preferences");
             AddLabel(settings, "God is the only required Geurts brick. Use Game Forge God for Enable/Disable, maximum navigation depth and optional navigation logging. Diagnostics can capture logs through God when available.", null);
@@ -64,7 +73,25 @@ namespace Geurts.GameForge.UserInterface.Editor
                 var menu = MenuTemplateUtility.Create(path);
                 Selection.activeObject = menu;
                 EditorGUIUtility.PingObject(menu);
+                CreateGUI();
                 _status.text = "Created " + path + ". Drag MenuHost.prefab into a scene. The open scene was not changed.";
+            }
+            catch (System.Exception error)
+            {
+                _status.text = "Failed: " + error.Message;
+                ForgeLog.Exception(error, null, "UserInterface");
+            }
+        }
+
+        private void CreateOrderedSettings()
+        {
+            try
+            {
+                string path = AssetDatabase.GenerateUniqueAssetPath("Assets/_Project/UI/SettingsDemoOrdered.asset");
+                var screen = SettingsTemplateUtility.Create(path);
+                Selection.activeObject = screen;
+                EditorGUIUtility.PingObject(screen);
+                _status.text = "Created " + path + ". In your Menu asset, replace only the existing settings entry in Screens with this asset. The old screen and UXML remain unchanged.";
             }
             catch (System.Exception error)
             {

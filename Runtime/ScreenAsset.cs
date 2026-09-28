@@ -12,7 +12,8 @@ namespace Geurts.GameForge.UserInterface
     {
         OPEN_SCREEN = 0, OPEN_POPUP = 1, REPLACE_SCREEN = 2, BACK = 3,
         CLOSE = 4, CLOSE_ALL = 5, APPEARANCE = 6, INVOKE_ACTION = 7,
-        QUIT_APPLICATION = 8, OPEN_SETTINGS = 9, RESUME = 10, RETURN_TO_MAIN = 11
+        QUIT_APPLICATION = 8, OPEN_SETTINGS = 9, RESUME = 10, RETURN_TO_MAIN = 11,
+        RESET_LOCAL_CONTROLS = 12
     }
     public enum UI_MENU_ALIGNMENT { CENTER, LEFT, RIGHT }
 
@@ -45,7 +46,7 @@ namespace Geurts.GameForge.UserInterface
         [SerializeField, BoxGroup("Navigation"), Tooltip("Allow Back/Cancel to close this screen. Explicit Close always remains available.")]
         private bool _dismissible = true;
         // Retain the serialized field and inherited button field names so existing inline assets remain compatible.
-        [SerializeField, BoxGroup("Controls"), LabelText("Ordered controls"), ListDrawerSettings(ShowFoldout = true), Tooltip("Reorder buttons, toggles, sliders and headings. Bind matching UXML names or generate missing controls in menu-actions.")]
+        [SerializeField, BoxGroup("Controls"), LabelText("Ordered controls"), ListDrawerSettings(ShowFoldout = true), Tooltip("Reorder buttons, toggles, sliders, dropdowns and headings. Bind matching UXML names or generate missing controls in menu-actions.")]
         private UiControlBinding[] _buttons = Array.Empty<UiControlBinding>();
         public string Id => _id;
         public VisualTreeAsset Layout => _layout;
@@ -151,7 +152,7 @@ namespace Geurts.GameForge.UserInterface
                     button.EnableInClassList("ggf-on-accent", binding.Primary);
                     if (generated) actions.Add(button);
                     owned.Add(UiControls.BindButton(view, binding.ElementName, () =>
-                    { if (!owned.IsDisposed) Execute(binding, navigator, quitApplication); }));
+                    { if (!owned.IsDisposed) Execute(binding, navigator, quitApplication, owned); }));
                     break;
                 }
                 case UI_CONTROL_KIND.TOGGLE:
@@ -160,7 +161,8 @@ namespace Geurts.GameForge.UserInterface
                     if (!string.IsNullOrEmpty(binding.Caption)) toggle.label = binding.Caption;
                     toggle.AddToClassList("ggf-menu-field");
                     var channel = binding.ToggleValue;
-                    toggle.SetValueWithoutNotify(channel ? channel.Value : binding.ToggleDefault);
+                    bool initial = binding.ToggleDefault;
+                    toggle.SetValueWithoutNotify(channel ? channel.Value : initial);
                     if (generated) actions.Add(toggle);
                     if (channel)
                     {
@@ -170,31 +172,81 @@ namespace Geurts.GameForge.UserInterface
                         owned.Add(UiControls.BindToggle(view, binding.ElementName, value =>
                         { if (!owned.IsDisposed && navigator?.IsDisposed != true && channel) channel.SubmitValue(value); }));
                     }
+                    else owned.AddLocalReset(() => toggle.SetValueWithoutNotify(initial));
                     break;
                 }
                 case UI_CONTROL_KIND.SLIDER:
                 {
-                    if (!UiFloatValue.IsFinite(binding.SliderMinimum) || !UiFloatValue.IsFinite(binding.SliderMaximum) || binding.SliderMinimum >= binding.SliderMaximum)
+                    float minimum = binding.SliderMinimum, maximum = binding.SliderMaximum, initial = binding.SliderDefault;
+                    if (!UiFloatValue.IsFinite(minimum) || !UiFloatValue.IsFinite(maximum) || minimum >= maximum)
                         throw new InvalidOperationException("Slider " + binding.ElementName + " requires finite limits with minimum smaller than maximum.");
                     var channel = binding.SliderValue;
-                    if (!channel && (!UiFloatValue.IsFinite(binding.SliderDefault) || binding.SliderDefault < binding.SliderMinimum || binding.SliderDefault > binding.SliderMaximum))
+                    if (!channel && (!UiFloatValue.IsFinite(initial) || initial < minimum || initial > maximum))
                         throw new InvalidOperationException("Slider " + binding.ElementName + " requires a finite default within its limits.");
-                    var slider = generated ? new Slider(caption, binding.SliderMinimum, binding.SliderMaximum) { name = binding.ElementName } : RequireType<Slider>(element, binding);
+                    var slider = generated ? new Slider(caption, minimum, maximum) { name = binding.ElementName } : RequireType<Slider>(element, binding);
                     if (!string.IsNullOrEmpty(binding.Caption)) slider.label = binding.Caption;
-                    slider.lowValue = binding.SliderMinimum; slider.highValue = binding.SliderMaximum;
+                    slider.lowValue = minimum; slider.highValue = maximum;
                     slider.showInputField = binding.SliderShowInputField;
                     slider.AddToClassList("ggf-menu-field");
-                    slider.SetValueWithoutNotify(Mathf.Clamp(channel ? channel.Value : binding.SliderDefault, slider.lowValue, slider.highValue));
+                    slider.SetValueWithoutNotify(Mathf.Clamp(channel ? channel.Value : initial, minimum, maximum));
                     if (generated) actions.Add(slider);
                     if (channel)
                     {
                         void Sync(float value)
-                        { if (!owned.IsDisposed && navigator?.IsDisposed != true) slider.SetValueWithoutNotify(Mathf.Clamp(value, slider.lowValue, slider.highValue)); }
+                        { if (!owned.IsDisposed && navigator?.IsDisposed != true) slider.SetValueWithoutNotify(Mathf.Clamp(value, minimum, maximum)); }
                         channel.ValueChanged += Sync;
                         owned.Add(new CallbackRelease(() => channel.ValueChanged -= Sync));
                         owned.Add(UiControls.BindSlider(view, binding.ElementName, value =>
-                        { if (!owned.IsDisposed && navigator?.IsDisposed != true && channel) channel.SubmitValue(Mathf.Clamp(value, slider.lowValue, slider.highValue)); }));
+                        { if (!owned.IsDisposed && navigator?.IsDisposed != true && channel) channel.SubmitValue(Mathf.Clamp(value, minimum, maximum)); }));
                     }
+                    else owned.AddLocalReset(() => slider.SetValueWithoutNotify(initial));
+                    break;
+                }
+                case UI_CONTROL_KIND.DROPDOWN:
+                {
+                    if (!UiControlBinding.HasValidDropdownChoices(binding.DropdownChoices))
+                        throw new InvalidOperationException("Dropdown " + binding.ElementName + " requires nonempty, unique choices.");
+                    var choices = new List<string>(binding.DropdownChoices);
+                    var channel = binding.DropdownValue;
+                    string initial = binding.DropdownDefault;
+                    if (!channel && !choices.Contains(initial))
+                        throw new InvalidOperationException("Dropdown " + binding.ElementName + " requires a default included in its choices.");
+                    var dropdown = generated ? new DropdownField { name = binding.ElementName, label = caption } : RequireType<DropdownField>(element, binding);
+                    if (!string.IsNullOrEmpty(binding.Caption)) dropdown.label = binding.Caption;
+                    dropdown.choices = new List<string>(choices);
+                    dropdown.AddToClassList("ggf-menu-field");
+                    if (channel)
+                    {
+                        // Keep the unknown raw value so explicitly choosing the visible fallback still changes the value.
+                        var previousFormatter = dropdown.formatSelectedValueCallback;
+                        Func<string, string> formatSelection = value =>
+                        {
+                            string display = choices.Contains(value) ? value : choices[0];
+                            return previousFormatter != null ? previousFormatter(display) : display;
+                        };
+                        dropdown.formatSelectedValueCallback = formatSelection;
+                        owned.Add(new CallbackRelease(() =>
+                        {
+                            if (ReferenceEquals(dropdown.formatSelectedValueCallback, formatSelection))
+                                dropdown.formatSelectedValueCallback = previousFormatter;
+                        }));
+                    }
+                    dropdown.SetValueWithoutNotify(channel ? channel.Value : initial);
+                    if (generated) actions.Add(dropdown);
+                    if (channel)
+                    {
+                        void Sync(string value)
+                        { if (!owned.IsDisposed && navigator?.IsDisposed != true) dropdown.SetValueWithoutNotify(value); }
+                        channel.ValueChanged += Sync;
+                        owned.Add(new CallbackRelease(() => channel.ValueChanged -= Sync));
+                        owned.Add(UiControls.BindDropdown(view, binding.ElementName, value =>
+                        {
+                            if (owned.IsDisposed || navigator?.IsDisposed == true || !channel) return;
+                            if (choices.Contains(value)) channel.SubmitValue(value);
+                            else dropdown.SetValueWithoutNotify(channel.Value);
+                        }));
+                    }
+                    else owned.AddLocalReset(() => dropdown.SetValueWithoutNotify(initial));
                     break;
                 }
                 case UI_CONTROL_KIND.HEADING:
@@ -227,8 +279,15 @@ namespace Geurts.GameForge.UserInterface
         private sealed class ViewBindings : IDisposable
         {
             private readonly List<IDisposable> _tokens = new List<IDisposable>();
+            private readonly List<Action> _localResets = new List<Action>();
             internal bool IsDisposed { get; private set; }
             internal void Add(IDisposable token) { _tokens.Add(token); }
+            internal void AddLocalReset(Action reset) { _localResets.Add(reset); }
+            internal void ResetLocalControls()
+            {
+                if (IsDisposed) return;
+                foreach (var reset in _localResets) reset();
+            }
             /// <summary>Releases this view's subscriptions once and disables captured callbacks before cleanup.</summary>
             public void Dispose()
             {
@@ -236,6 +295,7 @@ namespace Geurts.GameForge.UserInterface
                 IsDisposed = true;
                 foreach (var token in _tokens) token.Dispose();
                 _tokens.Clear();
+                _localResets.Clear();
             }
         }
 
@@ -247,7 +307,7 @@ namespace Geurts.GameForge.UserInterface
             public void Dispose() { var release = _release; _release = null; release?.Invoke(); }
         }
 
-        private static void Execute(UiControlBinding binding, ScreenNavigator navigator, Action quitApplication)
+        private static void Execute(UiControlBinding binding, ScreenNavigator navigator, Action quitApplication, ViewBindings owned)
         {
             if (navigator.IsDisposed) return;
             bool success = true;
@@ -264,6 +324,8 @@ namespace Geurts.GameForge.UserInterface
                 case UI_BUTTON_ACTION.OPEN_SETTINGS: success = navigator.OpenPopup("settings"); break;
                 case UI_BUTTON_ACTION.RESUME: success = ResumeNavigation(navigator, "pause"); break;
                 case UI_BUTTON_ACTION.RETURN_TO_MAIN: success = navigator.Replace("main"); break;
+                // This operation restores only captured view-local state, without field or game callbacks.
+                case UI_BUTTON_ACTION.RESET_LOCAL_CONTROLS: owned.ResetLocalControls(); return;
                 case UI_BUTTON_ACTION.QUIT_APPLICATION:
                     if (binding.GameAction) binding.GameAction.Invoke();
                     if (!navigator.IsDisposed) quitApplication();

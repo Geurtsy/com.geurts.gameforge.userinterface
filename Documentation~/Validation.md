@@ -1,6 +1,18 @@
-# Validation — 0.3.0
+# Validation — 0.4.0
 
 Use an isolated Unity 6000.3 project with God 0.14.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0. The historical 0.1.0 and 0.1.1 runtime checkpoints below used God 0.12.0; they do not establish the 0.1.2 window-sizing change.
+
+## Settings from ordered controls — 0.4.0, 29 September 2026
+
+The package passed **77/77 EditMode and 38/38 PlayMode tests**, with no failures or skipped cases, against the declared minimum God **0.14.0** (`80690bb69c627daa7a1de78cde27c293fddf81bc`). Coverage includes saved/reimported Settings row order, captions and defaults; create-only adoption preserving existing assets; dropdown validation and string callbacks; unknown-value hydration and selecting its displayed fallback; silent captured local reset; and retained legacy UXML behavior. Native-panel tests verify semantic fonts, popup-contained forward/reverse Tab through slider numeric inputs, synthetic numeric typing, explicit tab order, initial focus, cleanup and focus callbacks that transfer to independent UI or open another popup.
+
+The complete generated Settings path passed **234/234 checks** through the real God bootstrap and host: two genuine Play sessions each with normal reload, domain reload disabled, and domain plus scene reload disabled. Each pass opens the fresh Settings screen from Main and Pause, exercises Back/caller focus and input suspension, edits/resets/reopens independent local views, and checks unchanged audio, display, quality, time scale, developer brick preferences and player Appearance preferences. A separately saved/reimported authoring variant changes the row order, captions, defaults and choices and adds local and channel-bound controls; its actual generated child and keyboard order follow those assets. Saved and reloaded dynamic string scene callbacks, theme fonts and retained actual 0.2.0/0.3.0 menu assets are also exercised.
+
+Reports are `SettingsV040EditMode-release.xml`, `SettingsV040PlayMode-release.xml` and the six `SettingsV040*Reload*` reports. `SettingsV040Source.json` inventories 121 package and 46 fixture helper files. Initial attempts are retained: the integration check exposed composite-slider Tab looping, fixed with Unity's native per-popup focus ring and guarded layout-time focus retries. A fixture menu-switch transition was corrected to return through Back first. A native-control comparison proved the numeric typing test needed a font; the final test retains actual synthetic key input and value assertions with valid text layout. Independent source review covered the migration and focus reentrancy fixes.
+
+Windows Standalone64 Mono and IL2CPP players both built with High managed stripping, development mode disabled, and zero errors or warnings. Each hidden `-batchmode -nographics` player passed **39/39 runtime checks**, including the saved dynamic string callback, and exited with code **0**. Process identities matched their launch and exit records. Evidence includes `SettingsV040MonoBuild.json`, `SettingsV040IL2CPPBuild.json`, both `SettingsV040Player*` runtime/exit reports and `SettingsV040Preservation.json`.
+
+All **554 preservation comparisons** passed: hashes and timestamps for 102 live-project configuration/menu files, 98 retained legacy fixture files and 187 prior evidence files, plus unchanged hashes for the 121 package and 46 helper files used in validation. The consumer project was not operated on or upgraded. These checks used isolated hidden processes and synthetic UI Toolkit input; physical input, rendered layout and native Editor-window acceptance remain unverified.
 
 ## Ordered controls and typed value hooks — 0.3.0, 29 September 2026
 
