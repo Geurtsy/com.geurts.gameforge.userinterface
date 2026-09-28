@@ -7,7 +7,13 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface
 {
-    public enum UI_BUTTON_ACTION { OPEN_SCREEN, OPEN_POPUP, REPLACE_SCREEN, BACK, CLOSE, CLOSE_ALL, APPEARANCE, INVOKE_ACTION }
+    /// <summary>Serialized button operations. Existing numeric values remain stable across package updates.</summary>
+    public enum UI_BUTTON_ACTION
+    {
+        OPEN_SCREEN = 0, OPEN_POPUP = 1, REPLACE_SCREEN = 2, BACK = 3,
+        CLOSE = 4, CLOSE_ALL = 5, APPEARANCE = 6, INVOKE_ACTION = 7,
+        QUIT_APPLICATION = 8, OPEN_SETTINGS = 9, RESUME = 10, RETURN_TO_MAIN = 11
+    }
     public enum UI_MENU_ALIGNMENT { CENTER, LEFT, RIGHT }
 
     /// <summary>A no-code binding from a named UXML Button to navigation or a game-owned action.</summary>
@@ -20,11 +26,11 @@ namespace Geurts.GameForge.UserInterface
         public string Caption;
         [Tooltip("Use the shared Accent and On Accent colors for this primary action.")]
         public bool Primary;
-        [Tooltip("Operation performed by mouse click or keyboard activation.")]
+        [Tooltip("Operation performed by mouse click or keyboard activation. Quit requests player exit; Unity ignores it in the Editor. Common actions use settings, appearance, pause and main screen ids.")]
         public UI_BUTTON_ACTION Action;
         [ShowIf("NeedsTarget"), Tooltip("Registered target screen id.")]
         public string TargetScreen;
-        [Tooltip("Optional game action invoked after navigation succeeds, or by Invoke Action.")]
+        [Tooltip("Optional game action invoked after navigation succeeds, by Invoke Action, or before a Quit request. Start, Continue and Restart remain game-owned hooks.")]
         public UiAction GameAction;
         private bool NeedsTarget => Action == UI_BUTTON_ACTION.OPEN_SCREEN || Action == UI_BUTTON_ACTION.OPEN_POPUP || Action == UI_BUTTON_ACTION.REPLACE_SCREEN;
     }
@@ -72,7 +78,16 @@ namespace Geurts.GameForge.UserInterface
 
         /// <summary>Creates a definition with no-code bindings and per-view cleanup.</summary>
         public ScreenDefinition ToDefinition(ScreenNavigator navigator = null, UiAppearanceService appearance = null)
+            => ToDefinition(navigator, appearance, Application.Quit);
+
+        /// <summary>Creates a definition with an instance-owned exit request callback for platform integration or safe tests.</summary>
+        /// <param name="navigator">Navigator used by the authored buttons.</param>
+        /// <param name="appearance">Optional shared appearance service.</param>
+        /// <param name="quitApplication">Called after the optional Quit hook. The default overload uses Application.Quit, which Unity ignores in the Editor.</param>
+        /// <returns>A definition that owns and releases each view's button callbacks.</returns>
+        public ScreenDefinition ToDefinition(ScreenNavigator navigator, UiAppearanceService appearance, Action quitApplication)
         {
+            if (quitApplication == null) throw new ArgumentNullException(nameof(quitApplication));
             var lifetimes = new Dictionary<VisualElement, List<IDisposable>>();
             return new ScreenDefinition(_id, () =>
             {
@@ -113,7 +128,7 @@ namespace Geurts.GameForge.UserInterface
                         if (!string.IsNullOrEmpty(binding.Caption)) button.text = binding.Caption;
                         button.EnableInClassList("ggf-accent", binding.Primary);
                         button.EnableInClassList("ggf-on-accent", binding.Primary);
-                        owned.Add(UiControls.BindButton(view, binding.ElementName, () => Execute(binding, navigator)));
+                        owned.Add(UiControls.BindButton(view, binding.ElementName, () => Execute(binding, navigator, quitApplication)));
                     }
                     if (appearance != null) owned.Add(appearance.Attach(view));
                     lifetimes.Add(view, owned);
@@ -128,8 +143,9 @@ namespace Geurts.GameForge.UserInterface
             });
         }
 
-        private static void Execute(UiButtonBinding binding, ScreenNavigator navigator)
+        private static void Execute(UiButtonBinding binding, ScreenNavigator navigator, Action quitApplication)
         {
+            if (navigator.IsDisposed) return;
             bool success = true;
             switch (binding.Action)
             {
@@ -141,9 +157,30 @@ namespace Geurts.GameForge.UserInterface
                 case UI_BUTTON_ACTION.CLOSE_ALL: navigator.Clear(); break;
                 case UI_BUTTON_ACTION.APPEARANCE: success = navigator.OpenPopup("appearance"); break;
                 case UI_BUTTON_ACTION.INVOKE_ACTION: break;
+                case UI_BUTTON_ACTION.OPEN_SETTINGS: success = navigator.OpenPopup("settings"); break;
+                case UI_BUTTON_ACTION.RESUME: success = ResumeNavigation(navigator, "pause"); break;
+                case UI_BUTTON_ACTION.RETURN_TO_MAIN: success = navigator.Replace("main"); break;
+                case UI_BUTTON_ACTION.QUIT_APPLICATION:
+                    if (binding.GameAction) binding.GameAction.Invoke();
+                    if (!navigator.IsDisposed) quitApplication();
+                    return;
                 default: throw new ArgumentOutOfRangeException();
             }
-            if (success && binding.GameAction) binding.GameAction.Invoke();
+            if (success && !navigator.IsDisposed && binding.GameAction) binding.GameAction.Invoke();
+        }
+
+        // Close only through the nearest pause view; underlying screen history belongs to its caller.
+        internal static bool ResumeNavigation(ScreenNavigator navigator, string pauseId)
+        {
+            if (navigator == null || navigator.IsDisposed || string.IsNullOrWhiteSpace(pauseId) || !navigator.Contains(pauseId)) return false;
+            int remaining = navigator.ScreenCount + navigator.PopupCount;
+            while (remaining-- > 0 && !navigator.IsDisposed)
+            {
+                bool closesPause = navigator.CurrentId == pauseId;
+                if (!navigator.Close()) return false;
+                if (closesPause) return true;
+            }
+            return false;
         }
 
         private static VisualElement CreateDefaultLayout()

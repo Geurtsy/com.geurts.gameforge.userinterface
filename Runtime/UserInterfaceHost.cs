@@ -262,6 +262,18 @@ namespace Geurts.GameForge.UserInterface
         public bool Back() => Navigator != null && Navigator.Back();
         /// <summary>Closes the top view including nondismissible views.</summary>
         public bool Close() => Navigator != null && Navigator.Close();
+        /// <summary>Opens the authored settings popup while retaining its main or pause caller.</summary>
+        /// <returns>Whether the registered settings view opened.</returns>
+        public bool OpenSettings() => Navigator != null && !Navigator.IsDisposed && Navigator.OpenPopup("settings");
+        /// <summary>Opens the shared appearance popup while retaining its caller.</summary>
+        /// <returns>Whether the appearance view opened.</returns>
+        public bool OpenAppearance() => Navigator != null && !Navigator.IsDisposed && Navigator.OpenPopup("appearance");
+        /// <summary>Closes the configured pause view and views above it without changing simulation time or underlying screens.</summary>
+        /// <returns>Whether an active pause view closed.</returns>
+        public bool Resume() => ScreenAsset.ResumeNavigation(Navigator, _menu ? _menu.PauseScreenId : "pause");
+        /// <summary>Replaces all menu history with the authored main screen; game transitions remain game-owned actions.</summary>
+        /// <returns>Whether the registered main screen opened.</returns>
+        public bool ReturnToMain() => Navigator != null && !Navigator.IsDisposed && Navigator.Replace("main");
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void ReconnectRetainedHosts()
         {

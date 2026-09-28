@@ -48,7 +48,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             setup.Add(create);
             AddLabel(setup, "Create templates in Edit Mode. Existing source assets remain editable during Play and show automatic save status in their Inspectors.", "forge-secondary");
             var sample = Card(scroll, "Main menu and pause menu sample");
-            AddLabel(sample, "The templates contain Main, Pause and Confirm Return screens plus the shared Appearance window. Start raises a configurable action; Escape opens Pause when the menu is closed. No Audio, Settings, Save/Load, Scene Loading or Diagnostics brick is required.", null);
+            AddLabel(sample, "The templates include Main, Pause, a demo Settings menu, return and Quit confirmations, plus shared Appearance. Demo settings change only the open view. Start, Continue and Restart require game callbacks; Quit exits built players and is ignored in the Editor. No Audio, Settings, Save/Load, Scene Loading or Diagnostics brick is required.", null);
             sample.Add(new Button(() => UnityEditor.PackageManager.UI.Window.Open(UserInterfaceBrick.PackageId)) { text = "Open package and Samples" });
             var settings = Card(scroll, "Lifecycle and preferences");
             AddLabel(settings, "God is the only required Geurts brick. Use Game Forge God for Enable/Disable, maximum navigation depth and optional navigation logging. Diagnostics can capture logs through God when available.", null);

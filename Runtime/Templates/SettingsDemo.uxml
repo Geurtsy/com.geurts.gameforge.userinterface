@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:ggf="Geurts.GameForge.UserInterface">
+  <ui:ScrollView name="menu-scroll" class="ggf-menu">
+    <ui:VisualElement name="menu-panel" class="ggf-menu-panel ggf-panel">
+      <ui:Label name="menu-title" text="Settings demo" class="ggf-heading" />
+      <ui:Label name="menu-description" text="Try these local controls. Your game owns real audio, display and quality settings." class="ggf-body" />
+      <ggf:SettingsDemoPanel name="settings-demo" class="ggf-settings-fields">
+        <ui:Slider name="demo-master-volume" label="Master volume (demo)" low-value="0" high-value="100" value="80" show-input-field="true" class="ggf-settings-field" />
+        <ui:Slider name="demo-music-volume" label="Music volume (demo)" low-value="0" high-value="100" value="60" show-input-field="true" class="ggf-settings-field" />
+        <ui:Toggle name="demo-fullscreen" label="Fullscreen (demo)" value="true" class="ggf-settings-field" />
+        <ui:DropdownField name="demo-quality" label="Quality (demo)" choices="Low,Medium,High" index="2" class="ggf-settings-field" />
+        <ui:Label name="demo-values" class="ggf-body ggf-settings-values" />
+        <ui:Label name="demo-status" text="Demo only. Nothing here changes or saves game settings." class="ggf-body ggf-muted" />
+        <ui:Button name="demo-reset" text="Reset Demo" class="ggf-button" />
+      </ggf:SettingsDemoPanel>
+      <ui:VisualElement name="menu-actions" />
+    </ui:VisualElement>
+  </ui:ScrollView>
+</ui:UXML>

@@ -1,6 +1,6 @@
 # Geurts Game Forge User Interface Foundations
 
-Version **0.1.2**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
+Version **0.2.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
 
 **Initial preview:** available from its own Git repository through the God catalogue. Native input and visual acceptance remain pending. See the dated [validation checkpoint](Documentation~/Validation.md) for completed checks and remaining gates.
 
@@ -14,9 +14,13 @@ New UI Foundations windows prefer 1000 × 760, reduced to fit the main Unity Edi
 2. Add the generated `MenuHost.prefab` to your game scene. Keep God's normal bootstrap and input setup.
 3. Select `Menu.asset`, `Screens/MainMenu.asset` or `Screens/PauseMenu.asset`. Add/reorder button rows, edit captions, choose navigation actions, set layout and assign action assets in the Inspector.
 4. Select `Theme.asset` to set shared semantic colors and Heading, Body and Button fonts. Enable player choice only for roles you want exposed, then list the exact approved choices.
-5. Connect game behavior using `UiActionListener` on a game object: assign a generated action asset and wire its UnityEvent to your game component. `StartRequested`, `ReturnRequested`, `PauseOpened` and `PauseClosed` are requests; your game owns gameplay, scene transitions and time scale.
+5. Connect game behavior using `UiActionListener` on a game object: assign a generated action asset and wire its UnityEvent to your game component. Start, Continue and Restart are extension hooks; your game owns gameplay, saves, scene transitions and time scale.
 
-The generated main menu, pause menu, confirmation dialog and Appearance window use the same foundation as new authored screens. Add a `ScreenAsset` to the Menu's screen list and target its unique id from a button. `appearance` is reserved.
+The generated menus include Settings, Appearance, Resume, return to Main Menu and Quit confirmation. Quit requests a real application exit in a built player; Unity ignores it in the Editor. Start, Continue and Restart require your game's callbacks.
+
+Settings is an editable demo with audio sliders, fullscreen and quality controls, displayed values and its own **Reset Demo**. Values belong only to that open view and reset when it is reopened or rebuilt. They do not change real settings, Appearance preferences or authored defaults. Settings opens above Main or Pause, and Back returns to its caller without resuming a paused game.
+
+These views use the same foundation as new authored screens. Add a `ScreenAsset` to the Menu's screen list and target its unique id from a button. `appearance` is reserved for the shared Appearance view; the Settings shortcut targets the template's `settings` id. Creating a new template does not replace existing project-owned menus; existing menus can adopt the new actions and copy the Settings layout explicitly.
 
 ## Two kinds of saved state
 
