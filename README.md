@@ -1,6 +1,6 @@
 # Geurts Game Forge User Interface Foundations
 
-Version **0.5.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
+Version **0.6.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
 
 Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a screen name and unique id, and **Create and add screen**. New screens use Ordered controls and the selected menu's shared theme. An optional Back button is included by default. Creation saves the new screen and its selected menu; existing screens and scene content are preserved. See [menu authoring](Documentation~/Authoring.md#add-screens-to-an-existing-menu).
 
@@ -11,6 +11,10 @@ God **0.14.0** is the only required Geurts brick; its shared Editor API supplies
 New UI Foundations windows prefer 1000 × 760, reduced to fit the main Unity Editor where space permits, subject to the existing 300 × 300 minimum. An already-open window keeps its size and docking; windows remain resizable.
 
 ## Create menus without code
+
+For your own empty Menu, use **Create a Menu and Theme** in the UI Foundations window. Enter a **Theme name**, click **Create Theme**, then enter a **Menu name** and click **Create Menu**. You can also select an existing saved Theme. The window previews the exact paths: Menus go in `Assets/_Project/UI/<Menu name>.asset`; shared Themes go in `Assets/_Project/UI/Themes/<Theme name>.asset`. Creation adds only missing parents needed for those assets and never replaces existing files. The new Menu is selected in **Add screens to a menu**; after adding screens, set its **Initial Screen Id** and assign it to your host. See [named asset authoring](Documentation~/Authoring.md#create-a-named-menu-and-theme).
+
+For a complete template including screens and a host:
 
 1. Open **Tools > Geurts Game Forge > UI Foundations** and choose **Create editable menu templates** in Edit Mode.
 2. Add the generated `MenuHost.prefab` to your game scene. Keep God's normal bootstrap and input setup.

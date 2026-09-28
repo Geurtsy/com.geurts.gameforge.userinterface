@@ -1,4 +1,4 @@
-# Integration and Codex workflow — 0.5.0
+# Integration and Codex workflow — 0.6.0
 
 ## Ownership
 
@@ -11,6 +11,7 @@ Appearance choices use a fresh God `BrickSettingsStore` envelope for each save, 
 | Surface | Use |
 | --- | --- |
 | `MenuTemplateUtility.Create(folder)` | Editor-only create-only complete authoring set |
+| `MenuThemeUtility.CanCreateTheme/CanCreateMenu`, `CreateTheme/CreateMenu` | Editor-only named assets in the project UI/Theme folders; read-only preflight, no overwrite, targeted saving |
 | `SettingsTemplateUtility.Create(assetPath)` | Editor-only ordered Settings Screen; requires an unused asset path in an existing project UI folder |
 | `MenuAsset.Configure`, `ConfigurePauseActions` | Explicit source configuration; caller owns Editor dirty marking |
 | `ScreenAsset.ConfigureControls`, `Controls`, `ConfigurePresentation` | Ordered heading/button/toggle/slider/dropdown authoring; `Configure` and `UiButtonBinding` remain compatible |

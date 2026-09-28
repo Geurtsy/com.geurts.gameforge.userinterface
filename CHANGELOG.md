@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-09-29
+
+- Adds Create a Menu and Theme with independent names, an existing/new Theme picker, exact destination previews and visible completion or failure.
+- Saves Menu assets in Assets/_Project/UI and shared Themes in Assets/_Project/UI/Themes, creating only their missing UI parent folders and preserving existing files.
+- Selects each new Menu for screen authoring, with empty initial/pause targets and a fresh preference identity for each new Theme.
+- Exposes the same validated workflow to Codex through MenuThemeUtility; creation never saves edits to an existing Theme or unrelated assets.
+
 ## 0.5.0 — 2026-09-29
 
 - Adds an Add screens to a menu section with menu selection, screen name/id and an optional Back button.

@@ -1,6 +1,14 @@
-# Validation — 0.5.0
+# Validation — 0.6.0
 
 Use an isolated Unity 6000.3 project with God 0.14.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0. The historical 0.1.0 and 0.1.1 runtime checkpoints below used God 0.12.0; they do not establish the 0.1.2 window-sizing change.
+
+## Named Menu and Theme creation — 0.6.0, 29 September 2026
+
+The package passed **105/105 EditMode and 38/38 PlayMode tests** in the isolated Unity **6000.3.24f1** fixture with minimum God **0.14.0** and the licensed prerequisites above. New checks cover exact Menu/Theme paths and names, asset reimport, persisted Theme references, distinct preference identities, invalid names, duplicate destinations, required saved Themes, preservation of a dirty Theme's unsaved state and on-disk bytes, and headless window construction with field binding and the new Menu's handoff to screen authoring. Missing Themes parents were created through the asset action in the isolated fixture.
+
+Evidence is `MenuThemeV060-EditMode-attempt2.xml`, `MenuThemeV060-PlayMode-attempt2.xml`, their hidden process exit/log files, and `MenuThemeV060Preservation.json`. All **102 recorded live-project file hashes and timestamps** remained unchanged. Attempt 1 stopped at compilation because the new tests used Length instead of Count on read-only lists; the corrected tests and both full suites then passed. No live-project package installation or scene operation was performed.
+
+New functionality is Editor-only; the only runtime source change is the package version constant. Player builds were not repeated. Headless window construction verifies control wiring, not rendered layout, docking, scaling or physical input. Those native visual/input checks remain unverified under the no-desktop-control constraint. The existing obsolete-API warning in `UiAuthoringPersistence` remains unrelated to this change.
 
 ## Add screens to a selected menu — 0.5.0, 29 September 2026
 

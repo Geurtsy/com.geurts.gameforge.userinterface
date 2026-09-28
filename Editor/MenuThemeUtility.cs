@@ -1,0 +1,135 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace Geurts.GameForge.UserInterface.Editor
+{
+    /// <summary>Explicit, create-only authoring of named menus and shared themes in their project UI folders.</summary>
+    public static class MenuThemeUtility
+    {
+        public const string MenuFolder = "Assets/_Project/UI";
+        public const string ThemeFolder = MenuFolder + "/Themes";
+
+        /// <summary>Previews the exact unused Theme destination without creating folders or assets.</summary>
+        /// <param name="name">File name without an extension; spaces are supported.</param>
+        /// <param name="path">The destination when the request is valid.</param>
+        /// <param name="reason">An actionable explanation when unavailable.</param>
+        /// <returns>Whether a Theme can currently be created.</returns>
+        public static bool CanCreateTheme(string name, out string path, out string reason)
+            => CanCreate(name, ThemeFolder, out path, out reason);
+
+        /// <summary>Previews a new Menu using a saved Theme. Neither the Theme nor other assets are changed.</summary>
+        /// <param name="name">File name without an extension; spaces are supported.</param>
+        /// <param name="theme">An existing saved Theme to reference.</param>
+        /// <param name="path">The destination when the request is valid.</param>
+        /// <param name="reason">An actionable explanation when unavailable.</param>
+        /// <returns>Whether a Menu can currently be created.</returns>
+        public static bool CanCreateMenu(string name, UiTheme theme, out string path, out string reason)
+        {
+            if (!CanCreate(name, MenuFolder, out path, out reason)) return false;
+            if (!theme || !EditorUtility.IsPersistent(theme) || !AssetDatabase.Contains(theme))
+                reason = "Choose a saved Theme asset, or create one above first.";
+            return reason == null;
+        }
+
+        /// <summary>Creates a named Theme with default semantic roles and a fresh player-preference identity.</summary>
+        /// <param name="name">File name without an extension; existing names are rejected.</param>
+        /// <returns>The saved Theme, ready for its existing authoring Inspector.</returns>
+        public static UiTheme CreateTheme(string name)
+        {
+            if (!CanCreateTheme(name, out string path, out string reason)) throw new InvalidOperationException(reason);
+            return Create<UiTheme>(path, null);
+        }
+
+        /// <summary>Creates a named Menu linked to the selected Theme, with no screens or initial/pause targets.</summary>
+        /// <param name="name">File name without an extension; existing names are rejected.</param>
+        /// <param name="theme">Saved Theme to reference without changing or saving its contents.</param>
+        /// <returns>The saved Menu, ready to receive screens.</returns>
+        public static MenuAsset CreateMenu(string name, UiTheme theme)
+        {
+            if (!CanCreateMenu(name, theme, out string path, out string reason)) throw new InvalidOperationException(reason);
+            return Create<MenuAsset>(path, menu => menu.Configure(theme, Array.Empty<ScreenAsset>(), string.Empty, string.Empty));
+        }
+
+        private static bool CanCreate(string name, string folder, out string path, out string reason)
+        {
+            path = null;
+            reason = null;
+            if (EditorApplication.isPlayingOrWillChangePlaymode) reason = "Stop Play Mode to create assets. Existing source assets remain editable during Play.";
+            else if (EditorApplication.isCompiling || EditorApplication.isUpdating) reason = "Wait for Unity to finish compiling or importing, then try again.";
+            else if (string.IsNullOrWhiteSpace(name)) reason = "Enter a name without a file extension.";
+            else if (name != name.Trim() || name.Length > 80) reason = "Use 1–80 characters with no leading or trailing spaces.";
+            else if (name.IndexOfAny(new[] { '<', '>', ':', '\"', '/', '\\', '|', '?', '*', '.' }) >= 0)
+                reason = "Use a file name without dots, slashes or other filename punctuation.";
+            else
+            {
+                foreach (char character in name)
+                    if (char.IsControl(character)) { reason = "Control characters are not allowed in names."; break; }
+                string upper = name.ToUpperInvariant();
+                if (upper == "CON" || upper == "PRN" || upper == "AUX" || upper == "NUL" ||
+                    (upper.Length == 4 && (upper.StartsWith("COM", StringComparison.Ordinal) || upper.StartsWith("LPT", StringComparison.Ordinal)) && upper[3] >= '1' && upper[3] <= '9'))
+                    reason = "This name is reserved by the operating system. Choose another name.";
+                if (reason == null)
+                {
+                    path = folder + "/" + name + ".asset";
+                    try { CheckDestination(path); }
+                    catch (Exception error) { reason = error.Message; }
+                }
+            }
+            return reason == null;
+        }
+
+        private static void CheckDestination(string path)
+        {
+            string fullPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", path));
+            for (var current = new DirectoryInfo(Path.GetDirectoryName(fullPath)); current != null; current = current.Parent)
+            {
+                if (File.Exists(current.FullName)) throw new IOException("A file blocks the UI folder: " + current.Name + ".");
+                if (current.Exists && (current.Attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new IOException("Linked UI folders are unsupported. Use regular project-owned folders.");
+                if (!current.Exists && File.Exists(current.FullName + ".meta"))
+                    throw new IOException("An existing folder metadata file needs resolving before creation: " + current.Name + ".");
+            }
+            if (File.Exists(fullPath) || Directory.Exists(fullPath) || File.Exists(fullPath + ".meta") ||
+                !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(path)))
+                throw new IOException("That file already exists. Choose a different name; existing assets are never replaced.");
+        }
+
+        private static T Create<T>(string path, Action<T> configure) where T : UiAuthoringAsset
+        {
+            // This explicit asset action creates only its required UI parents, never the general project structure.
+            EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
+            CheckDestination(path);
+            var asset = ScriptableObject.CreateInstance<T>();
+            try
+            {
+                asset.name = Path.GetFileNameWithoutExtension(path);
+                configure?.Invoke(asset);
+                AssetDatabase.CreateAsset(asset, path);
+                if (!EditorUtility.IsPersistent(asset)) throw new IOException("Unity could not create " + path + ".");
+                AssetDatabase.SaveAssetIfDirty(asset);
+                if (EditorUtility.IsDirty(asset)) throw new IOException("Created " + path + ", but Unity could not finish saving it. The asset is retained for retry.");
+                return asset;
+            }
+            catch
+            {
+                if (!EditorUtility.IsPersistent(asset)) UnityEngine.Object.DestroyImmediate(asset);
+                throw;
+            }
+        }
+
+        private static void EnsureFolder(string folder)
+        {
+            if (AssetDatabase.IsValidFolder(folder)) return;
+            if (folder == "Assets") throw new IOException("Unity's Assets folder is unavailable. Wait for importing to complete.");
+            string parent = Path.GetDirectoryName(folder).Replace('\\', '/');
+            EnsureFolder(parent);
+            if (Directory.Exists(folder)) throw new IOException("The folder exists on disk but Unity has not imported it: " + folder + ". Refresh the project first.");
+            string guid = AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
+            if (string.IsNullOrEmpty(guid) || AssetDatabase.GUIDToAssetPath(guid) != folder)
+                throw new IOException("Unity could not create the exact UI folder: " + folder + ".");
+        }
+    }
+}
