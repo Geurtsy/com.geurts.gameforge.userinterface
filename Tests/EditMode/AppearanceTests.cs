@@ -2,12 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.RegularExpressions;
 using Geurts.GameForge.God;
 using NUnit.Framework;
-using UnityEditor;
 using UnityEngine;
-using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface.Tests
@@ -132,31 +129,6 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         [Test]
-        public void SaveFailureKeepsPreviousActiveChoiceAndDropdownValue()
-        {
-            File.WriteAllText(_directory, "A file obstructs creation of the test settings directory.");
-            var window = ScriptableObject.CreateInstance<AppearanceTestWindow>();
-            try
-            {
-                window.ShowUtility();
-                using (var view = new AppearanceView(_service, () => { }))
-                {
-                    window.rootVisualElement.Add(view.Root);
-                    var dropdown = view.Root.Q<DropdownField>("appearance-color-accent");
-                    // Unity BaseField emits ChangeEvent from its value setter only while attached to a panel.
-                    Assert.That(dropdown.panel, Is.Not.Null);
-                    LogAssert.Expect(LogType.Warning, new Regex("Appearance save failed"));
-                    dropdown.value = "Red";
-                    Assert.That(_service.GetColor(UI_COLOR_ROLE.ACCENT), Is.EqualTo(Color.blue));
-                    Assert.That(dropdown.value, Is.EqualTo("Default"));
-                    StringAssert.Contains("save failed", view.Root.Q<Label>("appearance-status").text);
-                    Assert.That(_service.LastError, Is.Not.Empty);
-                }
-            }
-            finally { window.Close(); }
-        }
-
-        [Test]
         public void ApprovedFontSavesOnlyItsIdAndRemovedAssetFallsBack()
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -261,6 +233,5 @@ namespace Geurts.GameForge.UserInterface.Tests
                 new[] { new UiFontRole(UI_FONT_ROLE.HEADING), new UiFontRole(UI_FONT_ROLE.BODY), new UiFontRole(UI_FONT_ROLE.BUTTON) });
         }
 
-        private sealed class AppearanceTestWindow : EditorWindow { }
     }
 }

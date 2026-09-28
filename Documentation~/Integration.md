@@ -1,4 +1,4 @@
-# Integration and Codex workflow — 0.2.0
+# Integration and Codex workflow — 0.3.0
 
 ## Ownership
 
@@ -12,7 +12,7 @@ Appearance choices use a fresh God `BrickSettingsStore` envelope for each save, 
 | --- | --- |
 | `MenuTemplateUtility.Create(folder)` | Editor-only create-only complete authoring set |
 | `MenuAsset.Configure`, `ConfigurePauseActions` | Explicit source configuration; caller owns Editor dirty marking |
-| `ScreenAsset.Configure`, `ConfigurePresentation` | Explicit screen/button/layout authoring |
+| `ScreenAsset.ConfigureControls`, `Controls`, `ConfigurePresentation` | Ordered heading/button/toggle/slider authoring; `Configure` and `UiButtonBinding` remain compatible |
 | `UiTheme.Configure`, `ValidateConfiguration` | Theme definition and current validation |
 | `UserInterfaceHost.Ready`, `Released`, `Navigator` | Observe host ownership without global singletons |
 | `UserInterfaceHost.OpenSettings`, `OpenAppearance`, `Resume`, `ReturnToMain` | Common menu navigation through the existing host navigator |
@@ -21,11 +21,35 @@ Appearance choices use a fresh God `BrickSettingsStore` envelope for each save, 
 | `Open`, `OpenPopup`, `Replace`, `Back`, `Close`, `Clear` | Transient navigation; return false for rejected operations |
 | `UiControls.BindButton/BindToggle/BindSlider` | Explicit callbacks with disposable ownership |
 | `UiAction.Invoke`, `UiActionListener` | Game-owned actions with source-asset/scene-target separation |
+| `UiBoolValue`, `UiFloatValue` | Authored defaults and transient shared values; `ConfigureDefault` changes authoring data |
+| `SetValue`, `ValueChanged` | Silent game-to-UI synchronization, with no user callback |
+| `SubmitValue`, `UserChanged` | UI-to-game typed callback on a changed value |
+| `ResetValue`, `DefaultValue`, `Value` | Silent default reset and read-only authored/current values |
+| `UiBoolValueListener`, `UiFloatValueListener` | Scene UnityEvents receiving dynamic bool/float values |
 | `UiAppearanceService.Attach` | Apply shared roles; dispose on view release |
 | `SetColorChoice`, `SetFontChoice`, `Reset` | Save immediately; return success, expose `LastError` on failure |
 | `UiAuthoringPersistence.GetStatus` | Editor-only pending/saved/failed authoring state |
 
 Screen factories must return a new unparented VisualElement. Release callbacks must dispose per-view resources. Mutations during another navigation mutation are rejected. Maximum depth bounds combined screens/popups. External document children remain owned by the game.
+
+## Settings and arbitrary game connections
+
+Assign the same value asset to a Screen control and its scene listener. The listener's UnityEvent can call any compatible public method on the selected component, such as `SetMusicVolume(float)` or `SetHintsEnabled(bool)`. UI Foundations does not select those methods or call audio/display/persistence APIs itself. A heading is a Label and has no callback.
+
+For code-based integration, retain subscriptions for the lifetime of the consumer:
+
+```csharp
+// Read the game's saved setting before showing the menu. This does not apply it again.
+musicVolume.SetValue(settings.MusicVolume);
+musicVolume.UserChanged += ApplyMusicVolume;
+
+// In the owner's teardown:
+musicVolume.UserChanged -= ApplyMusicVolume;
+```
+
+`ApplyMusicVolume(float value)` belongs to the game and decides whether to apply, validate and save the setting. If the game adjusts a submitted value, call `SetValue(acceptedValue)` to refresh the controls without a callback loop. `ValueChanged` is the display synchronization event; `UserChanged` and the serialized UnityEvents are the outbound game hooks. Identical values are ignored. Floats must be finite. Slider ranges constrain the displayed value and subsequent user input, without mutating an external out-of-range value on hydration.
+
+Channel current values are nonserialized and reset for a new Play/application session, including when domain reload is disabled. Opening or closing a view does not reset them. Defaults remain authoring data and use the existing automatic source-save workflow. No setting is persisted unless its game-owned consumer does so.
 
 Settings is an ordinary popup with id `settings`, so Back preserves the calling screen, pause state and existing input suspension lease. `SettingsDemoPanel` binds only its own native controls while attached; it has no settings store and does not initialize optional bricks. Its values are deliberately discarded with the view. Appearance retains its independent immediate-save contract.
 

@@ -9,6 +9,7 @@ namespace Geurts.GameForge.UserInterface.Editor
     public abstract class UiAuthoringEditor : ForgeThemedEditor
     {
         private ForgeEditorTheme _statusTheme;
+        protected virtual string AuthoringHelp => null;
         protected override void OnEnable()
         {
             base.OnEnable();
@@ -23,6 +24,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             using (_statusTheme.Scope())
             {
                 EditorGUILayout.HelpBox(UiAuthoringPersistence.WorkflowLabel + ". Player Appearance choices are stored separately.", MessageType.Info);
+                if (!string.IsNullOrEmpty(AuthoringHelp)) EditorGUILayout.HelpBox(AuthoringHelp, MessageType.Info);
                 var serializedBefore = new string[targets.Length];
                 for (int index = 0; index < targets.Length; index++)
                     if (targets[index] is UiAuthoringAsset source) serializedBefore[index] = EditorJsonUtility.ToJson(source);
@@ -58,8 +60,15 @@ namespace Geurts.GameForge.UserInterface.Editor
     internal sealed class MenuAssetEditor : UiAuthoringEditor { }
     [CustomEditor(typeof(UiAction)), CanEditMultipleObjects]
     internal sealed class UiActionEditor : UiAuthoringEditor { }
-    [CustomEditor(typeof(UiActionListener)), CanEditMultipleObjects]
-    internal sealed class UiActionListenerEditor : ForgeThemedEditor
+    internal abstract class UiValueEditor : UiAuthoringEditor
+    {
+        protected override string AuthoringHelp => "Default Value is authored configuration. Runtime Value is session state and is not saved. User changes invoke the typed callbacks; SetValue updates connected controls without invoking game callbacks. Use a value listener for scene objects.";
+    }
+    [CustomEditor(typeof(UiBoolValue)), CanEditMultipleObjects]
+    internal sealed class UiBoolValueEditor : UiValueEditor { }
+    [CustomEditor(typeof(UiFloatValue)), CanEditMultipleObjects]
+    internal sealed class UiFloatValueEditor : UiValueEditor { }
+    internal abstract class UiSceneListenerEditor : ForgeThemedEditor
     {
         private ForgeEditorTheme _noteTheme;
         public override void OnInspectorGUI()
@@ -67,10 +76,16 @@ namespace Geurts.GameForge.UserInterface.Editor
             _noteTheme = _noteTheme ?? new ForgeEditorTheme();
             using (_noteTheme.Scope())
             {
-                EditorGUILayout.HelpBox("Scene action wiring uses Unity's scene/prefab workflow. Configure it before Play or edit the prefab source. Menu, Screen, Action and Theme source assets support automatic Play Mode saving.", MessageType.Info);
+                EditorGUILayout.HelpBox("Scene callback wiring uses Unity's scene/prefab workflow. Configure it before Play or edit the prefab source. Menu, Screen, Action, Value and Theme source assets support automatic Play Mode saving; live values are not authoring changes.", MessageType.Info);
                 base.OnInspectorGUI();
             }
         }
         protected override void OnDisable() { _noteTheme?.Dispose(); _noteTheme = null; base.OnDisable(); }
     }
+    [CustomEditor(typeof(UiActionListener)), CanEditMultipleObjects]
+    internal sealed class UiActionListenerEditor : UiSceneListenerEditor { }
+    [CustomEditor(typeof(UiBoolValueListener)), CanEditMultipleObjects]
+    internal sealed class UiBoolValueListenerEditor : UiSceneListenerEditor { }
+    [CustomEditor(typeof(UiFloatValueListener)), CanEditMultipleObjects]
+    internal sealed class UiFloatValueListenerEditor : UiSceneListenerEditor { }
 }

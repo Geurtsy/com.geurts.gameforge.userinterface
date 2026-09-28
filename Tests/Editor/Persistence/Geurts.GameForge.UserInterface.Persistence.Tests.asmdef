@@ -1,7 +1,7 @@
 {
   "name": "Geurts.GameForge.UserInterface.Persistence.Tests",
   "rootNamespace": "Geurts.GameForge.UserInterface.Tests",
-  "references": ["Geurts.GameForge.UserInterface", "Geurts.GameForge.UserInterface.Editor"],
+  "references": ["Geurts.GameForge.UserInterface", "Geurts.GameForge.UserInterface.Editor", "Geurts.GameForge.God.Editor"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"],
   "autoReferenced": false

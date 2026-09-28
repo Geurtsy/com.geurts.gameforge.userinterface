@@ -1,6 +1,18 @@
-# Validation — 0.2.0
+# Validation — 0.3.0
 
 Use an isolated Unity 6000.3 project with God 0.14.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0. The historical 0.1.0 and 0.1.1 runtime checkpoints below used God 0.12.0; they do not establish the 0.1.2 window-sizing change.
+
+## Ordered controls and typed value hooks — 0.3.0, 29 September 2026
+
+The frozen 0.3.0 package passed **62/62 EditMode and 27/27 PlayMode tests**, with no failures or skipped cases, against the declared minimum God **0.14.0** (`80690bb69c627daa7a1de78cde27c293fddf81bc`). The suites cover legacy button serialization, mixed-control ordering, noninteractive headings, persistent typed callbacks, silent hydration, shared values across views, finite slider limits, source/default preservation, session reset, and cleanup after closing, disabling, destroying or rebinding a listener. Existing font, navigation, appearance and Settings regressions also pass.
+
+The generated seven-screen menu passed **180/180 checks** through the real God bootstrap and host: two genuine Play sessions for each of normal reload, domain reload disabled, and domain plus scene reload disabled. Scene listeners used saved and reloaded dynamic bool/float UnityEvents. Each pass verified current values on reopening, exactly one response per change, silent reset/hydration, the actual unmodified 0.2.0 menu assets, and unchanged real audio/display/quality/time-scale and Appearance preferences. Runtime overrides were deliberately left at the end of each pass to verify fresh defaults in the next session.
+
+Windows Standalone64 Mono and IL2CPP players both built with High managed stripping, development mode disabled and zero build errors or warnings. Each hidden `-batchmode -nographics` player passed **30/30 runtime checks** and exited with code **0**; each report's process id matched the launched process. This includes dynamic bool/float scene callbacks surviving IL2CPP stripping.
+
+Evidence includes `ControlsV030EditMode-verified.xml`, `ControlsV030PlayMode.xml`, the six `ControlsV030*Reload*` reports, both `ControlsV030*Build.json` summaries, and `ControlsV030PlayerMono` / `ControlsV030PlayerIL2CPP` runtime and exit reports. `ControlsV030Source.json` inventories 111 package and 38 fixture helper files. Initial compilation/test reports are retained: the test assembly reference and old God fixture helper were corrected, the raw legacy JSON fixture used the appropriate loader, and its control assertion was scoped to avoid mistaking a ScrollView scrollbar for a menu slider. The appearance save-failure regression now runs on an attached runtime panel instead of opening an Editor window.
+
+All validation ran in the marked disposable fixture without desktop automation. The 45 recorded legacy asset files retained their hashes and timestamps. Of 57 read-only live-project baseline files, 56 retained both; a Diagnostics settings JSON changed during the run and was left untouched by this work. The consumer project was not operated on or upgraded. These checks use direct UI Toolkit events/value setters and do not establish physical input, rendered layout or native Inspector acceptance; those gates remain open.
 
 ## Common menu actions and Settings demo — 0.2.0, 28 September 2026
 
@@ -48,7 +60,7 @@ The player harness injects synthetic Input System mouse and directional/submit/c
 
 ## Repeatable package suites
 
-Include this package in the test project's `testables` list. Run Unity's EditMode and PlayMode test runners with namespace filter `Geurts.GameForge.UserInterface`. EditMode checks cover navigation ownership, transactional failure, per-view cleanup, preference validation/save failure/Reset/revoked choices, and exact-asset Editor persistence. PlayMode checks cover focus restoration, late-created native EventSystem panel selection without overriding another UI, modal keyboard containment, paused time scale and disposed bindings on an actual panel.
+Include this package in the test project's `testables` list. Run Unity's EditMode and PlayMode test runners with namespace filter `Geurts.GameForge.UserInterface`. EditMode checks cover navigation ownership, transactional failure, per-view cleanup, preference validation/save failure/Reset/revoked choices, exact-asset Editor persistence, legacy control serialization, typed value defaults, finite ranges, session reset and listener rebinding. PlayMode checks cover focus restoration, late-created native EventSystem panel selection without overriding another UI, modal keyboard containment, paused time scale and disposed bindings on an actual panel. Mixed-control tests also exercise ordered noninteractive headings, silent hydration, multiple synchronized views, range clamping, typed scene callbacks and cleanup after closing a view.
 
 ## Acceptance gates beyond unit tests
 

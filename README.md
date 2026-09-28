@@ -1,6 +1,6 @@
 # Geurts Game Forge User Interface Foundations
 
-Version **0.2.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
+Version **0.3.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
 
 **Initial preview:** available from its own Git repository through the God catalogue. Native input and visual acceptance remain pending. See the dated [validation checkpoint](Documentation~/Validation.md) for completed checks and remaining gates.
 
@@ -12,9 +12,9 @@ New UI Foundations windows prefer 1000 × 760, reduced to fit the main Unity Edi
 
 1. Open **Tools > Geurts Game Forge > UI Foundations** and choose **Create editable menu templates** in Edit Mode.
 2. Add the generated `MenuHost.prefab` to your game scene. Keep God's normal bootstrap and input setup.
-3. Select `Menu.asset`, `Screens/MainMenu.asset` or `Screens/PauseMenu.asset`. Add/reorder button rows, edit captions, choose navigation actions, set layout and assign action assets in the Inspector.
+3. Select a Screen asset and add rows to **Controls**. Choose **Heading**, **Button**, **Toggle** or **Slider**, then reorder rows to build the menu. Set text, slider limits and the action or value asset for each interactive control. Existing button lists become button rows in this same list.
 4. Select `Theme.asset` to set shared semantic colors and Heading, Body and Button fonts. Enable player choice only for roles you want exposed, then list the exact approved choices.
-5. Connect game behavior using `UiActionListener` on a game object: assign a generated action asset and wire its UnityEvent to your game component. Start, Continue and Restart are extension hooks; your game owns gameplay, saves, scene transitions and time scale.
+5. Connect game behavior with `UiActionListener`, `UiBoolValueListener` or `UiFloatValueListener` on a game object. Assign the same action/value asset used by the control, then wire its UnityEvent to your component. For toggles and sliders, choose a **dynamic bool** or **dynamic float** callback to receive the changed value. Your game owns settings, saves, scene transitions and time scale.
 
 The generated menus include Settings, Appearance, Resume, return to Main Menu and Quit confirmation. Quit requests a real application exit in a built player; Unity ignores it in the Editor. Start, Continue and Restart require your game's callbacks.
 
@@ -22,9 +22,11 @@ Settings is an editable demo with audio sliders, fullscreen and quality controls
 
 These views use the same foundation as new authored screens. Add a `ScreenAsset` to the Menu's screen list and target its unique id from a button. `appearance` is reserved for the shared Appearance view; the Settings shortcut targets the template's `settings` id. Creating a new template does not replace existing project-owned menus; existing menus can adopt the new actions and copy the Settings layout explicitly.
 
+New templates also include **Controls Example** with headings, a button, a toggle and a slider. Use the same controls to build your own settings screen. Value assets share runtime values across views; your game initializes them with `SetValue` and receives user changes through typed listeners. Applying and saving real settings remains your game's choice.
+
 ## Two kinds of saved state
 
-**Developer authoring:** project-owned Menu, Screen, Theme and Action `.asset` files edited in the Inspector during Play save automatically. Their Inspector shows pending, saved or failed status. Edits survive leaving Play and restarting the Editor. Undo is supported and its result saves too. There is no opt-in or copy-back step. Only changed supported source assets are saved; scenes, unrelated assets and package/vendor content are excluded.
+**Developer authoring:** project-owned Menu, Screen, Theme, Action and value `.asset` files edited in the Inspector during Play save automatically. Their Inspector shows pending, saved or failed status. Edits survive leaving Play and restarting the Editor. Undo is supported and its result saves too. There is no opt-in or copy-back step. Only changed supported source assets are saved; runtime control values, scenes, unrelated assets and package/vendor content are excluded.
 
 **Player appearance:** choosing an approved color/font in Appearance applies and saves immediately, while the window remains open. Reset immediately removes that theme's overrides and saves, so current and future developer defaults apply. Runtime choices use God's per-brick JSON format below `Application.persistentDataPath/GeurtsGameForge`, including in Editor Play; they never change authoring assets. Invalid, removed or newly disallowed saved choice ids revert to the current default.
 

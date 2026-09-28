@@ -16,32 +16,17 @@ namespace Geurts.GameForge.UserInterface
     }
     public enum UI_MENU_ALIGNMENT { CENTER, LEFT, RIGHT }
 
-    /// <summary>A no-code binding from a named UXML Button to navigation or a game-owned action.</summary>
+    /// <summary>Compatibility name for existing button authoring APIs. New screens can use UiControlBinding for every kind.</summary>
     [Serializable]
-    public sealed class UiButtonBinding
-    {
-        [Required, Tooltip("Exact Button name in the UXML layout.")]
-        public string ElementName;
-        [Tooltip("Optional caption override. Empty retains UI Builder text.")]
-        public string Caption;
-        [Tooltip("Use the shared Accent and On Accent colors for this primary action.")]
-        public bool Primary;
-        [Tooltip("Operation performed by mouse click or keyboard activation. Quit requests player exit; Unity ignores it in the Editor. Common actions use settings, appearance, pause and main screen ids.")]
-        public UI_BUTTON_ACTION Action;
-        [ShowIf("NeedsTarget"), Tooltip("Registered target screen id.")]
-        public string TargetScreen;
-        [Tooltip("Optional game action invoked after navigation succeeds, by Invoke Action, or before a Quit request. Start, Continue and Restart remain game-owned hooks.")]
-        public UiAction GameAction;
-        private bool NeedsTarget => Action == UI_BUTTON_ACTION.OPEN_SCREEN || Action == UI_BUTTON_ACTION.OPEN_POPUP || Action == UI_BUTTON_ACTION.REPLACE_SCREEN;
-    }
+    public sealed class UiButtonBinding : UiControlBinding { }
 
-    /// <summary>Persistent UXML layout and no-code button bindings. Arrange controls using Unity UI Builder.</summary>
+    /// <summary>Persistent ordered menu controls and optional UXML layout. Game callbacks and setting persistence are explicitly wired.</summary>
     [CreateAssetMenu(fileName = "UI_Screen", menuName = "Geurts Game Forge/UI Foundations/Screen")]
     public sealed class ScreenAsset : UiAuthoringAsset
     {
         [SerializeField, BoxGroup("Identity"), Required, Tooltip("Unique screen id within a host. The appearance id is reserved.")]
         private string _id;
-        [SerializeField, BoxGroup("Advanced layout"), Tooltip("Optional UXML. Empty uses the shared menu building blocks. A menu-actions element receives the ordered buttons below; existing named buttons can also be bound.")]
+        [SerializeField, BoxGroup("Advanced layout"), Tooltip("Optional UXML. Empty uses shared building blocks. menu-actions receives the ordered controls; existing named controls can also be bound.")]
         private VisualTreeAsset _layout;
         [SerializeField, BoxGroup("Presentation"), Tooltip("Optional game-owned USS for this screen.")]
         private StyleSheet _style;
@@ -53,17 +38,20 @@ namespace Geurts.GameForge.UserInterface
         private float _width = 460;
         [SerializeField, BoxGroup("Layout"), Tooltip("Horizontal placement of the shared menu panel.")]
         private UI_MENU_ALIGNMENT _alignment = UI_MENU_ALIGNMENT.CENTER;
-        [SerializeField, BoxGroup("Layout"), Tooltip("Arrange buttons in a wrapping horizontal row instead of a column.")]
+        [SerializeField, BoxGroup("Layout"), LabelText("Horizontal controls"), Tooltip("Arrange controls in a wrapping horizontal row instead of a column. Section headings occupy a full row.")]
         private bool _horizontalButtons;
         [SerializeField, BoxGroup("Navigation"), Tooltip("Name of the initial focus control. Empty selects the first focusable control.")]
         private string _initialFocus;
         [SerializeField, BoxGroup("Navigation"), Tooltip("Allow Back/Cancel to close this screen. Explicit Close always remains available.")]
         private bool _dismissible = true;
-        [SerializeField, BoxGroup("Buttons"), ListDrawerSettings(ShowFoldout = true), Tooltip("Connect named UXML buttons to navigation or game action assets, without custom menu code.")]
-        private UiButtonBinding[] _buttons = Array.Empty<UiButtonBinding>();
+        // Retain the serialized field and inherited button field names so existing inline assets remain compatible.
+        [SerializeField, BoxGroup("Controls"), LabelText("Ordered controls"), ListDrawerSettings(ShowFoldout = true), Tooltip("Reorder buttons, toggles, sliders and headings. Bind matching UXML names or generate missing controls in menu-actions.")]
+        private UiControlBinding[] _buttons = Array.Empty<UiControlBinding>();
         public string Id => _id;
         public VisualTreeAsset Layout => _layout;
         public string Title => _title;
+        /// <summary>Returns a copy of the ordered array; its binding objects remain authored configuration.</summary>
+        public UiControlBinding[] Controls => _buttons == null ? Array.Empty<UiControlBinding>() : (UiControlBinding[])_buttons.Clone();
 
         /// <summary>Changes the shared authoring layout. Editor callers own Undo and persistence.</summary>
         public void ConfigurePresentation(string title, string description, float width = 460, UI_MENU_ALIGNMENT alignment = UI_MENU_ALIGNMENT.CENTER, bool horizontalButtons = false)
@@ -71,9 +59,21 @@ namespace Geurts.GameForge.UserInterface
 
         /// <summary>Configures a new asset. Editor callers own Undo and asset persistence.</summary>
         public void Configure(string id, VisualTreeAsset layout, StyleSheet style, string initialFocus, bool dismissible, UiButtonBinding[] buttons)
+            => ConfigureControls(id, layout, style, initialFocus, dismissible, buttons);
+
+        /// <summary>Configures ordered native controls and headings. Editor callers own Undo and source-asset persistence.</summary>
+        /// <param name="id">Registered screen identity.</param>
+        /// <param name="layout">Optional UXML with named controls or a menu-actions generation container.</param>
+        /// <param name="style">Optional screen stylesheet.</param>
+        /// <param name="initialFocus">Optional name of an interactive control.</param>
+        /// <param name="dismissible">Whether Back can dismiss the view.</param>
+        /// <param name="controls">Ordered controls; the supplied array is copied.</param>
+        public void ConfigureControls(string id, VisualTreeAsset layout, StyleSheet style, string initialFocus, bool dismissible, UiControlBinding[] controls)
         {
             _id = id; _layout = layout; _style = style; _initialFocus = initialFocus; _dismissible = dismissible;
-            _buttons = buttons ?? Array.Empty<UiButtonBinding>();
+            // Always normalize to a base array; callers may supply a covariant legacy UiButtonBinding array.
+            _buttons = new UiControlBinding[controls?.Length ?? 0];
+            if (controls != null) Array.Copy(controls, _buttons, controls.Length);
         }
 
         /// <summary>Creates a definition with no-code bindings and per-view cleanup.</summary>
@@ -88,7 +88,7 @@ namespace Geurts.GameForge.UserInterface
         public ScreenDefinition ToDefinition(ScreenNavigator navigator, UiAppearanceService appearance, Action quitApplication)
         {
             if (quitApplication == null) throw new ArgumentNullException(nameof(quitApplication));
-            var lifetimes = new Dictionary<VisualElement, List<IDisposable>>();
+            var lifetimes = new Dictionary<VisualElement, ViewBindings>();
             return new ScreenDefinition(_id, () =>
             {
                 var view = _layout ? (VisualElement)_layout.CloneTree() : CreateDefaultLayout();
@@ -108,42 +108,146 @@ namespace Geurts.GameForge.UserInterface
                 }
                 var actions = view.Q("menu-actions");
                 if (actions != null) { actions.style.flexDirection = _horizontalButtons ? FlexDirection.Row : FlexDirection.Column; actions.style.flexWrap = _horizontalButtons ? Wrap.Wrap : Wrap.NoWrap; }
-                var owned = new List<IDisposable>();
+                var owned = new ViewBindings();
                 try
                 {
                     var names = new HashSet<string>(StringComparer.Ordinal);
-                    foreach (var binding in _buttons ?? Array.Empty<UiButtonBinding>())
+                    foreach (var binding in _buttons ?? Array.Empty<UiControlBinding>())
                     {
-                        if (binding == null || string.IsNullOrWhiteSpace(binding.ElementName)) throw new InvalidOperationException("Each button binding needs an element name.");
-                        if (!names.Add(binding.ElementName)) throw new InvalidOperationException("Duplicate button binding: " + binding.ElementName);
-                        if (navigator == null) throw new InvalidOperationException("A navigator is required for configured button actions.");
-                        var button = view.Q<Button>(binding.ElementName);
-                        if (button == null && actions != null)
-                        {
-                            button = new Button { name = binding.ElementName, text = binding.Caption ?? binding.ElementName };
-                            button.AddToClassList("ggf-button");
-                            actions.Add(button);
-                        }
-                        if (button == null) throw new InvalidOperationException("Button not found in " + _id + ": " + binding.ElementName);
-                        if (!string.IsNullOrEmpty(binding.Caption)) button.text = binding.Caption;
-                        button.EnableInClassList("ggf-accent", binding.Primary);
-                        button.EnableInClassList("ggf-on-accent", binding.Primary);
-                        owned.Add(UiControls.BindButton(view, binding.ElementName, () => Execute(binding, navigator, quitApplication)));
+                        if (binding == null || string.IsNullOrWhiteSpace(binding.ElementName)) throw new InvalidOperationException("Each control binding needs an element name.");
+                        if (!names.Add(binding.ElementName)) throw new InvalidOperationException("Duplicate control binding: " + binding.ElementName);
+                        BindControl(view, actions, binding, navigator, quitApplication, owned);
                     }
                     if (appearance != null) owned.Add(appearance.Attach(view));
                     lifetimes.Add(view, owned);
                     return view;
                 }
-                catch { foreach (var token in owned) token.Dispose(); throw; }
+                catch { owned.Dispose(); throw; }
             }, _initialFocus, _dismissible, view =>
             {
                 if (!lifetimes.TryGetValue(view, out var owned)) return;
                 lifetimes.Remove(view);
-                foreach (var token in owned) token.Dispose();
+                owned.Dispose();
             });
         }
 
-        private static void Execute(UiButtonBinding binding, ScreenNavigator navigator, Action quitApplication)
+        private void BindControl(VisualElement view, VisualElement actions, UiControlBinding binding,
+            ScreenNavigator navigator, Action quitApplication, ViewBindings owned)
+        {
+            VisualElement element = null;
+            FindNamed(view, binding.ElementName, ref element);
+            bool generated = element == null;
+            if (generated && actions == null) throw new InvalidOperationException("Control not found in " + _id + ": " + binding.ElementName + ". Add it to UXML or provide menu-actions.");
+            string caption = string.IsNullOrEmpty(binding.Caption) ? binding.ElementName : binding.Caption;
+            switch (binding.Kind)
+            {
+                case UI_CONTROL_KIND.BUTTON:
+                {
+                    if (navigator == null) throw new InvalidOperationException("A navigator is required for configured button actions.");
+                    var button = generated ? new Button { name = binding.ElementName, text = caption } : RequireType<Button>(element, binding);
+                    button.AddToClassList("ggf-button");
+                    if (!string.IsNullOrEmpty(binding.Caption)) button.text = binding.Caption;
+                    button.EnableInClassList("ggf-accent", binding.Primary);
+                    button.EnableInClassList("ggf-on-accent", binding.Primary);
+                    if (generated) actions.Add(button);
+                    owned.Add(UiControls.BindButton(view, binding.ElementName, () =>
+                    { if (!owned.IsDisposed) Execute(binding, navigator, quitApplication); }));
+                    break;
+                }
+                case UI_CONTROL_KIND.TOGGLE:
+                {
+                    var toggle = generated ? new Toggle(caption) { name = binding.ElementName } : RequireType<Toggle>(element, binding);
+                    if (!string.IsNullOrEmpty(binding.Caption)) toggle.label = binding.Caption;
+                    toggle.AddToClassList("ggf-menu-field");
+                    var channel = binding.ToggleValue;
+                    toggle.SetValueWithoutNotify(channel ? channel.Value : binding.ToggleDefault);
+                    if (generated) actions.Add(toggle);
+                    if (channel)
+                    {
+                        void Sync(bool value) { if (!owned.IsDisposed && navigator?.IsDisposed != true) toggle.SetValueWithoutNotify(value); }
+                        channel.ValueChanged += Sync;
+                        owned.Add(new CallbackRelease(() => channel.ValueChanged -= Sync));
+                        owned.Add(UiControls.BindToggle(view, binding.ElementName, value =>
+                        { if (!owned.IsDisposed && navigator?.IsDisposed != true && channel) channel.SubmitValue(value); }));
+                    }
+                    break;
+                }
+                case UI_CONTROL_KIND.SLIDER:
+                {
+                    if (!UiFloatValue.IsFinite(binding.SliderMinimum) || !UiFloatValue.IsFinite(binding.SliderMaximum) || binding.SliderMinimum >= binding.SliderMaximum)
+                        throw new InvalidOperationException("Slider " + binding.ElementName + " requires finite limits with minimum smaller than maximum.");
+                    var channel = binding.SliderValue;
+                    if (!channel && (!UiFloatValue.IsFinite(binding.SliderDefault) || binding.SliderDefault < binding.SliderMinimum || binding.SliderDefault > binding.SliderMaximum))
+                        throw new InvalidOperationException("Slider " + binding.ElementName + " requires a finite default within its limits.");
+                    var slider = generated ? new Slider(caption, binding.SliderMinimum, binding.SliderMaximum) { name = binding.ElementName } : RequireType<Slider>(element, binding);
+                    if (!string.IsNullOrEmpty(binding.Caption)) slider.label = binding.Caption;
+                    slider.lowValue = binding.SliderMinimum; slider.highValue = binding.SliderMaximum;
+                    slider.showInputField = binding.SliderShowInputField;
+                    slider.AddToClassList("ggf-menu-field");
+                    slider.SetValueWithoutNotify(Mathf.Clamp(channel ? channel.Value : binding.SliderDefault, slider.lowValue, slider.highValue));
+                    if (generated) actions.Add(slider);
+                    if (channel)
+                    {
+                        void Sync(float value)
+                        { if (!owned.IsDisposed && navigator?.IsDisposed != true) slider.SetValueWithoutNotify(Mathf.Clamp(value, slider.lowValue, slider.highValue)); }
+                        channel.ValueChanged += Sync;
+                        owned.Add(new CallbackRelease(() => channel.ValueChanged -= Sync));
+                        owned.Add(UiControls.BindSlider(view, binding.ElementName, value =>
+                        { if (!owned.IsDisposed && navigator?.IsDisposed != true && channel) channel.SubmitValue(Mathf.Clamp(value, slider.lowValue, slider.highValue)); }));
+                    }
+                    break;
+                }
+                case UI_CONTROL_KIND.HEADING:
+                {
+                    var heading = generated ? new Label(caption) { name = binding.ElementName } : RequireType<Label>(element, binding);
+                    if (!string.IsNullOrEmpty(binding.Caption)) heading.text = binding.Caption;
+                    heading.focusable = false; heading.tabIndex = -1;
+                    heading.AddToClassList("ggf-heading"); heading.AddToClassList("ggf-section-heading");
+                    if (_horizontalButtons) { heading.style.width = Length.Percent(100); heading.style.flexShrink = 0; }
+                    if (generated) actions.Add(heading);
+                    break;
+                }
+                default: throw new InvalidOperationException("Unknown control kind for " + binding.ElementName + ".");
+            }
+        }
+
+        private static T RequireType<T>(VisualElement element, UiControlBinding binding) where T : VisualElement
+            => element as T ?? throw new InvalidOperationException("Control " + binding.ElementName + " must be a " + typeof(T).Name + ", but the UXML contains " + element.GetType().Name + ".");
+
+        private static void FindNamed(VisualElement root, string name, ref VisualElement result)
+        {
+            if (root.name == name)
+            {
+                if (result != null) throw new InvalidOperationException("Multiple UXML elements have the control name: " + name);
+                result = root;
+            }
+            for (int i = 0; i < root.hierarchy.childCount; i++) FindNamed(root.hierarchy[i], name, ref result);
+        }
+
+        private sealed class ViewBindings : IDisposable
+        {
+            private readonly List<IDisposable> _tokens = new List<IDisposable>();
+            internal bool IsDisposed { get; private set; }
+            internal void Add(IDisposable token) { _tokens.Add(token); }
+            /// <summary>Releases this view's subscriptions once and disables captured callbacks before cleanup.</summary>
+            public void Dispose()
+            {
+                if (IsDisposed) return;
+                IsDisposed = true;
+                foreach (var token in _tokens) token.Dispose();
+                _tokens.Clear();
+            }
+        }
+
+        private sealed class CallbackRelease : IDisposable
+        {
+            private Action _release;
+            internal CallbackRelease(Action release) { _release = release; }
+            /// <summary>Unsubscribes once, including when a Unity channel object has already been destroyed.</summary>
+            public void Dispose() { var release = _release; _release = null; release?.Invoke(); }
+        }
+
+        private static void Execute(UiControlBinding binding, ScreenNavigator navigator, Action quitApplication)
         {
             if (navigator.IsDisposed) return;
             bool success = true;
