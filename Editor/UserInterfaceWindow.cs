@@ -13,6 +13,17 @@ namespace Geurts.GameForge.UserInterface.Editor
     {
         private Label _status;
         private BrickRegistry _registry;
+        [SerializeField, Tooltip("File name for a new shared Theme asset.")]
+        private string _themeName = "My Theme";
+        [SerializeField, Tooltip("File name for a new Menu asset.")]
+        private string _menuName = "My Menu";
+        [SerializeField, Tooltip("Saved Theme to reference from the new Menu.")]
+        private UiTheme _menuTheme;
+        private Button _createTheme;
+        private Button _createMenu;
+        private HelpBox _themeAvailability;
+        private HelpBox _menuAvailability;
+        private HelpBox _assetResult;
         [SerializeField, Tooltip("Menu that receives additional screens. Creation saves this menu and the new screen only.")]
         private MenuAsset _screenMenu;
         [SerializeField, Tooltip("Heading for the next screen.")]
@@ -59,6 +70,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             create.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
             setup.Add(create);
             AddLabel(setup, "Create templates in Edit Mode. Existing source assets remain editable during Play and show automatic save status in their Inspectors.", "forge-secondary");
+            CreateAssetSection(scroll);
             CreateScreenSection(scroll);
             var adoption = Card(scroll, "Use ordered Settings in an existing menu");
             AddLabel(adoption, "Create a new Settings screen, then open your Menu asset and replace only its existing settings entry in Screens with the new asset. Keep one settings id in that list. Existing screens and UXML are retained; this action does not convert or overwrite them.", null);
@@ -76,6 +88,91 @@ namespace Geurts.GameForge.UserInterface.Editor
             AddLabel(settings, "God is the only required Geurts brick. Use Game Forge God for Enable/Disable, maximum navigation depth and optional navigation logging. Diagnostics can capture logs through God when available.", null);
             settings.Add(new Button(BrickManagerWindow.Open) { text = "Open Game Forge God" });
             RefreshState();
+        }
+
+        private void CreateAssetSection(VisualElement parent)
+        {
+            var section = Card(parent, "Create a Menu and Theme");
+            AddLabel(section, "Name and create a shared Theme, then create a Menu using that Theme or an existing one. Names become filenames; spaces are supported. Only the necessary project UI folders are created when missing.", null);
+            var themeName = new TextField("Theme name") { name = "theme-name", value = _themeName };
+            themeName.RegisterValueChangedCallback(evt => { _themeName = evt.newValue; RefreshAssetCreation(); });
+            section.Add(themeName);
+            _themeAvailability = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "theme-availability" };
+            section.Add(_themeAvailability);
+            _createTheme = new Button(CreateNamedTheme) { text = "Create Theme", name = "create-theme" };
+            _createTheme.AddToClassList("forge-primary");
+            section.Add(_createTheme);
+            var menuName = new TextField("Menu name") { name = "menu-name", value = _menuName };
+            menuName.RegisterValueChangedCallback(evt => { _menuName = evt.newValue; RefreshAssetCreation(); });
+            section.Add(menuName);
+            var theme = new ObjectField("Menu theme") { name = "menu-theme", objectType = typeof(UiTheme), allowSceneObjects = false, value = _menuTheme };
+            theme.RegisterValueChangedCallback(evt => { _menuTheme = evt.newValue as UiTheme; RefreshAssetCreation(); });
+            section.Add(theme);
+            _menuAvailability = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "menu-availability" };
+            section.Add(_menuAvailability);
+            _createMenu = new Button(CreateNamedMenu) { text = "Create Menu", name = "create-menu" };
+            _createMenu.AddToClassList("forge-primary");
+            section.Add(_createMenu);
+            _assetResult = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "asset-result" };
+            _assetResult.style.display = DisplayStyle.None;
+            section.Add(_assetResult);
+            AddLabel(section, "New Menus start empty. Add screens below, then set Initial Screen Id in the Menu Inspector to the first screen's id. Assign the Menu to your UI host. For a complete working example, use Create editable menu templates above.", "forge-secondary");
+            RefreshAssetCreation();
+        }
+
+        private void RefreshAssetCreation()
+        {
+            if (_createTheme == null || _createMenu == null) return;
+            bool themeReady = MenuThemeUtility.CanCreateTheme(_themeName, out string themePath, out string themeReason);
+            _createTheme.SetEnabled(themeReady);
+            _themeAvailability.text = themeReady ? "Create in: " + themePath : "Unavailable: " + themeReason;
+            _themeAvailability.messageType = themeReady ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+            bool menuReady = MenuThemeUtility.CanCreateMenu(_menuName, _menuTheme, out string menuPath, out string menuReason);
+            _createMenu.SetEnabled(menuReady);
+            _menuAvailability.text = menuReady ? "Create in: " + menuPath : "Unavailable: " + menuReason;
+            _menuAvailability.messageType = menuReady ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+        }
+
+        private void CreateNamedTheme()
+        {
+            try
+            {
+                _menuTheme = MenuThemeUtility.CreateTheme(_themeName);
+                rootVisualElement.Q<ObjectField>("menu-theme").SetValueWithoutNotify(_menuTheme);
+                ShowCreatedAsset(_menuTheme, "Edit its shared colors and fonts in the Inspector. It is selected for your next Menu.");
+            }
+            catch (System.Exception error) { ShowAssetError(error); }
+            RefreshAssetCreation();
+        }
+
+        private void CreateNamedMenu()
+        {
+            try
+            {
+                _screenMenu = MenuThemeUtility.CreateMenu(_menuName, _menuTheme);
+                rootVisualElement.Q<ObjectField>("screen-menu").SetValueWithoutNotify(_screenMenu);
+                ShowCreatedAsset(_screenMenu, "It is selected in Add screens to a menu below. Add your first screen there.");
+                RefreshScreenCreation();
+            }
+            catch (System.Exception error) { ShowAssetError(error); }
+            RefreshAssetCreation();
+        }
+
+        private void ShowCreatedAsset(UiAuthoringAsset asset, string nextStep)
+        {
+            Selection.activeObject = asset;
+            EditorGUIUtility.PingObject(asset);
+            _assetResult.text = "Complete: created " + AssetDatabase.GetAssetPath(asset) + ". " + nextStep;
+            _assetResult.messageType = HelpBoxMessageType.Info;
+            _assetResult.style.display = DisplayStyle.Flex;
+        }
+
+        private void ShowAssetError(System.Exception error)
+        {
+            _assetResult.text = "Failed: " + error.Message;
+            _assetResult.messageType = HelpBoxMessageType.Error;
+            _assetResult.style.display = DisplayStyle.Flex;
+            ForgeLog.Exception(error, null, "UserInterface");
         }
 
         private void CreateScreenSection(VisualElement parent)
@@ -194,8 +291,10 @@ namespace Geurts.GameForge.UserInterface.Editor
         private void OnEnable()
         {
             if (!_screenMenu && Selection.activeObject is MenuAsset selected) _screenMenu = selected;
+            if (!_menuTheme && Selection.activeObject is UiTheme selectedTheme) _menuTheme = selectedTheme;
             EditorApplication.playModeStateChanged += PlayModeChanged;
             EditorApplication.projectChanged += RefreshScreenCreation;
+            EditorApplication.projectChanged += RefreshAssetCreation;
             Undo.undoRedoPerformed += RefreshScreenCreation;
         }
         private void PlayModeChanged(PlayModeStateChange state) { CreateGUI(); }
@@ -218,6 +317,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         {
             EditorApplication.playModeStateChanged -= PlayModeChanged;
             EditorApplication.projectChanged -= RefreshScreenCreation;
+            EditorApplication.projectChanged -= RefreshAssetCreation;
             Undo.undoRedoPerformed -= RefreshScreenCreation;
             if (_registry != null) _registry.Changed -= RefreshState;
             _registry = null;

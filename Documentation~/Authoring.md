@@ -1,6 +1,28 @@
-# Menu authoring — 0.5.0
+# Menu authoring — 0.6.0
 
 `MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` and the Editor window's template button create the same project-owned assets and prefab. The destination must be a new folder. Creation does not edit an open scene or Build Profile.
+
+## Create a named Menu and Theme
+
+Open **Tools > Geurts Game Forge > UI Foundations > Create a Menu and Theme**. Enter a Theme name and click **Create Theme**. The new Theme is selected in the Menu theme field; alternatively, choose any existing saved Theme there. Enter a Menu name and click **Create Menu**. Each action previews its exact destination and reports completion or a specific failure. Names become filenames, support spaces and are limited to 80 characters. Empty names, leading/trailing spaces, extensions, paths, control characters, reserved operating-system names and existing files are rejected without overwriting anything.
+
+- Menu: `Assets/_Project/UI/<Menu name>.asset`.
+- Theme: `Assets/_Project/UI/Themes/<Theme name>.asset`.
+
+These explicit asset-creation actions add only their missing UI parent folders, parent-first through Unity's asset APIs. They do not run general project-folder setup. Existing folders and files are preserved; linked destinations, file/folder conflicts and orphan metadata are rejected. A failed creation retains any successfully created folders or asset and reports the error for correction and retry. Creation is available only in Edit Mode outside compilation/importing. Asset names stay exactly as entered, so choose another name if a destination already exists.
+
+New Themes use the brick's semantic color defaults and Heading, Body and Button font roles, with no player-selectable options until you enable them. Each new Theme has its own stable preference identity, independent of its filename. Creating a Menu only references its selected Theme; it does not save or change that Theme, even if it has unsaved Inspector edits.
+
+New Menus start with an empty screen list and empty initial/pause targets. The window selects the new Menu in **Add screens to a menu**. Add your screens there, set the Menu's Initial Screen Id to the first screen's id, configure optional pause navigation, then assign the Menu to an existing UI host. Use the complete template generator when you also want sample screens and a host prefab. Creation does not edit scenes or add game behavior. Newly created standalone assets remain available; normal asset deletion is explicit rather than an Undo side effect.
+
+Codex can use the same Editor API:
+
+```csharp
+UiTheme theme = MenuThemeUtility.CreateTheme("Game Theme");
+MenuAsset menu = MenuThemeUtility.CreateMenu("Game Menu", theme);
+```
+
+`CanCreateTheme(name, out path, out reason)` and `CanCreateMenu(name, theme, out path, out reason)` are read-only preflight checks. Both creation methods recheck prerequisites. These methods are in `Geurts.GameForge.UserInterface.Editor` and save only the new asset.
 
 ## Add screens to an existing menu
 
