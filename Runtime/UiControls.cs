@@ -48,6 +48,20 @@ namespace Geurts.GameForge.UserInterface
             return new Subscription(() => slider.UnregisterValueChangedCallback(callback));
         }
 
+        /// <summary>Subscribes to changes of a named dropdown; the consumer owns valid choices and persistence.</summary>
+        /// <param name="root">Tree containing the control.</param>
+        /// <param name="name">Required control name.</param>
+        /// <param name="action">Receives the changed string value.</param>
+        /// <returns>An idempotent subscription token.</returns>
+        public static IDisposable BindDropdown(VisualElement root, string name, Action<string> action)
+        {
+            if (action == null) throw new ArgumentNullException(nameof(action));
+            DropdownField dropdown = Require<DropdownField>(root, name);
+            EventCallback<ChangeEvent<string>> callback = evt => action(evt.newValue);
+            dropdown.RegisterValueChangedCallback(callback);
+            return new Subscription(() => dropdown.UnregisterValueChangedCallback(callback));
+        }
+
         private static T Require<T>(VisualElement root, string name) where T : VisualElement
         {
             if (root == null) throw new ArgumentNullException(nameof(root));

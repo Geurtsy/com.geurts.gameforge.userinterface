@@ -1,4 +1,4 @@
-# Menu authoring — 0.3.0
+# Menu authoring — 0.4.0
 
 `MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` and the Editor window's template button create the same project-owned assets and prefab. The destination must be a new folder. Creation does not edit an open scene or Build Profile.
 
@@ -12,22 +12,25 @@ The Menu asset lists screens by reference and selects initial/pause ids. Each Sc
 | Button | Caption, Primary appearance and navigation/action | `UiAction` with `UiActionListener` |
 | Toggle | Caption and default on/off value | Optional `UiBoolValue` with `UiBoolValueListener` |
 | Slider | Caption, minimum, maximum, default and input-field visibility | Optional `UiFloatValue` with `UiFloatValueListener` |
+| Dropdown | Caption, ordered choices and default choice | Optional `UiStringValue` with `UiStringValueListener` |
 
 Headings can appear anywhere among the interactive controls and occupy a full row in horizontal layouts. They do not receive keyboard focus or invoke callbacks. Each button optionally replaces its caption, chooses an action and can invoke a game action asset after successful navigation. Enable Primary to use the shared Accent/On Accent colors; the starter Start, Resume and Confirm buttons demonstrate this.
 
 ## Connect controls to your game
 
-Create an on/off or numeric value asset from **Create > Geurts Game Forge > UI Foundations**, then assign it to the corresponding control row. On the game object that owns the behaviour, add the matching value listener, assign the same value asset, and connect its **On User Changed** UnityEvent to your component. Select the dynamic bool or float callback so it receives the actual value. Button connections continue to use `UiActionListener`.
+Create a Boolean, Float or String Value asset from **Create > Geurts Game Forge > UI Foundations**, then assign it to the corresponding control row. On the game object that owns the behaviour, add the matching value listener, assign the same value asset, and connect its **On User Changed** UnityEvent to your component. Select the dynamic bool, float or string callback so it receives the actual value. Button connections continue to use `UiActionListener`.
 
 The value asset's default is authoring data. Its current value is runtime state shared by every control using that asset. Reopening a screen reads the current value. A control with no value asset has only its own view-local default and no external hook. Slider limits must be finite and minimum must be less than maximum. Values supplied by a game outside those limits are clamped for display without rewriting the game's value merely because the menu opens.
 
 Use `SetValue(value)` to initialize a value from your settings system or refresh it after an external change. This refreshes connected controls without invoking user-change callbacks. User interaction calls `SubmitValue(value)`, which invokes typed callbacks only when the value changes. `ResetValue()` silently restores the authored default; it does not apply a game's settings. Runtime changes never dirty or save the asset. Game code owns applying settings and saving them across application runs.
 
-Configure scene listeners before Play, like existing button action listeners. Value assets can also contain persistent callbacks to project assets; scene references belong on scene listeners. Shared value assets and callbacks support unrelated game behaviours without a required Settings, Audio or Save/Load package. New templates include a **Controls Example** screen with all four row kinds; creating it never replaces existing menus.
+Dropdown choices must be nonempty, distinct strings. A view-local default must be one of those choices. An unavailable channel value displays the first choice without modifying the channel or firing a callback. The game owns reconciling unavailable choices. String channels reject null; empty strings are allowed as game state but are not selectable choices.
+
+Configure scene listeners before Play, like existing button action listeners. Value assets can also contain persistent callbacks to project assets; scene references belong on scene listeners. Shared value assets and callbacks support unrelated game behaviours without a required Settings, Audio or Save/Load package. New templates include a **Controls Example** for shared value hooks and a **Settings demo** for view-local values; creating them never replaces existing menus.
 
 ## Button actions
 
-Actions: open a screen, open a modal popup, replace the whole stack, Back, close the top view, close all views, Appearance, invoke a game action, Quit Application, Open Settings, Resume or Return to Main. Existing serialized action numbers remain unchanged. Back respects dismissibility; explicit Close does not. Replacement validates the new view before releasing the old stack. Popups block the underlying view and contain keyboard Tab/Shift+Tab. Closing restores focus where possible. Escape cancels the top dismissible view; with no view open it opens the configured pause popup.
+Actions: open a screen, open a modal popup, replace the whole stack, Back, close the top view, close all views, Appearance, invoke a game action, Quit Application, Open Settings, Resume, Return to Main or Reset Local Controls. Existing serialized action numbers remain unchanged. Back respects dismissibility; explicit Close does not. Replacement validates the new view before releasing the old stack. Popups block the underlying view and contain keyboard Tab/Shift+Tab. Closing restores focus where possible. Escape cancels the top dismissible view; with no view open it opens the configured pause popup.
 
 Open Settings opens the `settings` screen as a popup. Resume closes the nearest `pause` view and any views above it, preserving earlier screens; it does nothing if Pause is absent. Return to Main replaces the stack with `main`; it changes UI only. Use the existing target-based actions for other screen ids. Neither operation changes time scale, loads a scene nor starts gameplay.
 
@@ -35,13 +38,21 @@ Quit Application invokes an optional game hook before calling `Application.Quit`
 
 ## Editable Settings demo
 
-`Layouts/SettingsDemo.uxml` contains a `SettingsDemoPanel` with native UI Toolkit controls, semantic appearance classes, value labels and Reset Demo. Edit the project-owned UXML in UI Builder or as a file. Keep its named controls and value labels when changing layout; their names provide the demo bindings.
+New templates author Settings entirely in `Screens/SettingsDemo.asset`, with Layout empty. Its Ordered controls list contains Audio and Display headings, Master and Music sliders, a Fullscreen toggle, a Quality dropdown, Reset Demo and Back. Edit or reorder those rows in the Screen Inspector; generated controls follow that order. Initial keyboard focus remains a separately editable Screen setting.
 
-The panel captures the authored defaults for each new view. Slider, toggle and dropdown changes update only that view's displayed values and demo status. Reset Demo restores that view's defaults without resetting Appearance. Closing and reopening Settings, or rebuilding views after a source edit, starts a fresh demo. Detaching the panel removes its control callbacks; reattaching restores them without duplicating callbacks.
+Defaults are Master 80, Music 60, Fullscreen on and Quality High, with Low/Medium/High choices. Native number fields, the checkbox and dropdown display current values. No value channels or game callbacks are assigned, so each view has independent values. Reset Demo uses **Reset Local Controls**, which restores only this view's unconnected toggles, sliders and dropdowns to their captured defaults. It sends no value-change events or game-action callback and does not affect shared value channels, other views or Appearance. Closing and reopening starts a fresh demo; theme changes keep edited values. Nothing calls real settings or persistence APIs. Connect optional value assets explicitly when building real settings behavior.
 
-The demo does not call audio, display, quality, input or persistence APIs and needs no Settings or Audio brick. To build a real settings screen, explicitly replace its demo behavior with your game's chosen settings contract.
+### Adopt this in an existing menu
 
-Leave Layout empty for a generated menu, or use a VisualTreeAsset. Standard template names are `menu-title`, `menu-description`, `menu-panel` and `menu-actions`. Missing controls are generated within `menu-actions`; existing matching controls are bound by name and retain their authored layout. Heading rows bind Labels, button rows bind Buttons, toggle rows bind Toggles and slider rows bind float Sliders. Names must be unique across all kinds; a mismatched existing element is reported instead of creating a second control with the same name. Advanced custom elements can use the same disposable control bindings and semantic theme classes.
+Updating the package does not rewrite previously generated assets. In **Tools > Geurts Game Forge > UI Foundations**, use **Create ordered Settings screen** to create a new Screen asset without replacing anything. Then:
+
+1. Copy desired custom captions, defaults, extra controls and styling into the new Screen's ordered list. Its id is `settings`.
+2. Select your existing Menu asset and replace only its old `settings` entry in Screens with the new asset. Keep exactly one screen with that id; existing Main/Pause Settings actions already target it.
+3. Retain the old Screen and UXML until you have verified your custom menu. Creation does not edit Menu references, scenes, prefabs or old layouts.
+
+Automation can use `SettingsTemplateUtility.Create("Assets/_Project/UI/MyMenus/Screens/OrderedSettings.asset")` with a new asset path in an existing folder. Existing paths are rejected. Older `SettingsDemoPanel` and UXML remain supported with their local values, summary/status labels and reset behavior; their fields stay authored in the old layout until you explicitly adopt the new Screen.
+
+Leave Layout empty for a generated menu, or use a VisualTreeAsset. Standard layout names are `menu-title`, `menu-description`, `menu-panel` and `menu-actions`. Missing controls are generated within `menu-actions`; existing matching controls retain their UXML layout, so changing the list cannot reorder existing UXML fields. Heading rows bind Labels, button rows bind Buttons, toggle rows bind Toggles, slider rows bind float Sliders and dropdown rows bind DropdownFields. Names must be unique across all kinds; mismatched elements are reported instead of duplicated. Advanced custom elements can use the same disposable bindings and semantic theme classes.
 
 ## Shared appearance
 
@@ -53,7 +64,7 @@ Theme changes update attached views. New Screen assets automatically use their M
 
 ## Automatic authoring persistence
 
-Supported sources are writable, project-owned main `.asset` files below Assets. Menu, Screen, Theme, UiAction, UiBoolValue and UiFloatValue inherit `UiAuthoringAsset`. Inspector changes to their authored defaults and callbacks, and Undo, queue only the affected dirty asset for `SaveAssetIfDirty`. Notifications on asset validation are marshalled to the Editor update thread. Saving finishes automatically and the Inspector reports its result. Runtime value changes are separate and are never written back as defaults.
+Supported sources are writable, project-owned main `.asset` files below Assets. Menu, Screen, Theme, UiAction, UiBoolValue, UiFloatValue and UiStringValue inherit `UiAuthoringAsset`. Inspector changes to their authored defaults and callbacks, and Undo, queue only the affected dirty asset for `SaveAssetIfDirty`. Notifications on asset validation are marshalled to the Editor update thread. Saving finishes automatically and the Inspector reports its result. Runtime value changes are separate and are never written back as defaults.
 
 Package assets, imported/vendor assets, linked directories, subassets, read-only files and transient object references are rejected with a visible reason. Move/create editable sources inside the project's UI folder. UiAction persistent targets must be persistent project assets. To call scene objects, use a scene's `UiActionListener`; configure its connection before Play. This prevents accidentally serializing a temporary scene object into a source asset.
 

@@ -11,5 +11,7 @@
     <type fullname="Geurts.GameForge.UserInterface.UiFloatValue" preserve="all" />
     <type fullname="Geurts.GameForge.UserInterface.UiBoolValueListener" preserve="all" />
     <type fullname="Geurts.GameForge.UserInterface.UiFloatValueListener" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UiStringValue" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UiStringValueListener" preserve="all" />
   </assembly>
 </linker>

@@ -68,6 +68,8 @@ namespace Geurts.GameForge.UserInterface.Editor
     internal sealed class UiBoolValueEditor : UiValueEditor { }
     [CustomEditor(typeof(UiFloatValue)), CanEditMultipleObjects]
     internal sealed class UiFloatValueEditor : UiValueEditor { }
+    [CustomEditor(typeof(UiStringValue)), CanEditMultipleObjects]
+    internal sealed class UiStringValueEditor : UiValueEditor { }
     internal abstract class UiSceneListenerEditor : ForgeThemedEditor
     {
         private ForgeEditorTheme _noteTheme;
@@ -88,4 +90,6 @@ namespace Geurts.GameForge.UserInterface.Editor
     internal sealed class UiBoolValueListenerEditor : UiSceneListenerEditor { }
     [CustomEditor(typeof(UiFloatValueListener)), CanEditMultipleObjects]
     internal sealed class UiFloatValueListenerEditor : UiSceneListenerEditor { }
+    [CustomEditor(typeof(UiStringValueListener)), CanEditMultipleObjects]
+    internal sealed class UiStringValueListenerEditor : UiSceneListenerEditor { }
 }

@@ -1,6 +1,8 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -27,6 +29,9 @@ namespace Geurts.GameForge.UserInterface.Tests
             yield return null;
             _document.rootVisualElement.style.width = 800;
             _document.rootVisualElement.style.height = 600;
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Assert.That(font, Is.Not.Null, "Native text editing needs valid glyph layout in this isolated panel.");
+            _document.rootVisualElement.style.unityFontDefinition = FontDefinition.FromFont(font);
             _navigator = new ScreenNavigator(_document.rootVisualElement);
         }
 
@@ -122,6 +127,183 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(sliderCalls, Is.EqualTo(2));
         }
 
+        /// <summary>Modal Tab includes native numeric inputs and traverses each composite leaf in both directions.</summary>
+        [UnityTest]
+        public IEnumerator PopupTabTraversesCompositeSlidersAndKeepsNumericInputEditable()
+        {
+            Time.timeScale = 0;
+            VisualElement leaf = null;
+            var popup = new VisualElement();
+            popup.RegisterCallback<FocusInEvent>(evt => leaf = evt.target as VisualElement, TrickleDown.TrickleDown);
+            popup.Add(new Label("Audio") { name = "heading", focusable = false });
+            var first = new Slider("Master", 0, 100) { name = "master", showInputField = true, value = 80 };
+            var second = new Slider("Music", 0, 100) { name = "music", showInputField = true, value = 60 };
+            popup.Add(first); popup.Add(second);
+            popup.Add(new Toggle("Fullscreen") { name = "fullscreen" });
+            popup.Add(new DropdownField("Quality", new List<string> { "Low", "High" }, 1) { name = "quality" });
+            popup.Add(new Button { name = "back", text = "Back" });
+            _navigator.Register(new ScreenDefinition("main", CreateButtons, "second"));
+            _navigator.Register(new ScreenDefinition("settings", () => popup, "master"));
+            _navigator.Open("main"); yield return null;
+            _navigator.OpenPopup("settings"); yield return null; yield return null;
+            first.Focus(); yield return null;
+            Assert.That(leaf, Is.Not.Null);
+            var initial = leaf;
+            var visited = new List<VisualElement>();
+            for (int step = 0; step < 24; step++)
+            {
+                Assert.That(popup.Contains(leaf), Is.True, "Tab must stay inside the active popup.");
+                Assert.That(visited.Contains(leaf), Is.False, "Tab returned to a native leaf before completing its cycle.");
+                visited.Add(leaf);
+                SendTab(popup, false); yield return null;
+                if (ReferenceEquals(leaf, initial)) break;
+            }
+            Assert.That(leaf, Is.SameAs(initial), "Forward Tab must wrap within the popup.");
+            var rows = visited.Select(item => RowName(popup, item)).Distinct().ToArray();
+            Assert.That(rows, Is.EqualTo(new[] { "master", "music", "fullscreen", "quality", "back" }));
+            var firstInput = first.Q<TextField>();
+            var secondInput = second.Q<TextField>();
+            Assert.That(firstInput, Is.Not.Null); Assert.That(secondInput, Is.Not.Null);
+            Assert.That(visited.Exists(item => firstInput.Contains(item)), Is.True, "Master's numeric input must have a keyboard stop.");
+            Assert.That(visited.Exists(item => secondInput.Contains(item)), Is.True, "Music's numeric input must have a keyboard stop.");
+            for (int index = visited.Count - 1; index >= 0; index--)
+            {
+                SendTab(popup, true); yield return null;
+                Assert.That(leaf, Is.SameAs(visited[index]), "Shift+Tab must reverse the native leaf order.");
+            }
+            firstInput.Focus(); yield return null;
+            Assert.That(firstInput.Contains(leaf), Is.True);
+            firstInput.SelectAll(); yield return null;
+            using (var key = KeyDownEvent.GetPooled('4', KeyCode.Alpha4, EventModifiers.None)) popup.SendEvent(key);
+            using (var key = KeyUpEvent.GetPooled('4', KeyCode.Alpha4, EventModifiers.None)) popup.SendEvent(key);
+            yield return null;
+            Assert.That(firstInput.value, Is.EqualTo("4"), "The first key must replace the selected numeric text before another key is sent.");
+            using (var key = KeyDownEvent.GetPooled('2', KeyCode.Alpha2, EventModifiers.None)) popup.SendEvent(key);
+            using (var key = KeyUpEvent.GetPooled('2', KeyCode.Alpha2, EventModifiers.None)) popup.SendEvent(key);
+            yield return null;
+            Assert.That(firstInput.value, Is.EqualTo("42"), "Ordinary character input must still reach the native numeric editor.");
+            Assert.That(first.value, Is.EqualTo(42));
+            Assert.That(Time.timeScale, Is.Zero);
+        }
+
+        /// <summary>The native ring honours positive tab order and excludes headings, hidden and disabled controls.</summary>
+        [UnityTest]
+        public IEnumerator PopupTabHonoursExplicitOrderAndSkipsUnavailableControls()
+        {
+            var popup = new VisualElement();
+            var zero = new Button { name = "zero", text = "Default order", tabIndex = 0 };
+            var second = new Button { name = "second", text = "Second", tabIndex = 2 };
+            var first = new Button { name = "first", text = "First", tabIndex = 1 };
+            var disabled = new Button { name = "disabled", text = "Disabled", tabIndex = 1 }; disabled.SetEnabled(false);
+            var hidden = new Button { name = "hidden", text = "Hidden", tabIndex = 1 }; hidden.style.display = DisplayStyle.None;
+            foreach (var button in new[] { zero, second, first, disabled, hidden }) button.style.height = 24;
+            popup.Add(zero); popup.Add(second); popup.Add(new Label("Heading") { focusable = false });
+            popup.Add(disabled); popup.Add(hidden); popup.Add(first);
+            _navigator.Register(new ScreenDefinition("popup", () => popup));
+            _navigator.OpenPopup("popup"); yield return null; yield return null;
+            Assert.That(popup.focusController.focusedElement, Is.SameAs(first));
+            foreach (var expected in new[] { second, zero, first })
+            {
+                SendTab(popup, false); yield return null;
+                Assert.That(popup.focusController.focusedElement, Is.SameAs(expected));
+            }
+            foreach (var expected in new[] { zero, second, first })
+            {
+                SendTab(popup, true); yield return null;
+                Assert.That(popup.focusController.focusedElement, Is.SameAs(expected));
+            }
+        }
+
+        /// <summary>Pending layout focus work yields to independent UI and is released on disposal.</summary>
+        [UnityTest]
+        public IEnumerator InitialFocusRetryDoesNotReclaimOutsideFocusAfterAUserChoiceOrDisposal()
+        {
+            var outside = new Button { text = "Independent UI" }; outside.style.height = 24;
+            _document.rootVisualElement.Add(outside); yield return null;
+            _navigator.Register(new ScreenDefinition("empty", () => new VisualElement()));
+            _navigator.OpenPopup("empty");
+            outside.Focus();
+            for (int frame = 0; frame < 5; frame++) yield return null;
+            Assert.That(outside.focusController.focusedElement, Is.SameAs(outside));
+            _navigator.Close();
+            _navigator.OpenPopup("empty");
+            _navigator.Dispose();
+            outside.Focus();
+            for (int frame = 0; frame < 5; frame++) yield return null;
+            Assert.That(outside.focusController.focusedElement, Is.SameAs(outside));
+        }
+        /// <summary>A deferred focus callback can choose another UI without the next retry reclaiming it.</summary>
+        [UnityTest]
+        public IEnumerator DeferredFocusCallbackCanYieldToIndependentUi()
+        {
+            var outside = new Button { text = "Independent UI" }; outside.style.height = 24;
+            _document.rootVisualElement.Add(outside); yield return null;
+            int transfers = 0;
+            _navigator.Register(new ScreenDefinition("popup", () =>
+            {
+                var view = CreateButtons();
+                view.Q<Button>("first").RegisterCallback<FocusEvent>(_ =>
+                {
+                    if (transfers++ == 0) outside.Focus();
+                });
+                return view;
+            }));
+            _navigator.OpenPopup("popup");
+            for (int frame = 0; frame < 6; frame++) yield return null;
+            Assert.That(transfers, Is.EqualTo(1));
+            Assert.That(outside.focusController.focusedElement, Is.SameAs(outside));
+        }
+
+        /// <summary>An older retry cannot cancel the initial focus work of a popup opened by its callback.</summary>
+        [UnityTest]
+        public IEnumerator DeferredFocusCallbackCanOpenAnotherPopupWithoutLosingItsFocusWork()
+        {
+            int opened = 0;
+            _navigator.Register(new ScreenDefinition("second-popup", CreateButtons));
+            _navigator.Register(new ScreenDefinition("first-popup", () =>
+            {
+                var view = CreateButtons();
+                view.Q<Button>("first").RegisterCallback<FocusEvent>(_ =>
+                {
+                    if (opened++ == 0) _navigator.OpenPopup("second-popup");
+                });
+                return view;
+            }));
+            _navigator.OpenPopup("first-popup");
+            for (int frame = 0; frame < 6; frame++) yield return null;
+            Assert.That(opened, Is.EqualTo(1));
+            Assert.That(_navigator.CurrentId, Is.EqualTo("second-popup"));
+            Assert.That(_navigator.PopupCount, Is.EqualTo(2));
+            var expected = _navigator.CurrentView.Q<Button>("first");
+            Assert.That(expected.focusController.focusedElement, Is.SameAs(expected));
+        }
+        /// <summary>The immediate initial-focus callback can retain the previously focused independent control.</summary>
+        [UnityTest]
+        public IEnumerator InitialFocusCallbackCanReturnToTheOriginalIndependentControl()
+        {
+            var outside = new Button { text = "Independent UI" }; outside.style.height = 24;
+            _document.rootVisualElement.Add(outside); yield return null;
+            outside.Focus();
+            int transfers = 0;
+            _navigator.Register(new ScreenDefinition("popup", () =>
+            {
+                var view = CreateButtons();
+                view.Q<Button>("first").RegisterCallback<FocusEvent>(_ =>
+                {
+                    if (transfers++ == 0) outside.Focus();
+                });
+                return view;
+            }, "first"));
+            _navigator.OpenPopup("popup");
+            for (int frame = 0; frame < 6; frame++) yield return null;
+            Assert.That(transfers, Is.EqualTo(1));
+            Assert.That(outside.focusController.focusedElement, Is.SameAs(outside));
+        }
+        private static string RowName(VisualElement root, VisualElement element)
+        {
+            while (element != null && element.parent != root) element = element.parent;
+            return element?.name;
+        }
         private static VisualElement CreateButtons()
         {
             var root = new VisualElement();

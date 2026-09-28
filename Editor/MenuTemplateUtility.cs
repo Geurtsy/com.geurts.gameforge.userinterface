@@ -29,7 +29,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                 if (current.Exists && (current.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("Linked template destinations are unsupported.");
             EnsureFolder(folder);
             EnsureFolder(folder + "/Layouts"); EnsureFolder(folder + "/Screens"); EnsureFolder(folder + "/Actions");
-            foreach (string name in new[] { "MainMenu.uxml", "PauseMenu.uxml", "SettingsDemo.uxml", "Dialog.uxml", "RuntimeTheme.tss" })
+            foreach (string name in new[] { "MainMenu.uxml", "PauseMenu.uxml", "Dialog.uxml", "RuntimeTheme.tss" })
                 if (!AssetDatabase.CopyAsset(Templates + name, folder + "/Layouts/" + name)) throw new IOException("Could not copy template " + name);
             var theme = ScriptableObject.CreateInstance<UiTheme>();
             var colors = theme.Colors.ToArray();
@@ -72,11 +72,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                 new UiButtonBinding { ElementName = "controls-example", Caption = "Controls example", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "controls-example" },
                 new UiButtonBinding { ElementName = "return", Caption = "Main menu", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-return" },
                 new UiButtonBinding { ElementName = "quit", Caption = "Quit", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-quit" });
-            var settings = ScriptableObject.CreateInstance<ScreenAsset>();
-            settings.Configure("settings", AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(folder + "/Layouts/SettingsDemo.uxml"), null, SettingsDemoPanel.MasterVolumeName, true,
-                new[] { new UiButtonBinding { ElementName = "back", Caption = "Back", Primary = true, Action = UI_BUTTON_ACTION.BACK } });
-            settings.ConfigurePresentation("Settings demo", "Try local audio and display controls. Nothing here changes real settings or saves preferences.", 580);
-            AssetDatabase.CreateAsset(settings, folder + "/Screens/SettingsDemo.asset");
+            var settings = SettingsTemplateUtility.Create(folder + "/Screens/SettingsDemo.asset");
             var controls = ScriptableObject.CreateInstance<ScreenAsset>();
             controls.ConfigureControls("controls-example", null, null, "example-toggle", true, new[]
             {
