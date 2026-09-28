@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-09-29
+
+- Adds one ordered menu Controls list with headings, buttons, toggles and sliders, while preserving existing button assets and action numbers.
+- Adds reusable on/off and numeric value assets with typed scene listeners and UnityEvents. Games can initialize or refresh displayed values without invoking user-change callbacks.
+- Keeps runtime control values separate from automatically saved authoring defaults; game code owns settings application and persistence.
+- Adds an editable controls example to newly generated menus without replacing existing project-owned menus or the local Settings demo.
+
 ## 0.2.0 — 2026-09-28
 
 - Adds Inspector actions for Quit Application, Settings, Resume and Return to Main while preserving existing serialized action numbers and navigation APIs.

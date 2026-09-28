@@ -1,0 +1,42 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using Sirenix.OdinInspector;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace Geurts.GameForge.UserInterface
+{
+    /// <summary>Connects user changes of a boolean channel to scene behavior without choosing or saving settings.</summary>
+    public sealed class UiBoolValueListener : MonoBehaviour
+    {
+        [SerializeField, Required, DisableInPlayMode, Tooltip("Boolean value channel. Configure scene wiring before Play or edit the source prefab.")]
+        private UiBoolValue _value;
+        [SerializeField, DisableInPlayMode, Tooltip("Receives the new bool through UnityEvent dynamic callbacks. Game hydration via SetValue does not invoke this event.")]
+        private UnityEvent<bool> _onUserChanged = new UnityEvent<bool>();
+        private UiBoolValue _subscribed;
+        private Action<bool> _callback;
+        private uint _subscriptionVersion;
+        /// <summary>Connects a channel, replacing only this component's previous subscription. Editor callers own scene/prefab persistence.</summary>
+        public void Configure(UiBoolValue value) { Unsubscribe(); _value = value; if (isActiveAndEnabled) Subscribe(); }
+        private void OnEnable() { Subscribe(); }
+        private void OnDisable() { Unsubscribe(); }
+        private void Subscribe()
+        {
+            Unsubscribe(); _subscribed = _value;
+            if (!_subscribed) return;
+            uint version = _subscriptionVersion, session = UiValueSession.Generation;
+            _callback = value =>
+            {
+                if (version == _subscriptionVersion && session == UiValueSession.Generation && isActiveAndEnabled && _subscribed)
+                    _onUserChanged.Invoke(value);
+            };
+            _subscribed.UserChanged += _callback;
+        }
+        private void Unsubscribe()
+        {
+            unchecked { _subscriptionVersion++; }
+            if (!ReferenceEquals(_subscribed, null)) _subscribed.UserChanged -= _callback;
+            _subscribed = null; _callback = null;
+        }
+    }
+}

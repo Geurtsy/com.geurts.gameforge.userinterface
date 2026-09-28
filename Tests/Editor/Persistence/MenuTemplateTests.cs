@@ -31,22 +31,52 @@ namespace Geurts.GameForge.UserInterface.Tests
         [Test]
         public void TemplateIncludesSettingsAndSafeCommonActions()
         {
-            Assert.That(_menu.Screens.Select(screen => screen.Id), Is.EquivalentTo(new[] { "main", "pause", "settings", "confirm-return", "confirm-restart", "confirm-quit" }));
+            Assert.That(_menu.Screens.Select(screen => screen.Id), Is.EquivalentTo(new[] { "main", "pause", "settings", "controls-example", "confirm-return", "confirm-restart", "confirm-quit" }));
             foreach (var screen in _menu.Screens)
             {
                 Assert.That(AssetDatabase.GetAssetPath(screen), Does.StartWith(_folder + "/Screens/"));
-                Assert.That(AssetDatabase.GetAssetPath(screen.Layout), Does.StartWith(_folder + "/Layouts/"));
+                if (screen.Id == "controls-example") Assert.That(screen.Layout, Is.Null, "The reusable example is authored through the standard Controls list.");
+                else Assert.That(AssetDatabase.GetAssetPath(screen.Layout), Does.StartWith(_folder + "/Layouts/"));
             }
             AssertAction("main", "start", UI_BUTTON_ACTION.INVOKE_ACTION);
             AssertAction("main", "continue", UI_BUTTON_ACTION.INVOKE_ACTION);
             AssertAction("main", "settings", UI_BUTTON_ACTION.OPEN_SETTINGS);
             AssertAction("pause", "settings", UI_BUTTON_ACTION.OPEN_SETTINGS);
+            AssertAction("main", "controls-example", UI_BUTTON_ACTION.OPEN_POPUP);
+            AssertAction("pause", "controls-example", UI_BUTTON_ACTION.OPEN_POPUP);
             AssertAction("pause", "resume", UI_BUTTON_ACTION.RESUME);
             AssertAction("settings", "back", UI_BUTTON_ACTION.BACK);
             AssertAction("confirm-return", "confirm", UI_BUTTON_ACTION.RETURN_TO_MAIN);
             AssertAction("confirm-restart", "confirm", UI_BUTTON_ACTION.INVOKE_ACTION);
             AssertAction("confirm-quit", "confirm", UI_BUTTON_ACTION.QUIT_APPLICATION);
             Assert.That(Screen("settings").ToDefinition().InitialFocus, Is.EqualTo(SettingsDemoPanel.MasterVolumeName));
+        }
+
+        /// <summary>The additional example demonstrates all reusable kinds with project-owned typed channels and no persistent game callback targets.</summary>
+        [Test]
+        public void ControlsExampleHasOrderedHeadingsAndTypedHooksWithoutRealSettings()
+        {
+            var screen = Screen("controls-example");
+            var controls = screen.Controls;
+            Assert.That(controls.Select(control => control.Kind), Is.EqualTo(new[]
+            { UI_CONTROL_KIND.HEADING, UI_CONTROL_KIND.TOGGLE, UI_CONTROL_KIND.SLIDER, UI_CONTROL_KIND.HEADING, UI_CONTROL_KIND.BUTTON, UI_CONTROL_KIND.BUTTON }));
+            var toggle = controls.Single(control => control.Kind == UI_CONTROL_KIND.TOGGLE).ToggleValue;
+            var slider = controls.Single(control => control.Kind == UI_CONTROL_KIND.SLIDER).SliderValue;
+            Assert.That(toggle.DefaultValue, Is.True);
+            Assert.That(slider.DefaultValue, Is.EqualTo(0.65f));
+            Assert.That(AssetDatabase.GetAssetPath(toggle), Is.EqualTo(_folder + "/Actions/ExampleToggleValue.asset"));
+            Assert.That(AssetDatabase.GetAssetPath(slider), Is.EqualTo(_folder + "/Actions/ExampleSliderValue.asset"));
+            Assert.That(controls.Single(control => control.ElementName == "example-action").GameAction, Is.Not.Null);
+            Assert.That(screen.ToDefinition().InitialFocus, Is.EqualTo("example-toggle"));
+            AssertAction("controls-example", "back", UI_BUTTON_ACTION.BACK);
+            foreach (var source in new UnityEngine.Object[] { toggle, slider, controls.Single(control => control.ElementName == "example-action").GameAction })
+            {
+                var serialized = new SerializedObject(source);
+                var iterator = serialized.GetIterator();
+                while (iterator.Next(true))
+                    if (iterator.propertyPath.EndsWith("m_PersistentCalls.m_Calls", StringComparison.Ordinal))
+                        Assert.That(iterator.arraySize, Is.Zero, "Example hooks must not choose a real settings implementation.");
+            }
         }
 
         /// <summary>Checks the imported UXML's defaults and that local Reset leaves source bytes unchanged.</summary>

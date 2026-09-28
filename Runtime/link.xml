@@ -7,5 +7,9 @@
     <type fullname="Geurts.GameForge.UserInterface.UiColorSelection" preserve="all" />
     <type fullname="Geurts.GameForge.UserInterface.UiFontSelection" preserve="all" />
     <type fullname="Geurts.GameForge.UserInterface.UserInterfaceCommands" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UiBoolValue" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UiFloatValue" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UiBoolValueListener" preserve="all" />
+    <type fullname="Geurts.GameForge.UserInterface.UiFloatValueListener" preserve="all" />
   </assembly>
 </linker>

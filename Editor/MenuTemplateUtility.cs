@@ -50,17 +50,26 @@ namespace Geurts.GameForge.UserInterface.Editor
             var returning = NewAction(folder, "ReturnRequested");
             var pauseOpened = NewAction(folder, "PauseOpened");
             var pauseClosed = NewAction(folder, "PauseClosed");
+            var exampleAction = NewAction(folder, "ExampleActionRequested");
+            var exampleToggle = ScriptableObject.CreateInstance<UiBoolValue>();
+            exampleToggle.ConfigureDefault(true);
+            AssetDatabase.CreateAsset(exampleToggle, folder + "/Actions/ExampleToggleValue.asset");
+            var exampleSlider = ScriptableObject.CreateInstance<UiFloatValue>();
+            exampleSlider.ConfigureDefault(0.65f);
+            AssetDatabase.CreateAsset(exampleSlider, folder + "/Actions/ExampleSliderValue.asset");
             var main = NewScreen(folder, "MainMenu", "main", "Main menu", "Editable menu template. Start and Continue are game hooks: connect their Action assets before using them. Unconnected hooks keep this menu open.", "MainMenu.uxml", false,
                 new UiButtonBinding { ElementName = "start", Caption = "Start (game hook)", Primary = true, Action = UI_BUTTON_ACTION.INVOKE_ACTION, GameAction = start },
                 new UiButtonBinding { ElementName = "continue", Caption = "Continue (game hook)", Action = UI_BUTTON_ACTION.INVOKE_ACTION, GameAction = continuing },
                 new UiButtonBinding { ElementName = "settings", Caption = "Settings demo", Action = UI_BUTTON_ACTION.OPEN_SETTINGS },
                 new UiButtonBinding { ElementName = "appearance", Caption = "Appearance", Action = UI_BUTTON_ACTION.APPEARANCE },
+                new UiButtonBinding { ElementName = "controls-example", Caption = "Controls example", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "controls-example" },
                 new UiButtonBinding { ElementName = "quit", Caption = "Quit", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-quit" });
             var pause = NewScreen(folder, "PauseMenu", "pause", "Pause menu", "Your game owns simulation pause. Restart is an unconnected game hook until its Action asset is wired.", "PauseMenu.uxml", true,
                 new UiButtonBinding { ElementName = "resume", Caption = "Resume", Primary = true, Action = UI_BUTTON_ACTION.RESUME },
                 new UiButtonBinding { ElementName = "restart", Caption = "Restart (game hook)", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-restart" },
                 new UiButtonBinding { ElementName = "settings", Caption = "Settings demo", Action = UI_BUTTON_ACTION.OPEN_SETTINGS },
                 new UiButtonBinding { ElementName = "appearance", Caption = "Appearance", Action = UI_BUTTON_ACTION.APPEARANCE },
+                new UiButtonBinding { ElementName = "controls-example", Caption = "Controls example", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "controls-example" },
                 new UiButtonBinding { ElementName = "return", Caption = "Main menu", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-return" },
                 new UiButtonBinding { ElementName = "quit", Caption = "Quit", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-quit" });
             var settings = ScriptableObject.CreateInstance<ScreenAsset>();
@@ -68,6 +77,18 @@ namespace Geurts.GameForge.UserInterface.Editor
                 new[] { new UiButtonBinding { ElementName = "back", Caption = "Back", Primary = true, Action = UI_BUTTON_ACTION.BACK } });
             settings.ConfigurePresentation("Settings demo", "Try local audio and display controls. Nothing here changes real settings or saves preferences.", 580);
             AssetDatabase.CreateAsset(settings, folder + "/Screens/SettingsDemo.asset");
+            var controls = ScriptableObject.CreateInstance<ScreenAsset>();
+            controls.ConfigureControls("controls-example", null, null, "example-toggle", true, new[]
+            {
+                new UiControlBinding { Kind = UI_CONTROL_KIND.HEADING, ElementName = "controls-heading", Caption = "Example values" },
+                new UiControlBinding { Kind = UI_CONTROL_KIND.TOGGLE, ElementName = "example-toggle", Caption = "Enable example option", ToggleValue = exampleToggle },
+                new UiControlBinding { Kind = UI_CONTROL_KIND.SLIDER, ElementName = "example-slider", Caption = "Example amount", SliderValue = exampleSlider, SliderMinimum = 0, SliderMaximum = 1, SliderShowInputField = true },
+                new UiControlBinding { Kind = UI_CONTROL_KIND.HEADING, ElementName = "actions-heading", Caption = "Example actions" },
+                new UiControlBinding { ElementName = "example-action", Caption = "Invoke example hook", Action = UI_BUTTON_ACTION.INVOKE_ACTION, GameAction = exampleAction },
+                new UiControlBinding { ElementName = "back", Caption = "Back", Primary = true, Action = UI_BUTTON_ACTION.BACK }
+            });
+            controls.ConfigurePresentation("Reusable controls", "Add and reorder controls in this Screen asset. These value channels are session-only examples. The button is an unconnected hook; no real settings change.", 580);
+            AssetDatabase.CreateAsset(controls, folder + "/Screens/ControlsExample.asset");
             var dialog = NewScreen(folder, "ConfirmReturn", "confirm-return", "Return to main menu?", "Returns to the menu and requests ReturnRequested. Connect that Action asset to your game's leave-session behavior; the template does not load scenes.", "Dialog.uxml", true,
                 new UiButtonBinding { ElementName = "cancel", Caption = "Keep playing", Action = UI_BUTTON_ACTION.CLOSE },
                 new UiButtonBinding { ElementName = "confirm", Caption = "Return to main menu", Primary = true, Action = UI_BUTTON_ACTION.RETURN_TO_MAIN, GameAction = returning });
@@ -78,7 +99,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                 new UiButtonBinding { ElementName = "cancel", Caption = "Cancel", Action = UI_BUTTON_ACTION.CLOSE },
                 new UiButtonBinding { ElementName = "confirm", Caption = "Quit application", Primary = true, Action = UI_BUTTON_ACTION.QUIT_APPLICATION });
             var menu = ScriptableObject.CreateInstance<MenuAsset>();
-            menu.Configure(theme, new[] { main, pause, settings, dialog, restartDialog, quit }, "main");
+            menu.Configure(theme, new[] { main, pause, settings, controls, dialog, restartDialog, quit }, "main");
             menu.ConfigurePauseActions(pauseOpened, pauseClosed);
             AssetDatabase.CreateAsset(menu, folder + "/Menu.asset");
             var panel = ScriptableObject.CreateInstance<PanelSettings>();

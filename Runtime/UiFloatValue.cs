@@ -1,0 +1,53 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using Sirenix.OdinInspector;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace Geurts.GameForge.UserInterface
+{
+    /// <summary>Shared session-only finite float value; the game owns its units, actual setting behavior and persistence.</summary>
+    [CreateAssetMenu(fileName = "UI_FloatValue", menuName = "Geurts Game Forge/UI Foundations/Float Value")]
+    public sealed class UiFloatValue : UiAuthoringAsset
+    {
+        [SerializeField, BoxGroup("Default"), ValidateInput(nameof(IsFinite), "Choose a finite default."), Tooltip("Initial finite value for each player launch or Play session. Runtime changes never overwrite it.")]
+        private float _defaultValue;
+        [SerializeField, BoxGroup("User changes"), Tooltip("Persistent asset callbacks for user changes only. Use a Float Value Listener to target scene objects.")]
+        private UnityEvent<float> _onUserChanged = new UnityEvent<float>();
+        private readonly UiValueState<float> _state = new UiValueState<float>();
+        /// <summary>The authored initial value; runtime methods do not overwrite it.</summary>
+        public float DefaultValue => _defaultValue;
+        /// <summary>This Play session's current finite value, retained while menus close and reopen.</summary>
+        public float Value { get { Ensure(); return _state.Value; } }
+        /// <summary>Synchronizes views after any actual value change, including silent game hydration and reset.</summary>
+        public event Action<float> ValueChanged
+        { add { Ensure(); _state.ValueChanged += value; } remove { _state.ValueChanged -= value; } }
+        /// <summary>Game notification emitted only by SubmitValue when the value changes.</summary>
+        public event Action<float> UserChanged
+        { add { Ensure(); _state.UserChanged += value; } remove { _state.UserChanged -= value; } }
+
+        /// <summary>Configures a finite authored default. Editor callers own Undo and persistence; existing explicit runtime values are retained.</summary>
+        /// <param name="value">Finite initial value for a new session or silent reset.</param>
+        public void ConfigureDefault(float value) { RequireFinite(value); _defaultValue = value; RefreshDefault(); }
+        /// <summary>Hydrates finite game-owned state and synchronizes controls without user-change callbacks or saving.</summary>
+        /// <param name="value">Finite current value supplied by the game.</param>
+        public void SetValue(float value) { RequireFinite(value); Ensure(); _state.Set(value, true); }
+        /// <summary>Updates finite runtime state and invokes user callbacks only on an actual change. Does not save settings.</summary>
+        /// <param name="value">Finite new value selected by the user.</param>
+        public void SubmitValue(float value)
+        {
+            RequireFinite(value); Ensure();
+            if (!_state.Set(value, true)) return;
+            _onUserChanged.Invoke(value); _state.UserChanged?.Invoke(value);
+        }
+        /// <summary>Restores the finite authored default and synchronizes controls without user-change callbacks.</summary>
+        public void ResetValue() { Ensure(); _state.Set(_defaultValue, false); }
+        internal static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+        private static void RequireFinite(float value)
+        { if (!IsFinite(value)) throw new ArgumentOutOfRangeException(nameof(value), "UI float values must be finite."); }
+        private void Ensure() { RequireFinite(_defaultValue); _state.Ensure(_defaultValue); }
+        private void OnEnable() { Changed -= RefreshDefault; Changed += RefreshDefault; }
+        private void OnDisable() { Changed -= RefreshDefault; }
+        private void RefreshDefault() { Ensure(); if (!_state.HasExplicitValue) _state.Set(_defaultValue, false); }
+    }
+}
