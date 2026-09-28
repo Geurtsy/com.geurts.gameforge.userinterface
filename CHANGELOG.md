@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2026-09-29
+
+- Adds an Add screens to a menu section with menu selection, screen name/id and an optional Back button.
+- Creates ordered Screen assets and appends them to the selected menu with targeted saves and Undo/Redo of membership; preserves existing screens, theme, navigation settings and unrelated assets.
+- Exposes the same validated Editor workflow through MenuScreenUtility, with visible unavailable reasons for invalid ids and non-editable menus.
+
 ## 0.4.0 — 2026-09-29
 
 - Builds new Settings demos entirely from the Screen asset's ordered controls: headings, Master/Music sliders, Fullscreen, Quality, Reset Demo and Back.

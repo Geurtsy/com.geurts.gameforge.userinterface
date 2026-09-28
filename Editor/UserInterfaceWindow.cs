@@ -2,6 +2,7 @@
 using Geurts.GameForge.God;
 using Geurts.GameForge.God.Editor;
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -12,6 +13,17 @@ namespace Geurts.GameForge.UserInterface.Editor
     {
         private Label _status;
         private BrickRegistry _registry;
+        [SerializeField, Tooltip("Menu that receives additional screens. Creation saves this menu and the new screen only.")]
+        private MenuAsset _screenMenu;
+        [SerializeField, Tooltip("Heading for the next screen.")]
+        private string _screenTitle = "New screen";
+        [SerializeField, Tooltip("Unique navigation id within the selected menu.")]
+        private string _screenId = "new-screen";
+        [SerializeField, Tooltip("Include an editable Back button in the new screen's ordered controls.")]
+        private bool _screenBack = true;
+        private Button _createScreen;
+        private HelpBox _screenAvailability;
+        private HelpBox _screenResult;
 
         /// <summary>Opens UI Foundations guidance without changing scenes, settings or installed packages.</summary>
         [MenuItem("Tools/Geurts Game Forge/UI Foundations")]
@@ -47,6 +59,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             create.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
             setup.Add(create);
             AddLabel(setup, "Create templates in Edit Mode. Existing source assets remain editable during Play and show automatic save status in their Inspectors.", "forge-secondary");
+            CreateScreenSection(scroll);
             var adoption = Card(scroll, "Use ordered Settings in an existing menu");
             AddLabel(adoption, "Create a new Settings screen, then open your Menu asset and replace only its existing settings entry in Screens with the new asset. Keep one settings id in that list. Existing screens and UXML are retained; this action does not convert or overwrite them.", null);
             var createSettings = new Button(CreateOrderedSettings) { text = "Create ordered Settings screen" };
@@ -65,6 +78,63 @@ namespace Geurts.GameForge.UserInterface.Editor
             RefreshState();
         }
 
+        private void CreateScreenSection(VisualElement parent)
+        {
+            var section = Card(parent, "Add screens to a menu");
+            AddLabel(section, "Choose an existing Menu asset, name your screen, then create it. It uses Ordered controls and the menu's shared theme. Existing screens keep their order and content.", null);
+            var menu = new ObjectField("Selected menu") { name = "screen-menu", objectType = typeof(MenuAsset), allowSceneObjects = false, value = _screenMenu };
+            menu.RegisterValueChangedCallback(evt => { _screenMenu = evt.newValue as MenuAsset; RefreshScreenCreation(); });
+            section.Add(menu);
+            var title = new TextField("Screen name") { name = "screen-title", value = _screenTitle };
+            title.RegisterValueChangedCallback(evt => { _screenTitle = evt.newValue; RefreshScreenCreation(); });
+            section.Add(title);
+            var id = new TextField("Screen id") { name = "screen-id", value = _screenId, tooltip = "Unique, case-sensitive navigation target. Use letters, numbers, hyphens or underscores." };
+            id.RegisterValueChangedCallback(evt => { _screenId = evt.newValue; RefreshScreenCreation(); });
+            section.Add(id);
+            var back = new Toggle("Include Back button") { name = "screen-back", value = _screenBack };
+            back.RegisterValueChangedCallback(evt => _screenBack = evt.newValue);
+            section.Add(back);
+            _screenAvailability = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "screen-availability" };
+            section.Add(_screenAvailability);
+            _createScreen = new Button(CreateAdditionalScreen) { text = "Create and add screen", name = "create-screen" };
+            _createScreen.AddToClassList("forge-primary");
+            section.Add(_createScreen);
+            _screenResult = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "screen-result" };
+            _screenResult.style.display = DisplayStyle.None;
+            section.Add(_screenResult);
+            AddLabel(section, "To open the new screen, add a button on a caller screen with Open Screen or Open Popup and set Target Screen to its id. Creation does not add navigation buttons or change the initial/pause screen. Undo removes the new menu entry and keeps the screen asset.", "forge-secondary");
+            RefreshScreenCreation();
+        }
+
+        private void RefreshScreenCreation()
+        {
+            if (_createScreen == null || _screenAvailability == null) return;
+            bool available = MenuScreenUtility.CanCreate(_screenMenu, _screenId, _screenTitle, out string reason);
+            _createScreen.SetEnabled(available);
+            _screenAvailability.text = available ? "Ready. Saves only the selected menu and the new screen, beside the menu in its existing Screens folder when available." : "Unavailable: " + reason;
+            _screenAvailability.messageType = available ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+        }
+
+        private void CreateAdditionalScreen()
+        {
+            try
+            {
+                var screen = MenuScreenUtility.CreateAndAdd(_screenMenu, _screenId, _screenTitle, _screenBack);
+                Selection.activeObject = screen;
+                EditorGUIUtility.PingObject(screen);
+                _screenResult.text = "Complete: created " + AssetDatabase.GetAssetPath(screen) + " and added it to " + _screenMenu.name + ". Edit its Ordered controls in the Inspector.";
+                _screenResult.messageType = HelpBoxMessageType.Info;
+            }
+            catch (System.Exception error)
+            {
+                _screenResult.text = "Failed: " + error.Message;
+                _screenResult.messageType = HelpBoxMessageType.Error;
+                ForgeLog.Exception(error, _screenMenu, "UserInterface");
+            }
+            _screenResult.style.display = DisplayStyle.Flex;
+            RefreshScreenCreation();
+        }
+
         private void CreateTemplates()
         {
             try
@@ -73,6 +143,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                 var menu = MenuTemplateUtility.Create(path);
                 Selection.activeObject = menu;
                 EditorGUIUtility.PingObject(menu);
+                _screenMenu = menu;
                 CreateGUI();
                 _status.text = "Created " + path + ". Drag MenuHost.prefab into a scene. The open scene was not changed.";
             }
@@ -120,7 +191,13 @@ namespace Geurts.GameForge.UserInterface.Editor
             return label;
         }
 
-        private void OnEnable() { EditorApplication.playModeStateChanged += PlayModeChanged; }
+        private void OnEnable()
+        {
+            if (!_screenMenu && Selection.activeObject is MenuAsset selected) _screenMenu = selected;
+            EditorApplication.playModeStateChanged += PlayModeChanged;
+            EditorApplication.projectChanged += RefreshScreenCreation;
+            Undo.undoRedoPerformed += RefreshScreenCreation;
+        }
         private void PlayModeChanged(PlayModeStateChange state) { CreateGUI(); }
 
         private void RefreshState()
@@ -140,6 +217,8 @@ namespace Geurts.GameForge.UserInterface.Editor
         private void OnDisable()
         {
             EditorApplication.playModeStateChanged -= PlayModeChanged;
+            EditorApplication.projectChanged -= RefreshScreenCreation;
+            Undo.undoRedoPerformed -= RefreshScreenCreation;
             if (_registry != null) _registry.Changed -= RefreshState;
             _registry = null;
         }

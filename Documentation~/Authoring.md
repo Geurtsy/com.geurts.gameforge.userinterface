@@ -1,6 +1,25 @@
-# Menu authoring — 0.4.0
+# Menu authoring — 0.5.0
 
 `MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` and the Editor window's template button create the same project-owned assets and prefab. The destination must be a new folder. Creation does not edit an open scene or Build Profile.
+
+## Add screens to an existing menu
+
+In **Tools > Geurts Game Forge > UI Foundations**, use **Add screens to a menu**. Select your Menu asset, enter the visible screen name and a unique screen id, choose whether to include a Back button, then click **Create and add screen**. IDs are case-sensitive, use letters, numbers, hyphens or underscores, and are limited to 80 characters; `appearance` is reserved. Missing, temporary, read-only and vendor menus are unavailable with an explanation. Creation runs in Edit Mode.
+
+The new Screen asset has no UXML and uses the existing Ordered controls Inspector. It is appended to the selected menu's Screens list and inherits that menu's shared theme. It is saved in the menu's existing `Screens` subfolder, or alongside the menu if that subfolder does not exist. Existing filenames are preserved by choosing a unique path. The action saves only the new screen and the selected menu, including that menu's current authored edits. Other menus, screens, scenes, prefabs and settings remain unchanged.
+
+Creation does not choose where the screen is opened. Add an **Open Screen** or **Open Popup** button to the desired caller and set **Target Screen** to the new id. Initial and pause screen settings stay unchanged. Undo removes the added menu entry but keeps the screen asset for reuse; Redo reconnects it. Subsequent Undo/Redo edits follow normal Edit Mode saving. Creation failures keep any successfully created asset and show the error; if the menu save fails, its pending reference can be retried in the Inspector or undone.
+
+Codex and Editor automation use the same API:
+
+```csharp
+if (MenuScreenUtility.CanCreate(menu, "credits", "Credits", out string reason))
+{
+    ScreenAsset credits = MenuScreenUtility.CreateAndAdd(menu, "credits", "Credits", includeBackButton: true);
+}
+```
+
+These APIs are in `Geurts.GameForge.UserInterface.Editor`. They require a writable standalone project-owned Menu asset. `CanCreate` is read-only; `CreateAndAdd` rechecks eligibility and saves only the two affected assets. Existing Screen inspectors provide meaningful Odin authoring and automatic Play Mode persistence after creation.
 
 ## Ordered menu controls
 
