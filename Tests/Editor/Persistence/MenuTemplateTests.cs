@@ -27,6 +27,129 @@ namespace Geurts.GameForge.UserInterface.Tests
         [TearDown]
         public void TearDown() { if (!string.IsNullOrEmpty(_folder)) AssetDatabase.DeleteAsset(_folder); }
 
+        /// <summary>Additional screens are saved, use ordered controls and preserve all previous menu configuration.</summary>
+        [Test]
+        public void AdditionalScreenIsSavedAndAppendedWithoutChangingExistingScreens()
+        {
+            var existing = _menu.Screens;
+            var theme = _menu.Theme;
+            var pauseOpened = _menu.PauseOpened;
+            var mainPath = AssetDatabase.GetAssetPath(existing[0]);
+            byte[] mainBytes = File.ReadAllBytes(mainPath);
+            var unrelated = existing[1];
+            var unrelatedPath = AssetDatabase.GetAssetPath(unrelated);
+            byte[] unrelatedBytes = File.ReadAllBytes(unrelatedPath);
+            unrelated.ConfigurePresentation("Unsaved pause title", "Keep this dirty");
+            EditorUtility.SetDirty(unrelated);
+
+            var added = MenuScreenUtility.CreateAndAdd(_menu, "credits", "Credits");
+            string path = AssetDatabase.GetAssetPath(added);
+            Assert.That(path, Is.EqualTo(_folder + "/Screens/Screen_credits.asset"));
+            Assert.That(_menu.Screens.Take(existing.Length), Is.EqualTo(existing));
+            Assert.That(_menu.Screens.Last(), Is.SameAs(added));
+            Assert.That(_menu.Theme, Is.SameAs(theme));
+            Assert.That(_menu.InitialScreenId, Is.EqualTo("main"));
+            Assert.That(_menu.PauseScreenId, Is.EqualTo("pause"));
+            Assert.That(_menu.PauseOpened, Is.SameAs(pauseOpened));
+            Assert.That(added.Layout, Is.Null);
+            Assert.That(added.Title, Is.EqualTo("Credits"));
+            Assert.That(added.Controls.Single().Action, Is.EqualTo(UI_BUTTON_ACTION.BACK));
+            Assert.That(added.ToDefinition().InitialFocus, Is.EqualTo("back"));
+            Assert.That(EditorUtility.IsDirty(_menu), Is.False);
+            Assert.That(EditorUtility.IsDirty(added), Is.False);
+            Assert.That(File.ReadAllBytes(mainPath), Is.EqualTo(mainBytes));
+            Assert.That(File.ReadAllBytes(unrelatedPath), Is.EqualTo(unrelatedBytes));
+            Assert.That(EditorUtility.IsDirty(unrelated), Is.True);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            AssetDatabase.ImportAsset(AssetDatabase.GetAssetPath(_menu), ImportAssetOptions.ForceUpdate);
+            Assert.That(_menu.Screens.Last().Id, Is.EqualTo("credits"));
+        }
+
+        /// <summary>Undo affects membership only, preserving the screen asset and allowing Redo.</summary>
+        [Test]
+        public void AdditionalScreenSupportsUndoAndRedoWithoutDeletingItsAsset()
+        {
+            int before = _menu.Screens.Length;
+            var added = MenuScreenUtility.CreateAndAdd(_menu, "help", "Help", false);
+            string path = AssetDatabase.GetAssetPath(added);
+            Assert.That(added.Controls, Is.Empty);
+            Undo.PerformUndo();
+            Assert.That(_menu.Screens.Length, Is.EqualTo(before));
+            Assert.That(AssetDatabase.LoadAssetAtPath<ScreenAsset>(path), Is.Not.Null);
+            Undo.PerformRedo();
+            Assert.That(_menu.Screens.Length, Is.EqualTo(before + 1));
+            Assert.That(_menu.Screens.Last(), Is.SameAs(added));
+            AssetDatabase.SaveAssetIfDirty(_menu);
+            Assert.That(EditorUtility.IsDirty(_menu), Is.False);
+        }
+
+        /// <summary>Invalid requests neither create assets nor rewrite the selected menu.</summary>
+        [TestCase("main", "Another main")]
+        [TestCase("appearance", "Reserved")]
+        [TestCase("../escape", "Invalid path")]
+        [TestCase("two words", "Invalid id")]
+        [TestCase("", "Missing id")]
+        [TestCase("valid", "   ")]
+        public void AdditionalScreenRejectsInvalidRequestsWithoutWriting(string id, string title)
+        {
+            string menuPath = AssetDatabase.GetAssetPath(_menu);
+            byte[] before = File.ReadAllBytes(menuPath);
+            var paths = AssetDatabase.FindAssets("", new[] { _folder });
+            Assert.That(MenuScreenUtility.CanCreate(_menu, id, title, out string reason), Is.False);
+            Assert.That(reason, Is.Not.Empty);
+            Assert.Throws<InvalidOperationException>(() => MenuScreenUtility.CreateAndAdd(_menu, id, title));
+            Assert.That(File.ReadAllBytes(menuPath), Is.EqualTo(before));
+            Assert.That(AssetDatabase.FindAssets("", new[] { _folder }), Is.EquivalentTo(paths));
+        }
+
+        /// <summary>An existing filename belongs to its current asset even when no screen uses that id.</summary>
+        [Test]
+        public void AdditionalScreenUsesAUniquePathWithoutReplacingExistingAssets()
+        {
+            string occupied = _folder + "/Screens/Screen_credits.asset";
+            Assert.That(AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(_menu.Screens[0]), occupied), Is.True);
+            byte[] before = File.ReadAllBytes(occupied);
+            var screen = MenuScreenUtility.CreateAndAdd(_menu, "credits", "Credits");
+            Assert.That(AssetDatabase.GetAssetPath(screen), Is.Not.EqualTo(occupied));
+            Assert.That(File.ReadAllBytes(occupied), Is.EqualTo(before));
+        }
+
+        /// <summary>Saved menus without a Screens subfolder can still receive additional assets alongside them.</summary>
+        [Test]
+        public void AdditionalScreenUsesTheMenuFolderWhenNoScreensFolderExists()
+        {
+            AssetDatabase.CreateFolder(_folder, "OtherMenu");
+            var menu = UnityEngine.ScriptableObject.CreateInstance<MenuAsset>();
+            menu.Configure(_menu.Theme, Array.Empty<ScreenAsset>(), string.Empty);
+            AssetDatabase.CreateAsset(menu, _folder + "/OtherMenu/Menu.asset");
+            int originalCount = _menu.Screens.Length;
+            var added = MenuScreenUtility.CreateAndAdd(menu, "help", "Help");
+            Assert.That(AssetDatabase.GetAssetPath(added), Is.EqualTo(_folder + "/OtherMenu/Screen_help.asset"));
+            Assert.That(menu.Screens.Single(), Is.SameAs(added));
+            Assert.That(_menu.Screens.Length, Is.EqualTo(originalCount));
+            Assert.That(AssetDatabase.IsValidFolder(_folder + "/OtherMenu/Screens"), Is.False);
+        }
+
+        /// <summary>Read-only and transient menus are rejected before any creation.</summary>
+        [Test]
+        public void AdditionalScreenRequiresAWritableSavedMenu()
+        {
+            Assert.That(MenuScreenUtility.CanCreate(null, "help", "Help", out _), Is.False);
+            var temporary = UnityEngine.ScriptableObject.CreateInstance<MenuAsset>();
+            try { Assert.That(MenuScreenUtility.CanCreate(temporary, "help", "Help", out _), Is.False); }
+            finally { UnityEngine.Object.DestroyImmediate(temporary); }
+            string menuPath = AssetDatabase.GetAssetPath(_menu);
+            FileAttributes attributes = File.GetAttributes(menuPath);
+            try
+            {
+                File.SetAttributes(menuPath, attributes | FileAttributes.ReadOnly);
+                Assert.That(MenuScreenUtility.CanCreate(_menu, "help", "Help", out string reason), Is.False);
+                Assert.That(reason, Does.Contain("read-only"));
+                Assert.Throws<InvalidOperationException>(() => MenuScreenUtility.CreateAndAdd(_menu, "help", "Help"));
+            }
+            finally { File.SetAttributes(menuPath, attributes); }
+        }
+
         /// <summary>Checks editable source copies, ordinary navigation, confirmations, and deliberately unconnected game hooks.</summary>
         [Test]
         public void TemplateIncludesSettingsAndSafeCommonActions()

@@ -1,6 +1,14 @@
-# Validation — 0.4.0
+# Validation — 0.5.0
 
 Use an isolated Unity 6000.3 project with God 0.14.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0. The historical 0.1.0 and 0.1.1 runtime checkpoints below used God 0.12.0; they do not establish the 0.1.2 window-sizing change.
+
+## Add screens to a selected menu — 0.5.0, 29 September 2026
+
+The package passed **88/88 EditMode and 38/38 PlayMode tests**, with no failures or skipped cases, in the existing isolated Unity **6000.3.24f1** fixture with minimum God **0.14.0**, Input System **1.20.0**, uGUI **2.0.0**, Test Framework **1.6.0**, and its existing licensed Odin/Quantum Console installation. The new Editor checks cover saved/reimported screen creation, append-only menu membership, preserved theme and initial/pause configuration, optional Back, Undo/Redo retaining the new asset, duplicate/reserved/malformed ids, missing or read-only menus, unique file destinations, menus without a Screens subfolder, and preservation of another dirty screen's on-disk bytes and unsaved state.
+
+Evidence is `MenuScreensV050-EditMode-attempt1.xml`, `MenuScreensV050-PlayMode-attempt1.xml`, their hidden process exit/log files, and `MenuScreensV050Preservation-verified.json` in the isolated fixture's Evidence folder. All **102 live-project file hashes and timestamps** remained unchanged. The initial preservation report compared JSON-converted dates as strings; the retained verified report compares UTC ticks. No live Unity project was operated on or upgraded.
+
+New functionality is Editor-only; the runtime source change is the package version constant. The existing `UiAuthoringPersistence` call to `EditorUtility.InstanceIDToObject` still produces its obsolete-API warning; no new compiler errors were reported. Player builds were not repeated for this Editor-only change. These hidden automated checks do not verify the native Editor window's rendered layout, docking, display scaling, host skins or physical input; those remain unverified under the no-desktop-control constraint.
 
 ## Settings from ordered controls — 0.4.0, 29 September 2026
 

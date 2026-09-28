@@ -1,4 +1,4 @@
-# Integration and Codex workflow — 0.4.0
+# Integration and Codex workflow — 0.5.0
 
 ## Ownership
 
