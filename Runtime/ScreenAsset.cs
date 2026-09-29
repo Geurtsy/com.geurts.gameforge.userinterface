@@ -142,6 +142,17 @@ namespace Geurts.GameForge.UserInterface
             string caption = string.IsNullOrEmpty(binding.Caption) ? binding.ElementName : binding.Caption;
             switch (binding.Kind)
             {
+                case UI_CONTROL_KIND.SETTING:
+                {
+                    var slot = generated ? new VisualElement { name = binding.ElementName } : element;
+                    if (generated) actions.Add(slot);
+                    var reference = binding.SettingReference as Geurts.GameForge.God.IForgeSettingReference;
+                    if (binding.SettingReference != null && reference == null) throw new InvalidOperationException("Setting Reference must implement IForgeSettingReference.");
+                    string id = reference?.Id ?? binding.SettingId;
+                    if (!Geurts.GameForge.God.ForgeSettingDescriptor.ValidId(id)) throw new InvalidOperationException("Assign an owner-qualified setting identity for " + binding.ElementName);
+                    owned.Add(new UiSettingsSlot(slot, id));
+                    break;
+                }
                 case UI_CONTROL_KIND.BUTTON:
                 {
                     if (navigator == null) throw new InvalidOperationException("A navigator is required for configured button actions.");

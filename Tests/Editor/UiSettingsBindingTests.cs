@@ -1,0 +1,118 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using Geurts.GameForge.God;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Geurts.GameForge.UserInterface.Tests
+{
+    /// <summary>Optional UI contract tests compile with God alone and never require the Settings implementation.</summary>
+    public sealed class UiSettingsBindingTests
+    {
+        /// <summary>An open generated screen includes newly available rows and removes withdrawn hidden rows on notification.</summary>
+        [Test] public void OpenScreenTracksProviderMembershipWithoutReopening()
+        {
+            var service = new Service { Visible = false }; var root = new VisualElement();
+            using (var navigator = new ScreenNavigator(root))
+            using (var screen = new UiSettingsScreen(navigator, service))
+            {
+                navigator.Register(new ScreenDefinition("caller", () => new VisualElement())); navigator.Open("caller"); screen.Open();
+                var list = root.Q<ListView>(); Assert.That(list.itemsSource.Count, Is.Zero);
+                service.Visible = true; service.Publish(); Assert.That(list.itemsSource.Count, Is.EqualTo(1));
+                service.Visible = false; service.Publish(); Assert.That(list.itemsSource.Count, Is.Zero);
+            }
+            Assert.That(service.Observers, Is.Zero);
+        }
+        /// <summary>Two independently placed rows share a draft, while hydration and cancellation never submit another edit.</summary>
+        [Test] public void TwoViewsHydrateSilentlyAndShareOneDraft()
+        {
+            var service = new Service();
+            var window = ScriptableObject.CreateInstance<SettingsBindingTestWindow>(); window.Show();
+            try
+            {
+            using (var first = new UiSettingsBinding(service, "game.test"))
+            using (var second = new UiSettingsBinding(service, "game.test"))
+            {
+                window.rootVisualElement.Add(first.Root); window.rootVisualElement.Add(second.Root);
+                Assert.That(service.Submissions, Is.Zero); first.Root.Q<IntegerField>("value").value = 5;
+                Assert.That(service.Submissions, Is.EqualTo(1)); Assert.That(second.Root.Q<IntegerField>("value").value, Is.EqualTo(5));
+                service.Cancel(); Assert.That(first.Root.Q<IntegerField>("value").value, Is.EqualTo(1)); Assert.That(service.Submissions, Is.EqualTo(1));
+            }
+            Assert.That(service.Observers, Is.Zero);
+            }
+            finally { window.Close(); }
+        }
+        /// <summary>The native file-dialog payload has a blittable Windows layout that Mono can inspect without a marshalling crash.</summary>
+        [Test] public void NativeFileDialogStructureHasCorrectWindowsSize()
+        {
+#if UNITY_EDITOR_WIN
+            var native = typeof(UiSettingsPresetFiles).GetNestedType("OpenFileName", BindingFlags.NonPublic);
+            Assert.That(Marshal.SizeOf(native), Is.EqualTo(IntPtr.Size == 8 ? 152 : 88));
+#endif
+        }
+        /// <summary>Closing a display popup returns conservative cancellation and releases its registration.</summary>
+        [Test] public async Task DisplayDismissalNeverMeansKeep()
+        {
+            var service = new Service(); using (var navigator = new ScreenNavigator(new VisualElement()))
+            using (var presenter = new UiSettingsPresenter(navigator, service))
+            {
+                var request = new ForgeSettingsRequest(FORGE_SETTINGS_REQUEST.DISPLAY_CONFIRMATION, 1, "Keep this display?", deadline: 15);
+                var answer = presenter.PresentAsync(request, CancellationToken.None); Assert.That(navigator.CurrentId, Does.StartWith("settings-request-"));
+                navigator.Close(); Assert.That(await answer, Is.EqualTo(FORGE_SETTINGS_CHOICE.CANCEL)); Assert.That(navigator.CurrentId, Is.Null);
+            }
+            Assert.That(service.PresenterCount, Is.Zero);
+        }
+        /// <summary>A dirty-exit hook intercepts Back without closing an explicitly protected settings screen.</summary>
+        [Test] public void DismissRequestPreservesCallerUntilDecision()
+        {
+            using (var navigator = new ScreenNavigator(new VisualElement()))
+            {
+                int requested = 0;
+                navigator.Register(new ScreenDefinition("caller", () => new VisualElement()));
+                navigator.Register(new ScreenDefinition("settings", () => new VisualElement(), dismissible: false) { RequestDismiss = () => requested++ });
+                navigator.Open("caller"); navigator.OpenPopup("settings");
+                navigator.Back(); Assert.That(requested, Is.EqualTo(1)); Assert.That(navigator.CurrentId, Is.EqualTo("settings"));
+                navigator.Close(); Assert.That(navigator.CurrentId, Is.EqualTo("caller"));
+            }
+        }
+        private sealed class Service : IForgeSettingsService
+        {
+            private readonly ForgeSettingDescriptor _definition = new ForgeSettingDescriptor("game.test", "game.owner", "Test setting", "Typed value used by two views", ForgeSettingValue.Integer(1), minimum: 0, maximum: 10);
+            private ForgeSettingValue _pending;
+            private Action _changed;
+            internal int Submissions, Observers, PresenterCount;
+            internal bool Visible = true;
+            internal void Publish() => _changed?.Invoke();
+            public bool IsBusy => false;
+            public bool HasPending => _pending != null;
+            public long Revision => 1;
+            public double Now => 0;
+            public event Action Changed { add { _changed += value; Observers++; } remove { _changed -= value; Observers--; } }
+            public IReadOnlyList<ForgeSettingsRequest> Requests => Array.Empty<ForgeSettingsRequest>();
+            public IReadOnlyList<ForgeSettingState> Snapshot() => Visible ? new[] { new ForgeSettingState(_definition, _definition.Default, _definition.Default, _pending, _definition.Default, true, false, true, true, false, "", 1) } : Array.Empty<ForgeSettingState>();
+            public string Stage(string id, ForgeSettingValue value) { Submissions++; _pending = value; _changed?.Invoke(); return null; }
+            public string Reset(string id) => Stage(id, _definition.Default);
+            public void Cancel() { _pending = null; _changed?.Invoke(); }
+            public IReadOnlyList<ForgeSettingsConflict> Validate() => Array.Empty<ForgeSettingsConflict>();
+            public Task<ForgeSettingsResult> ApplyAsync(CancellationToken cancellation = default) => Task.FromResult(new ForgeSettingsResult(Guid.NewGuid(), new Dictionary<string, string>(), Array.Empty<ForgeSettingsConflict>(), true));
+            public Task<bool> RetrySaveAsync(CancellationToken cancellation = default) => Task.FromResult(true);
+            public void DismissRequest(Guid id) { }
+            public IDisposable AttachPresenter(IForgeSettingsPresenter presenter) { PresenterCount++; return new Release(() => PresenterCount--); }
+        }
+        private sealed class Release : IDisposable
+        {
+            private Action _action;
+            internal Release(Action action) { _action = action; }
+            public void Dispose() { var action = _action; _action = null; action?.Invoke(); }
+        }
+    }
+    /// <summary>Owned temporary panel for real UI Toolkit field events in EditMode tests.</summary>
+    public sealed class SettingsBindingTestWindow : EditorWindow { }
+}

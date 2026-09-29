@@ -240,7 +240,8 @@ namespace Geurts.GameForge.UserInterface
         {
             CheckReady();
             Entry entry = Top;
-            if (entry == null || (requireDismissible && !entry.Definition.Dismissible)) return false;
+            if (entry == null) return false;
+            if (requireDismissible && !entry.Definition.Dismissible) { entry.Definition.RequestDismiss?.Invoke(); return false; }
             _transitioning = true;
             try
             {

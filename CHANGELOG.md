@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 - Unpublished development
+
+- Add optional real Settings bindings, generated screen, structured renderer extension, input capture control and preset library.
+- Reuse existing navigation, control subscription ownership and Appearance themes for consent, conflicts, recovery and external merge.
+- Add explicit Windows preset import/export dialogs; preserve existing files on export.
+- Add a nondismissible screen's owned dismissal request for conservative dirty-exit prompts.
+- Require God 0.16.0 neutral contracts. The Settings package remains optional; existing demo screens and Appearance storage are unchanged.
+
 ## 0.7.0 — 2026-09-29
 
 - Replaces immediate window creation with Prepare, edit through the existing themed Odin Inspectors, then Create assets or Cancel draft.
