@@ -23,6 +23,12 @@ namespace Geurts.GameForge.UserInterface.Editor
             _statusTheme = _statusTheme ?? new ForgeEditorTheme();
             using (_statusTheme.Scope())
             {
+                if (targets.Length == 1 && UiCreationDraft.IsDraft(target))
+                {
+                    EditorGUILayout.HelpBox("Draft: edit before creation. No asset file exists yet. Use Create assets to save, or Cancel draft to discard.", MessageType.Info);
+                    base.OnInspectorGUI();
+                    return;
+                }
                 EditorGUILayout.HelpBox(UiAuthoringPersistence.WorkflowLabel + ". Player Appearance choices are stored separately.", MessageType.Info);
                 if (!string.IsNullOrEmpty(AuthoringHelp)) EditorGUILayout.HelpBox(AuthoringHelp, MessageType.Info);
                 var serializedBefore = new string[targets.Length];

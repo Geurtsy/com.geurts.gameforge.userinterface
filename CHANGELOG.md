@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — 2026-09-29
+
+- Replaces immediate window creation with Prepare, edit through the existing themed Odin Inspectors, then Create assets or Cancel draft.
+- Supports full template drafts (Theme, Menu, Screens, actions, values and Panel Settings), named Menu/Theme drafts, additional Screens and ordered Settings demos.
+- Preserves edited fields, filenames and internal references when saving, and delays folders, layout copies, prefab creation and Menu membership until final creation.
+- Adds draft validation and cleanup; cancellation writes no assets, and existing referenced assets are never saved. Existing immediate Editor APIs remain available.
+
 ## 0.6.0 — 2026-09-29
 
 - Adds Create a Menu and Theme with independent names, an existing/new Theme picker, exact destination previews and visible completion or failure.

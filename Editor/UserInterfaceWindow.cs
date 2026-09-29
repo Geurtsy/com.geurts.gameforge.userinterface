@@ -13,6 +13,9 @@ namespace Geurts.GameForge.UserInterface.Editor
     {
         private Label _status;
         private BrickRegistry _registry;
+        private UiCreationDraftView _draftView;
+        private VisualElement _draftArea;
+        private VisualElement _creationForms;
         [SerializeField, Tooltip("File name for a new shared Theme asset.")]
         private string _themeName = "My Theme";
         [SerializeField, Tooltip("File name for a new Menu asset.")]
@@ -48,6 +51,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         private void CreateGUI()
         {
             var root = rootVisualElement;
+            _draftView?.RemoveFromHierarchy();
             root.Clear();
             ForgeEditorTheme.ApplyToolkit(root);
             var scroll = new ScrollView();
@@ -61,25 +65,31 @@ namespace Geurts.GameForge.UserInterface.Editor
             var status = Card(scroll, "Current state");
             _status = AddLabel(status, "Not checked", null);
             status.Add(new Button(RefreshState) { text = "Refresh status" });
-            var setup = Card(scroll, "Set up a host");
-            AddLabel(setup, "Create editable templates, then drag MenuHost.prefab into your test scene. Mouse and keyboard use the Input System UI actions.", null);
+            _draftArea = new VisualElement();
+            scroll.Add(_draftArea);
+            if (_draftView != null) _draftArea.Add(_draftView);
+            _creationForms = new VisualElement();
+            _creationForms.SetEnabled(_draftView == null);
+            scroll.Add(_creationForms);
+            var setup = Card(_creationForms, "Set up a host");
+            AddLabel(setup, "Prepare and edit the template drafts, click Create assets, then drag MenuHost.prefab into your test scene. Mouse and keyboard use the Input System UI actions.", null);
             AddLabel(setup, "Edit a Screen's Ordered controls list to add buttons, toggles, sliders, dropdowns and headings. Set captions, defaults, choices and slider ranges, then optionally assign Action or Bool/Float/String Value assets. Use scene listeners' typed UnityEvents to connect existing game behavior. Advanced layouts use Unity UI Builder.", null);
             AddLabel(setup, "Select Theme to set shared color/font roles and exactly which options players may choose. Source asset edits during Play save automatically; player Appearance choices save separately. The game owns pause behavior.", null);
-            var create = new Button(CreateTemplates) { text = "Create editable menu templates" };
+            var create = new Button(CreateTemplates) { text = "Prepare editable menu templates" };
             create.AddToClassList("forge-primary");
             create.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
             setup.Add(create);
             AddLabel(setup, "Create templates in Edit Mode. Existing source assets remain editable during Play and show automatic save status in their Inspectors.", "forge-secondary");
-            CreateAssetSection(scroll);
-            CreateScreenSection(scroll);
-            var adoption = Card(scroll, "Use ordered Settings in an existing menu");
+            CreateAssetSection(_creationForms);
+            CreateScreenSection(_creationForms);
+            var adoption = Card(_creationForms, "Use ordered Settings in an existing menu");
             AddLabel(adoption, "Create a new Settings screen, then open your Menu asset and replace only its existing settings entry in Screens with the new asset. Keep one settings id in that list. Existing screens and UXML are retained; this action does not convert or overwrite them.", null);
-            var createSettings = new Button(CreateOrderedSettings) { text = "Create ordered Settings screen" };
+            var createSettings = new Button(CreateOrderedSettings) { text = "Prepare ordered Settings screen" };
             bool canCreateSettings = !EditorApplication.isPlayingOrWillChangePlaymode && AssetDatabase.IsValidFolder("Assets/_Project/UI");
             createSettings.SetEnabled(canCreateSettings);
             adoption.Add(createSettings);
             AddLabel(adoption, EditorApplication.isPlayingOrWillChangePlaymode ? "Unavailable during Play. Stop Play to create a new Settings asset." :
-                !AssetDatabase.IsValidFolder("Assets/_Project/UI") ? "Create editable menu templates first to establish the project UI folder." :
+                !AssetDatabase.IsValidFolder("Assets/_Project/UI") ? "Prepare editable menu templates, then Create assets to establish the project UI folder." :
                 "The new Settings demo uses view-local values and Reset Demo. Nothing is saved as a player preference or applied to real game settings.", "forge-secondary");
             var sample = Card(scroll, "Main menu and pause menu sample");
             AddLabel(sample, "The templates include Main, Pause, an ordered Settings demo, a reusable Controls example, return and Quit confirmations, plus shared Appearance. Controls example uses shared value channels and an unconnected button hook; it changes no real settings. Settings rows and defaults are editable in its Screen asset; demo values remain local to the open view. Legacy Settings UXML remains supported. Start, Continue and Restart require game callbacks; Quit exits built players and is ignored in the Editor. No Audio, Settings, Save/Load, Scene Loading or Diagnostics brick is required.", null);
@@ -93,13 +103,13 @@ namespace Geurts.GameForge.UserInterface.Editor
         private void CreateAssetSection(VisualElement parent)
         {
             var section = Card(parent, "Create a Menu and Theme");
-            AddLabel(section, "Name and create a shared Theme, then create a Menu using that Theme or an existing one. Names become filenames; spaces are supported. Only the necessary project UI folders are created when missing.", null);
+            AddLabel(section, "Name and prepare a shared Theme, then prepare a Menu using that saved Theme or an existing one. Edit each draft before creating files. Names become filenames; spaces are supported. Only the necessary project UI folders are created when missing.", null);
             var themeName = new TextField("Theme name") { name = "theme-name", value = _themeName };
             themeName.RegisterValueChangedCallback(evt => { _themeName = evt.newValue; RefreshAssetCreation(); });
             section.Add(themeName);
             _themeAvailability = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "theme-availability" };
             section.Add(_themeAvailability);
-            _createTheme = new Button(CreateNamedTheme) { text = "Create Theme", name = "create-theme" };
+            _createTheme = new Button(CreateNamedTheme) { text = "Prepare Theme", name = "create-theme" };
             _createTheme.AddToClassList("forge-primary");
             section.Add(_createTheme);
             var menuName = new TextField("Menu name") { name = "menu-name", value = _menuName };
@@ -110,13 +120,13 @@ namespace Geurts.GameForge.UserInterface.Editor
             section.Add(theme);
             _menuAvailability = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "menu-availability" };
             section.Add(_menuAvailability);
-            _createMenu = new Button(CreateNamedMenu) { text = "Create Menu", name = "create-menu" };
+            _createMenu = new Button(CreateNamedMenu) { text = "Prepare Menu", name = "create-menu" };
             _createMenu.AddToClassList("forge-primary");
             section.Add(_createMenu);
             _assetResult = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "asset-result" };
             _assetResult.style.display = DisplayStyle.None;
             section.Add(_assetResult);
-            AddLabel(section, "New Menus start empty. Add screens below, then set Initial Screen Id in the Menu Inspector to the first screen's id. Assign the Menu to your UI host. For a complete working example, use Create editable menu templates above.", "forge-secondary");
+            AddLabel(section, "New Menus start empty. Add screens below, then set Initial Screen Id in the Menu Inspector to the first screen's id. Assign the Menu to your UI host. For a complete working example, use Prepare editable menu templates above.", "forge-secondary");
             RefreshAssetCreation();
         }
 
@@ -135,29 +145,58 @@ namespace Geurts.GameForge.UserInterface.Editor
 
         private void CreateNamedTheme()
         {
-            try
-            {
-                _menuTheme = MenuThemeUtility.CreateTheme(_themeName);
-                rootVisualElement.Q<ObjectField>("menu-theme").SetValueWithoutNotify(_menuTheme);
-                ShowCreatedAsset(_menuTheme, "Edit its shared colors and fonts in the Inspector. It is selected for your next Menu.");
-            }
+            try { StartDraft(MenuThemeUtility.PrepareTheme(_themeName)); }
             catch (System.Exception error) { ShowAssetError(error); }
-            RefreshAssetCreation();
         }
 
         private void CreateNamedMenu()
         {
-            try
-            {
-                _screenMenu = MenuThemeUtility.CreateMenu(_menuName, _menuTheme);
-                rootVisualElement.Q<ObjectField>("screen-menu").SetValueWithoutNotify(_screenMenu);
-                ShowCreatedAsset(_screenMenu, "It is selected in Add screens to a menu below. Add your first screen there.");
-                RefreshScreenCreation();
-            }
+            try { StartDraft(MenuThemeUtility.PrepareMenu(_menuName, _menuTheme)); }
             catch (System.Exception error) { ShowAssetError(error); }
-            RefreshAssetCreation();
         }
 
+        private void StartDraft(UiCreationDraft draft)
+        {
+            if (_draftView != null) { draft.Dispose(); throw new System.InvalidOperationException("Create or cancel the current draft first."); }
+            try { _draftView = new UiCreationDraftView(draft, CompleteDraft, CancelDraft); }
+            catch { draft.Dispose(); throw; }
+            _draftArea.Add(_draftView);
+            _creationForms.SetEnabled(false);
+            _status.text = "Draft ready: expand assets to edit them, then Create assets or Cancel draft. No files have been created.";
+            rootVisualElement.Q<ScrollView>().scrollOffset = Vector2.zero;
+        }
+
+        private void CompleteDraft(ScriptableObject created)
+        {
+            if (created is UiTheme theme)
+            {
+                _menuTheme = theme;
+                rootVisualElement.Q<ObjectField>("menu-theme").SetValueWithoutNotify(theme);
+            }
+            if (created is MenuAsset menu)
+            {
+                _screenMenu = menu;
+                rootVisualElement.Q<ObjectField>("screen-menu").SetValueWithoutNotify(menu);
+            }
+            CloseDraft();
+            ShowCreatedAsset((UiAuthoringAsset)created, "Saved your draft configuration. Menu and Theme selections are ready for the next authoring step.");
+            _status.text = "Complete: created " + AssetDatabase.GetAssetPath(created) + ".";
+            RefreshAssetCreation();
+            RefreshScreenCreation();
+        }
+
+        private void CancelDraft()
+        {
+            CloseDraft();
+            _status.text = "Draft closed. Unsaved draft objects were discarded; any files already created by a failed attempt were retained.";
+        }
+
+        private void CloseDraft()
+        {
+            _draftView?.Dispose();
+            _draftView = null;
+            _creationForms?.SetEnabled(true);
+        }
         private void ShowCreatedAsset(UiAuthoringAsset asset, string nextStep)
         {
             Selection.activeObject = asset;
@@ -178,7 +217,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         private void CreateScreenSection(VisualElement parent)
         {
             var section = Card(parent, "Add screens to a menu");
-            AddLabel(section, "Choose an existing Menu asset, name your screen, then create it. It uses Ordered controls and the menu's shared theme. Existing screens keep their order and content.", null);
+            AddLabel(section, "Choose an existing Menu asset, name your screen, then prepare an editable draft. The Menu is updated only when you create the screen. It uses Ordered controls and the menu's shared theme. Existing screens keep their order and content.", null);
             var menu = new ObjectField("Selected menu") { name = "screen-menu", objectType = typeof(MenuAsset), allowSceneObjects = false, value = _screenMenu };
             menu.RegisterValueChangedCallback(evt => { _screenMenu = evt.newValue as MenuAsset; RefreshScreenCreation(); });
             section.Add(menu);
@@ -193,7 +232,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             section.Add(back);
             _screenAvailability = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "screen-availability" };
             section.Add(_screenAvailability);
-            _createScreen = new Button(CreateAdditionalScreen) { text = "Create and add screen", name = "create-screen" };
+            _createScreen = new Button(CreateAdditionalScreen) { text = "Prepare screen", name = "create-screen" };
             _createScreen.AddToClassList("forge-primary");
             section.Add(_createScreen);
             _screenResult = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "screen-result" };
@@ -214,60 +253,21 @@ namespace Geurts.GameForge.UserInterface.Editor
 
         private void CreateAdditionalScreen()
         {
-            try
-            {
-                var screen = MenuScreenUtility.CreateAndAdd(_screenMenu, _screenId, _screenTitle, _screenBack);
-                Selection.activeObject = screen;
-                EditorGUIUtility.PingObject(screen);
-                _screenResult.text = "Complete: created " + AssetDatabase.GetAssetPath(screen) + " and added it to " + _screenMenu.name + ". Edit its Ordered controls in the Inspector.";
-                _screenResult.messageType = HelpBoxMessageType.Info;
-            }
-            catch (System.Exception error)
-            {
-                _screenResult.text = "Failed: " + error.Message;
-                _screenResult.messageType = HelpBoxMessageType.Error;
-                ForgeLog.Exception(error, _screenMenu, "UserInterface");
-            }
-            _screenResult.style.display = DisplayStyle.Flex;
-            RefreshScreenCreation();
+            try { StartDraft(MenuScreenUtility.Prepare(_screenMenu, _screenId, _screenTitle, _screenBack)); }
+            catch (System.Exception error) { ShowAssetError(error); }
         }
 
         private void CreateTemplates()
         {
-            try
-            {
-                string path = AssetDatabase.GenerateUniqueAssetPath("Assets/_Project/UI/MenuTemplates");
-                var menu = MenuTemplateUtility.Create(path);
-                Selection.activeObject = menu;
-                EditorGUIUtility.PingObject(menu);
-                _screenMenu = menu;
-                CreateGUI();
-                _status.text = "Created " + path + ". Drag MenuHost.prefab into a scene. The open scene was not changed.";
-            }
-            catch (System.Exception error)
-            {
-                _status.text = "Failed: " + error.Message;
-                ForgeLog.Exception(error, null, "UserInterface");
-            }
+            try { StartDraft(MenuTemplateUtility.Prepare(AssetDatabase.GenerateUniqueAssetPath("Assets/_Project/UI/MenuTemplates"))); }
+            catch (System.Exception error) { ShowAssetError(error); }
         }
 
         private void CreateOrderedSettings()
         {
-            try
-            {
-                string path = AssetDatabase.GenerateUniqueAssetPath("Assets/_Project/UI/SettingsDemoOrdered.asset");
-                var screen = SettingsTemplateUtility.Create(path);
-                Selection.activeObject = screen;
-                EditorGUIUtility.PingObject(screen);
-                _status.text = "Created " + path + ". In your Menu asset, replace only the existing settings entry in Screens with this asset. The old screen and UXML remain unchanged.";
-            }
-            catch (System.Exception error)
-            {
-                _status.text = "Failed: " + error.Message;
-                ForgeLog.Exception(error, null, "UserInterface");
-            }
+            try { StartDraft(SettingsTemplateUtility.Prepare(AssetDatabase.GenerateUniqueAssetPath("Assets/_Project/UI/SettingsDemoOrdered.asset"))); }
+            catch (System.Exception error) { ShowAssetError(error); }
         }
-
         private static VisualElement Card(VisualElement parent, string title)
         {
             var card = new VisualElement();
@@ -297,7 +297,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             EditorApplication.projectChanged += RefreshAssetCreation;
             Undo.undoRedoPerformed += RefreshScreenCreation;
         }
-        private void PlayModeChanged(PlayModeStateChange state) { CreateGUI(); }
+        private void PlayModeChanged(PlayModeStateChange state) { CloseDraft(); CreateGUI(); }
 
         private void RefreshState()
         {
@@ -315,6 +315,7 @@ namespace Geurts.GameForge.UserInterface.Editor
 
         private void OnDisable()
         {
+            CloseDraft();
             EditorApplication.playModeStateChanged -= PlayModeChanged;
             EditorApplication.projectChanged -= RefreshScreenCreation;
             EditorApplication.projectChanged -= RefreshAssetCreation;

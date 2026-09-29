@@ -1,4 +1,4 @@
-# Integration and Codex workflow — 0.6.0
+# Integration and Codex workflow — 0.7.0
 
 ## Ownership
 
@@ -10,6 +10,8 @@ Appearance choices use a fresh God `BrickSettingsStore` envelope for each save, 
 
 | Surface | Use |
 | --- | --- |
+| `MenuTemplateUtility.Prepare`, `MenuThemeUtility.PrepareTheme/PrepareMenu`, `MenuScreenUtility.Prepare`, `SettingsTemplateUtility.Prepare` | Editable in-memory drafts; no files or folders until final creation |
+| `UiCreationDraft.Primary`, `Assets`, `CanCreate`, `CreateAssets`, `Dispose` | Edit/validate/save a draft set or cancel; owned temporary objects are distinct from persistent external references |
 | `MenuTemplateUtility.Create(folder)` | Editor-only create-only complete authoring set |
 | `MenuThemeUtility.CanCreateTheme/CanCreateMenu`, `CreateTheme/CreateMenu` | Editor-only named assets in the project UI/Theme folders; read-only preflight, no overwrite, targeted saving |
 | `SettingsTemplateUtility.Create(assetPath)` | Editor-only ordered Settings Screen; requires an unused asset path in an existing project UI folder |

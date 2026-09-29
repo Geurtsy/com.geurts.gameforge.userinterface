@@ -61,43 +61,50 @@ namespace Geurts.GameForge.UserInterface.Editor
         /// <returns>The new Screen asset, ready to edit with the existing Ordered controls Inspector.</returns>
         public static ScreenAsset CreateAndAdd(MenuAsset menu, string screenId, string title, bool includeBackButton = true)
         {
-            if (!CanCreate(menu, screenId, title, out string reason)) throw new InvalidOperationException(reason);
-            string path = GetDestination(menu, screenId);
-            var screen = ScriptableObject.CreateInstance<ScreenAsset>();
-            try
-            {
-                screen.ConfigureControls(screenId, null, null, includeBackButton ? "back" : null, true,
-                    includeBackButton ? new[] { new UiControlBinding { ElementName = "back", Caption = "Back", Primary = true, Action = UI_BUTTON_ACTION.BACK } } : Array.Empty<UiControlBinding>());
-                screen.ConfigurePresentation(title.Trim(), string.Empty);
-                AssetDatabase.CreateAsset(screen, path);
-                if (!EditorUtility.IsPersistent(screen)) throw new IOException("Unity could not create the screen asset.");
-                AssetDatabase.SaveAssetIfDirty(screen);
-                if (EditorUtility.IsDirty(screen)) throw new IOException("Unity could not save the new screen. The menu was not changed.");
+            using (var draft = Prepare(menu, screenId, title, includeBackButton)) return (ScreenAsset)draft.CreateAssets();
+        }
 
-                Undo.IncrementCurrentGroup();
-                int group = Undo.GetCurrentGroup();
-                Undo.SetCurrentGroupName("Add UI screen to menu");
-                Undo.RegisterCompleteObjectUndo(menu, "Add UI screen to menu");
-                using (var serialized = new SerializedObject(menu))
-                {
-                    var screens = serialized.FindProperty("_screens");
-                    int index = screens.arraySize;
-                    screens.InsertArrayElementAtIndex(index);
-                    screens.GetArrayElementAtIndex(index).objectReferenceValue = screen;
-                    serialized.ApplyModifiedPropertiesWithoutUndo();
-                }
-                EditorUtility.SetDirty(menu);
-                Undo.CollapseUndoOperations(group);
-                Undo.IncrementCurrentGroup();
-                if (!UiAuthoringPersistence.Save(menu))
-                    throw new IOException("Created " + path + ", but the menu could not be saved. " + UiAuthoringPersistence.GetStatus(menu).Message + " The added reference remains available for retry or Undo.");
-                return screen;
-            }
-            catch
+        /// <summary>Prepares a full editable Screen without writing it or changing the selected Menu. CreateAssets later appends and saves it.</summary>
+        /// <param name="menu">Saved Menu to receive the screen only after explicit creation.</param>
+        /// <param name="screenId">Initial unique navigation id.</param>
+        /// <param name="title">Initial visible heading.</param>
+        /// <param name="includeBackButton">Initial ordered Back control.</param>
+        /// <returns>An owned, cancellable in-memory draft.</returns>
+        public static UiCreationDraft Prepare(MenuAsset menu, string screenId, string title, bool includeBackButton = true)
+        {
+            if (!CanCreate(menu, screenId, title, out string reason)) throw new InvalidOperationException(reason);
+            var draft = new UiCreationDraft();
+            var screen = draft.Add(ScriptableObject.CreateInstance<ScreenAsset>(), GetDestination(menu, screenId));
+            screen.ConfigureControls(screenId, null, null, includeBackButton ? "back" : null, true,
+                includeBackButton ? new[] { new UiControlBinding { ElementName = "back", Caption = "Back", Primary = true, Action = UI_BUTTON_ACTION.BACK } } : Array.Empty<UiControlBinding>());
+            screen.ConfigurePresentation(title.Trim(), string.Empty);
+            draft.Primary = screen;
+            string menuPath = AssetDatabase.GetAssetPath(menu);
+            draft.Configure(() => AssetDatabase.GetAssetPath(menu) != menuPath ? "The selected Menu moved or was removed. Prepare a new draft." :
+                CanCreate(menu, screen.Id, screen.Title, out string issue) ? null : issue,
+                afterCreate: () => Append(menu, screen));
+            return draft;
+        }
+
+        private static void Append(MenuAsset menu, ScreenAsset screen)
+        {
+            Undo.IncrementCurrentGroup();
+            int group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("Add UI screen to menu");
+            Undo.RegisterCompleteObjectUndo(menu, "Add UI screen to menu");
+            using (var serialized = new SerializedObject(menu))
             {
-                if (!EditorUtility.IsPersistent(screen)) UnityEngine.Object.DestroyImmediate(screen);
-                throw;
+                var screens = serialized.FindProperty("_screens");
+                int index = screens.arraySize;
+                screens.InsertArrayElementAtIndex(index);
+                screens.GetArrayElementAtIndex(index).objectReferenceValue = screen;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
             }
+            EditorUtility.SetDirty(menu);
+            Undo.CollapseUndoOperations(group);
+            Undo.IncrementCurrentGroup();
+            if (!UiAuthoringPersistence.Save(menu))
+                throw new IOException("Created " + AssetDatabase.GetAssetPath(screen) + ", but the menu could not be saved. " + UiAuthoringPersistence.GetStatus(menu).Message + " The added reference remains available for retry or Undo.");
         }
 
         private static string GetDestination(MenuAsset menu, string screenId)

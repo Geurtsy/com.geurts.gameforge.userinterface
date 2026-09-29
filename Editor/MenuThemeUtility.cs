@@ -18,7 +18,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         /// <param name="reason">An actionable explanation when unavailable.</param>
         /// <returns>Whether a Theme can currently be created.</returns>
         public static bool CanCreateTheme(string name, out string path, out string reason)
-            => CanCreate(name, ThemeFolder, out path, out reason);
+            => CanCreateAt(name, ThemeFolder, out path, out reason);
 
         /// <summary>Previews a new Menu using a saved Theme. Neither the Theme nor other assets are changed.</summary>
         /// <param name="name">File name without an extension; spaces are supported.</param>
@@ -28,7 +28,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         /// <returns>Whether a Menu can currently be created.</returns>
         public static bool CanCreateMenu(string name, UiTheme theme, out string path, out string reason)
         {
-            if (!CanCreate(name, MenuFolder, out path, out reason)) return false;
+            if (!CanCreateAt(name, MenuFolder, out path, out reason)) return false;
             if (!theme || !EditorUtility.IsPersistent(theme) || !AssetDatabase.Contains(theme))
                 reason = "Choose a saved Theme asset, or create one above first.";
             return reason == null;
@@ -39,8 +39,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         /// <returns>The saved Theme, ready for its existing authoring Inspector.</returns>
         public static UiTheme CreateTheme(string name)
         {
-            if (!CanCreateTheme(name, out string path, out string reason)) throw new InvalidOperationException(reason);
-            return Create<UiTheme>(path, null);
+            using (var draft = PrepareTheme(name)) return (UiTheme)draft.CreateAssets();
         }
 
         /// <summary>Creates a named Menu linked to the selected Theme, with no screens or initial/pause targets.</summary>
@@ -49,11 +48,35 @@ namespace Geurts.GameForge.UserInterface.Editor
         /// <returns>The saved Menu, ready to receive screens.</returns>
         public static MenuAsset CreateMenu(string name, UiTheme theme)
         {
-            if (!CanCreateMenu(name, theme, out string path, out string reason)) throw new InvalidOperationException(reason);
-            return Create<MenuAsset>(path, menu => menu.Configure(theme, Array.Empty<ScreenAsset>(), string.Empty, string.Empty));
+            using (var draft = PrepareMenu(name, theme)) return (MenuAsset)draft.CreateAssets();
         }
 
-        private static bool CanCreate(string name, string folder, out string path, out string reason)
+        /// <summary>Prepares an editable Theme in memory. Dispose cancels; CreateAssets saves the edited draft.</summary>
+        /// <param name="name">Proposed filename without extension.</param>
+        /// <returns>The owned draft; no project files or folders are created.</returns>
+        public static UiCreationDraft PrepareTheme(string name)
+        {
+            if (!CanCreateTheme(name, out string path, out string reason)) throw new InvalidOperationException(reason);
+            var draft = new UiCreationDraft();
+            draft.Primary = draft.Add(ScriptableObject.CreateInstance<UiTheme>(), path);
+            return draft;
+        }
+
+        /// <summary>Prepares an editable empty Menu without changing its saved Theme or writing files.</summary>
+        /// <param name="name">Proposed filename without extension.</param>
+        /// <param name="theme">Saved Theme to reference.</param>
+        /// <returns>The owned draft; edit its Primary asset before CreateAssets.</returns>
+        public static UiCreationDraft PrepareMenu(string name, UiTheme theme)
+        {
+            if (!CanCreateMenu(name, theme, out string path, out string reason)) throw new InvalidOperationException(reason);
+            var draft = new UiCreationDraft();
+            var menu = draft.Add(ScriptableObject.CreateInstance<MenuAsset>(), path);
+            menu.Configure(theme, Array.Empty<ScreenAsset>(), string.Empty, string.Empty);
+            draft.Primary = menu;
+            return draft;
+        }
+
+        internal static bool CanCreateAt(string name, string folder, out string path, out string reason)
         {
             path = null;
             reason = null;
@@ -81,7 +104,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             return reason == null;
         }
 
-        private static void CheckDestination(string path)
+        internal static void CheckDestination(string path)
         {
             string fullPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", path));
             for (var current = new DirectoryInfo(Path.GetDirectoryName(fullPath)); current != null; current = current.Parent)
@@ -97,30 +120,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                 throw new IOException("That file already exists. Choose a different name; existing assets are never replaced.");
         }
 
-        private static T Create<T>(string path, Action<T> configure) where T : UiAuthoringAsset
-        {
-            // This explicit asset action creates only its required UI parents, never the general project structure.
-            EnsureFolder(Path.GetDirectoryName(path).Replace('\\', '/'));
-            CheckDestination(path);
-            var asset = ScriptableObject.CreateInstance<T>();
-            try
-            {
-                asset.name = Path.GetFileNameWithoutExtension(path);
-                configure?.Invoke(asset);
-                AssetDatabase.CreateAsset(asset, path);
-                if (!EditorUtility.IsPersistent(asset)) throw new IOException("Unity could not create " + path + ".");
-                AssetDatabase.SaveAssetIfDirty(asset);
-                if (EditorUtility.IsDirty(asset)) throw new IOException("Created " + path + ", but Unity could not finish saving it. The asset is retained for retry.");
-                return asset;
-            }
-            catch
-            {
-                if (!EditorUtility.IsPersistent(asset)) UnityEngine.Object.DestroyImmediate(asset);
-                throw;
-            }
-        }
-
-        private static void EnsureFolder(string folder)
+        internal static void EnsureFolder(string folder)
         {
             if (AssetDatabase.IsValidFolder(folder)) return;
             if (folder == "Assets") throw new IOException("Unity's Assets folder is unavailable. Wait for importing to complete.");
