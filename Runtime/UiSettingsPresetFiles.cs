@@ -10,6 +10,7 @@ namespace Geurts.GameForge.UserInterface
     public static class UiSettingsPresetFiles
     {
         /// <summary>Reads one user-selected bounded import, or returns null on conservative dialog cancellation.</summary>
+        /// <returns>The import result described above.</returns>
         public static byte[] Import()
         {
             string path = Select(false); if (path == null) return null;
@@ -22,6 +23,8 @@ namespace Geurts.GameForge.UserInterface
             }
         }
         /// <summary>Writes a validated custom preset only to an unused user-selected path; never overwrites another file.</summary>
+        /// <param name="bytes">Bounded document bytes.</param>
+        /// <returns>The export result described above.</returns>
         public static bool Export(byte[] bytes)
         {
             if (bytes == null) throw new ArgumentNullException(nameof(bytes)); string path = Select(true); if (path == null) return false;

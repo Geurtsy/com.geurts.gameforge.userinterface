@@ -18,6 +18,8 @@ namespace Geurts.GameForge.UserInterface
         private UiSettingsBinding _binding;
         private bool _disposed;
         /// <summary>Attaches only owned elements to the supplied placeholder. No existing child or menu state is deleted.</summary>
+        /// <param name="container">Author-selected visual container for this binding.</param>
+        /// <param name="settingId">Stable identity of the setting to bind or edit.</param>
         public UiSettingsSlot(VisualElement container, string settingId)
         {
             _container = container ?? throw new ArgumentNullException(nameof(container)); _id = settingId;

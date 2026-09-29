@@ -22,12 +22,18 @@ namespace Geurts.GameForge.UserInterface
         private IVisualElementScheduledItem _countdown;
 
         private bool _disposed;
-        public bool Ready => !_disposed && !_navigator.IsDisposed;
+        public bool Ready => !_disposed && !_navigator.IsDisposed && _navigator.HasAttachedPanel;
         /// <summary>Attaches one presenter to a service without opening a menu or creating project files.</summary>
+        /// <param name="navigator">Existing UI navigation owner.</param>
+        /// <param name="service">Optional shared Settings service.</param>
+        /// <param name="appearance">Existing UI Appearance owner.</param>
         public UiSettingsPresenter(ScreenNavigator navigator, IForgeSettingsService service, UiAppearanceService appearance = null)
         { _navigator = navigator ?? throw new ArgumentNullException(nameof(navigator)); _service = service ?? throw new ArgumentNullException(nameof(service)); _appearance = appearance; _attachment = service.AttachPresenter(this); }
 
         /// <summary>Shows explicit choices. Dismissal, cancellation and host teardown never mean Keep.</summary>
+        /// <param name="request">Immutable revision-bound request requiring a decision.</param>
+        /// <param name="cancellation">Cancellation requested by the operation owner.</param>
+        /// <returns>An awaitable result completing after the documented operation.</returns>
         public async Task<FORGE_SETTINGS_CHOICE> PresentAsync(ForgeSettingsRequest request, CancellationToken cancellation)
         {
             if (!Ready || _answer != null) return FORGE_SETTINGS_CHOICE.CANCEL;

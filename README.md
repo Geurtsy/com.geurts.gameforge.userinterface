@@ -6,7 +6,7 @@ Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a s
 
 **Initial preview:** available from its own Git repository through the God catalogue. Native input and visual acceptance remain pending. See the dated [validation checkpoint](Documentation~/Validation.md) for completed checks and remaining gates.
 
-God **0.16.0** is the only required Geurts brick in this unpublished development version; its neutral contracts support optional Settings integration. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
+God **0.18.0** is the only required Geurts brick in this unpublished development version; its neutral contracts support optional Settings integration. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
 
 ## Optional real Settings integration
 
@@ -57,6 +57,8 @@ Use `UserInterfaceHost.Open`, `OpenPopup`, `Back`, `Close`, its `Navigator`, and
 The `UserInterface` log topic and `UserInterface.Lifecycle` health check work through God's optional Diagnostics contracts. `GeurtsGameForge.UserInterface.Status` is read-only and follows God's command authorization. God's fallback command policy remains authoritative when Diagnostics is absent.
 
 ## Installation
+
+The unpublished 0.8.0 update adds optional real Settings integration through God 0.18.0. Add `UiSettingsConnection` to an existing host and wire an explicit action to `OpenSettings`. Generated views and Inspector-authored **Setting** rows share the same staged proposal. Manual rows accept a neutral definition reference or stable ID; connect Apply/Cancel to the connection's matching methods and use `RequestQuit` for a Settings-aware exit decision. `UiSettingsRenderer` assets in Resources supply required custom structured controls. `UiSettingsEmergencyInput` optionally opens Settings with an independent F10 action. Existing demos and Appearance keep their separate local/immediate contracts. Settings is still an optional peer.
 
 This package is maintained independently in [Geurtsy/com.geurts.gameforge.userinterface](https://github.com/Geurtsy/com.geurts.gameforge.userinterface). After installing God and the licensed prerequisites, refresh God's catalogue and install **User Interface Foundations**. God installs the catalogue's immutable commit; future catalogue releases can then be checked and applied through God. A manual branch or tag selection remains a user-selected source rather than following catalogue releases.
 

@@ -26,9 +26,14 @@ namespace Geurts.GameForge.UserInterface
         private Label _status;
         private Button _apply, _cancel, _review;
         private string _search = "";
+        private string _category = "";
         private bool _closing, _disposed;
 
         /// <summary>Registers a new screen identity without replacing existing menus, demos, themes or Appearance.</summary>
+        /// <param name="navigator">Existing UI navigation owner.</param>
+        /// <param name="service">Optional shared Settings service.</param>
+        /// <param name="id">Stable owner-qualified identity.</param>
+        /// <param name="appearance">Existing UI Appearance owner.</param>
         public UiSettingsScreen(ScreenNavigator navigator, IForgeSettingsService service, string id = "game-settings", UiAppearanceService appearance = null)
         {
             _navigator = navigator; _service = service; _id = id; _appearance = appearance; _presenter = new UiSettingsPresenter(navigator, service, appearance);
@@ -37,12 +42,18 @@ namespace Geurts.GameForge.UserInterface
             try { navigator.Register(definition); } catch { _presets?.Dispose(); _presenter.Dispose(); throw; }
         }
         /// <summary>Opens the opt-in popup above the caller, retaining its pause and input policy.</summary>
+        /// <returns>The open result described above.</returns>
         public bool Open() => !_disposed && _navigator.OpenPopup(_id);
         private VisualElement Create()
         {
             _root = new VisualElement { name = "geurts-real-settings" }; _root.AddToClassList("geurts-settings-screen"); _root.style.flexGrow = 1;
             _root.Add(new Label("Settings"));
             var search = new TextField("Search") { name = "settings-search" }; search.RegisterValueChangedCallback(change => { _search = change.newValue; RefreshRows(); }); _root.Add(search);
+            var categories = _service.Snapshot().Where(state => state.Definition.Exposed).Select(state => state.Definition).OrderBy(definition => definition.CategoryOrder).GroupBy(definition => definition.Category).ToArray();
+            var categoryKeys = new[] { "" }.Concat(categories.Select(group => group.Key)).ToList();
+            var categoryNames = new[] { "All categories" }.Concat(categories.Select(group => group.First().CategoryLabel)).ToList();
+            var category = new DropdownField("Category", categoryNames, 0);
+            category.RegisterValueChangedCallback(_ => { _category = categoryKeys[category.index]; RefreshRows(); }); _root.Add(category);
             _list = new ListView { itemsSource = _rows, virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight, selectionType = SelectionType.None };
             _list.style.flexGrow = 1; _list.style.minHeight = 200;
             _list.makeItem = () => new VisualElement();
@@ -64,6 +75,7 @@ namespace Geurts.GameForge.UserInterface
         {
             if (_list == null) return;
             var next = _service.Snapshot().Where(state => state.Definition.Exposed && (!state.Definition.DeveloperOnly || UnityEngine.Debug.isDebugBuild) && !(state.Definition.HideUnavailable && !state.Available)
+                && (string.IsNullOrEmpty(_category) || state.Definition.Category == _category)
                 && (string.IsNullOrEmpty(_search) || (state.Definition.Label + " " + state.Definition.CategoryLabel + " " + state.Definition.Description + " " + state.Definition.SearchTerms).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0))
                 .OrderBy(state => state.Definition.CategoryOrder).ThenBy(state => state.Definition.Category, StringComparer.Ordinal).ThenBy(state => state.Definition.Order).ToList();
             // Ordinary edits must not destroy the focused field or cancel an in-progress binding capture.
@@ -110,7 +122,10 @@ namespace Geurts.GameForge.UserInterface
             if (choice == FORGE_SETTINGS_CHOICE.REVIEW || request.Kind == FORGE_SETTINGS_REQUEST.CONFLICT) _service.DismissRequest(request.Id);
             RefreshRows(); RefreshState();
         }
-        private async void RequestClose()
+        private void RequestClose() => RequestExit(() => { if (!_navigator.IsDisposed && _navigator.CurrentId == _id) _navigator.Close(); });
+        /// <summary>Routes an explicitly wired Quit action through the same unapplied-changes decision.</summary>
+        public void RequestQuit() => RequestExit(() => UnityEngine.Application.Quit());
+        private async void RequestExit(Action accepted)
         {
             if (_closing || _disposed || _service.IsBusy) return; _closing = true;
             try
@@ -123,7 +138,7 @@ namespace Geurts.GameForge.UserInterface
                     if (choice == FORGE_SETTINGS_CHOICE.DISCARD) { _service.Cancel(); close = true; }
                     else if (choice == FORGE_SETTINGS_CHOICE.APPLY) close = await ApplyAndPresent();
                 }
-                if (close && !_navigator.IsDisposed && _navigator.CurrentId == _id) _navigator.Close();
+                if (close && !_disposed) accepted();
             }
             catch (Exception error) { ShowError(error); }
             finally { _closing = false; }

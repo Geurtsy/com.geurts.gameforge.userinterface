@@ -15,14 +15,17 @@ namespace Geurts.GameForge.UserInterface
         private BrickRegistry _registry;
         private UiSettingsScreen _screen;
         private IForgeSettingsService _service;
+        private double _nextCheck;
         public string Status { get; private set; } = "Waiting for the UI and Settings providers.";
         private void OnEnable()
         { _host = GetComponent<UserInterfaceHost>(); _host.Ready += OnReady; _host.Released += Release; _registry = BrickHost.Current; if (_registry != null) _registry.Changed += Reconnect; Reconnect(); }
         private void Start() { Reconnect(); }
+        private void Update()
+        { if (Time.realtimeSinceStartupAsDouble < _nextCheck) return; _nextCheck = Time.realtimeSinceStartupAsDouble + 0.5; if (!ReferenceEquals(_registry, BrickHost.Current)) Reconnect(); }
         private void OnReady(ScreenNavigator navigator) { Reconnect(); }
         private void Reconnect()
         {
-            if (_registry == null) { _registry = BrickHost.Current; if (_registry != null) _registry.Changed += Reconnect; }
+            if (!ReferenceEquals(_registry, BrickHost.Current)) { if (_registry != null) _registry.Changed -= Reconnect; Release(); _registry = BrickHost.Current; if (_registry != null) _registry.Changed += Reconnect; }
             IForgeSettingsService service = null; _registry?.TryGet(out service);
             if (_screen != null && _service == service && _host.Navigator != null) return;
             Release();
@@ -42,6 +45,8 @@ namespace Geurts.GameForge.UserInterface
         public void ApplyChanges() { Reconnect(); _screen?.Apply(); }
         /// <summary>Scene action hook for manual menu Cancel buttons; never changes effective settings.</summary>
         public void CancelChanges() { Reconnect(); _screen?.CancelChanges(); }
+        /// <summary>Explicit menu Quit hook that first resolves unapplied Settings edits.</summary>
+        public void RequestQuit() { Reconnect(); _screen?.RequestQuit(); }
         private void Release() { _screen?.Dispose(); _screen = null; _service = null; }
         private void OnDisable() { if (_registry != null) _registry.Changed -= Reconnect; _registry = null; if (_host != null) { _host.Ready -= OnReady; _host.Released -= Release; } Release(); }
     }

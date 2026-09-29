@@ -12,6 +12,7 @@ namespace Geurts.GameForge.UserInterface
     {
         VisualElement Root { get; }
         /// <summary>Silently hydrates the current staged or committed value.</summary>
+        /// <param name="value">Typed candidate value.</param>
         void Refresh(ForgeSettingValue value);
     }
     /// <summary>Explicit code-owned renderer extensions, with no CLR type lookup from setting data.</summary>
@@ -19,6 +20,9 @@ namespace Geurts.GameForge.UserInterface
     {
         private static readonly Dictionary<string, Func<ForgeSettingDescriptor, Action<ForgeSettingValue>, IUiSettingsStructuredView>> _factories = new Dictionary<string, Func<ForgeSettingDescriptor, Action<ForgeSettingValue>, IUiSettingsStructuredView>>(StringComparer.Ordinal);
         /// <summary>Registers one renderer per codec; disposal removes only this exact registration.</summary>
+        /// <param name="codec">Stable codec identity; never a CLR type name.</param>
+        /// <param name="factory">Factory for the explicitly registered view.</param>
+        /// <returns>An owned token that removes only this registration when disposed.</returns>
         public static IDisposable Register(string codec, Func<ForgeSettingDescriptor, Action<ForgeSettingValue>, IUiSettingsStructuredView> factory)
         {
             if (string.IsNullOrWhiteSpace(codec) || factory == null) throw new ArgumentException("A codec and renderer factory are required.");
@@ -26,6 +30,9 @@ namespace Geurts.GameForge.UserInterface
             _factories.Add(codec, factory); return new Registration(() => { if (_factories.TryGetValue(codec, out var current) && current == factory) _factories.Remove(codec); });
         }
         /// <summary>Creates only a registered editor, or the built-in display editor for its explicit codec.</summary>
+        /// <param name="definition">Immutable metadata governing the value.</param>
+        /// <param name="stage">Callback that stages a proposal without applying its effect.</param>
+        /// <returns>The create result described above.</returns>
         public static IUiSettingsStructuredView Create(ForgeSettingDescriptor definition, Action<ForgeSettingValue> stage)
         {
             if (_factories.TryGetValue(definition.Default.Codec, out var factory)) return factory(definition, stage);
@@ -33,6 +40,10 @@ namespace Geurts.GameForge.UserInterface
             if (definition.Default.Codec == "DisplaySize" || definition.Default.Codec == "RefreshRate") return new PairView(definition.Default.Codec, stage);
             return null;
         }
+        /// <summary>Reports known built-in or explicitly registered renderer support without creating a view.</summary>
+        /// <param name="codec">Stable codec identity; never a CLR type name.</param>
+        /// <returns>The supports result described above.</returns>
+        public static bool Supports(string codec) => codec == "DisplayConfiguration" || codec == "DisplaySize" || codec == "RefreshRate" || codec == "InputBinding" || _factories.ContainsKey(codec);
         private sealed class PairView : IUiSettingsStructuredView
         {
             private readonly IntegerField _first, _second;
@@ -76,6 +87,7 @@ namespace Geurts.GameForge.UserInterface
                 _bindings.Add(UiControls.BindValue(_numerator, _ => Submit())); _bindings.Add(UiControls.BindValue(_denominator, _ => Submit())); _bindings.Add(UiControls.BindValue(_mode, _ => Submit()));
             }
             /// <summary>Silently restores every display field; unsupported modes remain visibly unavailable.</summary>
+            /// <param name="value">Typed candidate value.</param>
             public void Refresh(ForgeSettingValue value)
             {
                 var parts = value.Text.Split(';'); if (parts.Length != 5) throw new ArgumentException("Invalid display configuration.");

@@ -26,6 +26,8 @@ namespace Geurts.GameForge.UserInterface
         public VisualElement Root { get; }
 
         /// <summary>Creates an unattached row; manually authored layouts can insert this same row at any chosen position.</summary>
+        /// <param name="service">Optional shared Settings service.</param>
+        /// <param name="settingId">Stable identity of the setting to bind or edit.</param>
         public UiSettingsBinding(IForgeSettingsService service, string settingId)
         {
             _service = service ?? throw new ArgumentNullException(nameof(service)); _id = settingId;

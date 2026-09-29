@@ -53,6 +53,7 @@ namespace Geurts.GameForge.UserInterface
 
         /// <summary>Whether owned trees and subscriptions have been released.</summary>
         public bool IsDisposed { get; private set; }
+        internal bool HasAttachedPanel => _root.panel != null;
 
         // A source-asset preview refresh recreates views, but must retain screen history and popup layers.
         // This snapshot is transient and deliberately contains no visual trees or serialized state.

@@ -60,7 +60,10 @@ namespace Geurts.GameForge.UserInterface.Tests
         /// <summary>Closing a display popup returns conservative cancellation and releases its registration.</summary>
         [Test] public async Task DisplayDismissalNeverMeansKeep()
         {
-            var service = new Service(); using (var navigator = new ScreenNavigator(new VisualElement()))
+            var window = ScriptableObject.CreateInstance<SettingsBindingTestWindow>(); window.Show();
+            try
+            {
+            var service = new Service(); using (var navigator = new ScreenNavigator(window.rootVisualElement))
             using (var presenter = new UiSettingsPresenter(navigator, service))
             {
                 var request = new ForgeSettingsRequest(FORGE_SETTINGS_REQUEST.DISPLAY_CONFIRMATION, 1, "Keep this display?", deadline: 15);
@@ -68,6 +71,19 @@ namespace Geurts.GameForge.UserInterface.Tests
                 navigator.Close(); Assert.That(await answer, Is.EqualTo(FORGE_SETTINGS_CHOICE.CANCEL)); Assert.That(navigator.CurrentId, Is.Null);
             }
             Assert.That(service.PresenterCount, Is.Zero);
+            }
+            finally { window.Close(); }
+        }
+        /// <summary>A detached UI tree cannot authorize a real display change or consume a presentation request.</summary>
+        [Test] public async Task DetachedPresenterIsNotReady()
+        {
+            using (var navigator = new ScreenNavigator(new VisualElement()))
+            using (var presenter = new UiSettingsPresenter(navigator, new Service()))
+            {
+                Assert.That(presenter.Ready, Is.False);
+                Assert.That(await presenter.PresentAsync(new ForgeSettingsRequest(FORGE_SETTINGS_REQUEST.DISPLAY_CONFIRMATION, 1, "Detached"), CancellationToken.None), Is.EqualTo(FORGE_SETTINGS_CHOICE.CANCEL));
+                Assert.That(navigator.PopupCount, Is.Zero);
+            }
         }
         /// <summary>A dirty-exit hook intercepts Back without closing an explicitly protected settings screen.</summary>
         [Test] public void DismissRequestPreservesCallerUntilDecision()

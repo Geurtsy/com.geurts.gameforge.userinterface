@@ -23,11 +23,18 @@ namespace Geurts.GameForge.UserInterface
         private DropdownField _source;
         private Label _feedback, _page;
         private VisualElement _deleteConfirmation;
+        private VisualElement _restoreConfirmation;
+        private DropdownField _backup;
         private ForgeSettingsPreset _selected;
         private string _search = "";
         private int _offset;
         private bool _disposed;
         /// <summary>Registers an inert library. No preset is loaded or created until an explicit user action.</summary>
+        /// <param name="navigator">Existing UI navigation owner.</param>
+        /// <param name="service">Optional shared Settings service.</param>
+        /// <param name="presets">Optional preset capability supplied by the Settings owner.</param>
+        /// <param name="id">Stable owner-qualified identity.</param>
+        /// <param name="appearance">Existing UI Appearance owner.</param>
         public UiSettingsPresetLibrary(ScreenNavigator navigator, IForgeSettingsService service, IForgeSettingsPresets presets, string id, UiAppearanceService appearance = null)
         {
             _navigator = navigator ?? throw new ArgumentNullException(nameof(navigator));
@@ -35,6 +42,7 @@ namespace Geurts.GameForge.UserInterface
             _navigator.Register(new ScreenDefinition(id, Create, "preset-search", true, _ => Release()));
         }
         /// <summary>Opens above the current screen, preserving its input and pause ownership.</summary>
+        /// <returns>The open result described above.</returns>
         public bool Open() => !_disposed && _navigator.OpenPopup(_id);
         private VisualElement Create()
         {
@@ -51,23 +59,34 @@ namespace Geurts.GameForge.UserInterface
             var mask = new Foldout { text = "Settings included in a new preset", value = false };
             var definitions = _service.Snapshot().Where(state => state.Definition.PresetEligible).ToList(); _selectedSettings.Clear();
             foreach (var state in definitions) _selectedSettings.Add(state.Definition.Id);
+            var categoryControls = new List<(Toggle toggle, string[] ids)>();
+            void RefreshCategories()
+            {
+                foreach (var item in categoryControls)
+                {
+                    int selected = item.ids.Count(id => _selectedSettings.Contains(id));
+                    item.toggle.SetValueWithoutNotify(selected == item.ids.Length);
+                    item.toggle.showMixedValue = selected > 0 && selected < item.ids.Length;
+                }
+            }
             var selection = new ListView { itemsSource = definitions, fixedItemHeight = 28, selectionType = SelectionType.None, makeItem = () => new Toggle() };
             selection.style.height = 160;
             selection.bindItem = (element, index) =>
             {
                 var toggle = (Toggle)element; string settingId = definitions[index].Definition.Id; toggle.label = definitions[index].Definition.Label;
                 toggle.SetValueWithoutNotify(_selectedSettings.Contains(settingId));
-                EventCallback<ChangeEvent<bool>> callback = change => { if (change.newValue) _selectedSettings.Add(settingId); else _selectedSettings.Remove(settingId); };
+                EventCallback<ChangeEvent<bool>> callback = change => { if (change.newValue) _selectedSettings.Add(settingId); else _selectedSettings.Remove(settingId); RefreshCategories(); };
                 toggle.userData = callback; toggle.RegisterValueChangedCallback(callback);
             };
             selection.unbindItem = (element, _) => { var toggle = (Toggle)element; if (toggle.userData is EventCallback<ChangeEvent<bool>> callback) toggle.UnregisterValueChangedCallback(callback); toggle.userData = null; };
-            mask.Add(new Button(() => { foreach (var state in definitions) _selectedSettings.Add(state.Definition.Id); selection.Rebuild(); }) { text = "Select All" });
-            mask.Add(new Button(() => { _selectedSettings.Clear(); selection.Rebuild(); }) { text = "Select None" }); mask.Add(selection); root.Add(mask);
+            mask.Add(new Button(() => { foreach (var state in definitions) _selectedSettings.Add(state.Definition.Id); selection.Rebuild(); RefreshCategories(); }) { text = "Select All" });
+            mask.Add(new Button(() => { _selectedSettings.Clear(); selection.Rebuild(); RefreshCategories(); }) { text = "Select None" }); mask.Add(selection); root.Add(mask);
             foreach (var category in definitions.GroupBy(state => state.Definition.Category))
             {
                 var ids = category.Select(state => state.Definition.Id).ToArray();
                 var categoryToggle = new Toggle(category.First().Definition.CategoryLabel); categoryToggle.SetValueWithoutNotify(true);
-                categoryToggle.RegisterValueChangedCallback(change => { foreach (string id in ids) { if (change.newValue) _selectedSettings.Add(id); else _selectedSettings.Remove(id); } selection.Rebuild(); });
+                categoryControls.Add((categoryToggle, ids));
+                categoryToggle.RegisterValueChangedCallback(change => { foreach (string id in ids) { if (change.newValue) _selectedSettings.Add(id); else _selectedSettings.Remove(id); } selection.Rebuild(); RefreshCategories(); });
                 mask.Insert(0, categoryToggle);
             }
             var actions = new VisualElement(); actions.style.flexDirection = FlexDirection.Row; actions.style.flexWrap = Wrap.Wrap;
@@ -81,11 +100,26 @@ namespace Geurts.GameForge.UserInterface
             _deleteConfirmation = new VisualElement(); _deleteConfirmation.style.display = DisplayStyle.None;
             _deleteConfirmation.Add(new Button(() => Run(() => { RequireSelection(); _presets.DeletePreset(_selected.Id, true, _selected.Fingerprint); _deleteConfirmation.style.display = DisplayStyle.None; Refresh(); return "Preset deleted. Current settings are unchanged."; })) { text = "Confirm Delete" });
             _deleteConfirmation.Add(new Button(() => _deleteConfirmation.style.display = DisplayStyle.None) { text = "Keep Preset" }); root.Add(_deleteConfirmation);
+            if (_service is IForgeSettingsPresetRecovery recovery)
+            {
+                _backup = new DropdownField("Validated preset backup") { choices = new List<string>() }; root.Add(_backup);
+                root.Add(new Button(() => Run(() => { RequireSelection(); if (_selected.Protected || string.IsNullOrEmpty(_backup.value)) throw new InvalidOperationException("Select a custom preset and its validated backup."); _restoreConfirmation.style.display = DisplayStyle.Flex; return "Restore only this preset? Its current bytes will be preserved. Game settings will not change."; })) { text = "Review Preset Recovery" });
+                _restoreConfirmation = new VisualElement(); _restoreConfirmation.style.display = DisplayStyle.None;
+                _restoreConfirmation.Add(new Button(() => Run(() => { RequireSelection(); recovery.RestorePreset(_selected.Id, _backup.value, _selected.Fingerprint); _restoreConfirmation.style.display = DisplayStyle.None; Refresh(); return "Preset recovered. Stage it separately to review game-setting changes."; })) { text = "Confirm Preset Recovery" });
+                _restoreConfirmation.Add(new Button(() => _restoreConfirmation.style.display = DisplayStyle.None) { text = "Cancel Recovery" }); root.Add(_restoreConfirmation);
+            }
             _feedback = new Label(); _feedback.style.whiteSpace = WhiteSpace.Normal; root.Add(_feedback);
             root.Add(new Button(Refresh) { text = "Refresh Library" }); root.Add(new Button(() => _navigator.Close()) { text = "Back to Settings" }); _appearanceAttachment = UiSettingsPresentation.Attach(root, _appearance); Refresh(); return root;
         }
         private void Select(IEnumerable<object> selection)
-        { _selected = selection.OfType<ForgeSettingsPreset>().FirstOrDefault(); _deleteConfirmation.style.display = DisplayStyle.None; if (_selected == null) return; _name.SetValueWithoutNotify(_selected.Name); _description.SetValueWithoutNotify(_selected.Description); _feedback.text = _selected.Error; }
+        {
+            _selected = selection.OfType<ForgeSettingsPreset>().FirstOrDefault(); _deleteConfirmation.style.display = DisplayStyle.None;
+            if (_restoreConfirmation != null) _restoreConfirmation.style.display = DisplayStyle.None;
+            if (_backup != null) { _backup.choices = new List<string>(); _backup.SetValueWithoutNotify(""); }
+            if (_selected == null) return; _name.SetValueWithoutNotify(_selected.Name); _description.SetValueWithoutNotify(_selected.Description); _feedback.text = _selected.Error;
+            if (_backup != null && !_selected.Protected && _service is IForgeSettingsPresetRecovery recovery)
+                try { _backup.choices = recovery.PresetBackups(_selected.Id).ToList(); if (_backup.choices.Count > 0) _backup.SetValueWithoutNotify(_backup.choices[0]); } catch (Exception error) { _feedback.text = error.Message; }
+        }
         private void Refresh()
         { _selected = null; _rows.Clear(); _rows.AddRange(_presets.ListPresets(_search, _offset, 50)); _list.ClearSelection(); _list.Rebuild(); _page.text = "Page " + (_offset / 50 + 1); }
         private void RequireSelection() { if (_selected == null) throw new InvalidOperationException("Select a preset first."); }

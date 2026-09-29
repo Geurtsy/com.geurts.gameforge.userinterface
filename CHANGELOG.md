@@ -6,7 +6,9 @@
 - Reuse existing navigation, control subscription ownership and Appearance themes for consent, conflicts, recovery and external merge.
 - Add explicit Windows preset import/export dialogs; preserve existing files on export.
 - Add a nondismissible screen's owned dismissal request for conservative dirty-exit prompts.
-- Require God 0.16.0 neutral contracts. The Settings package remains optional; existing demo screens and Appearance storage are unchanged.
+- Require God 0.18.0 neutral contracts. The Settings package remains optional; existing demo screens and Appearance storage are unchanged.
+- Add Inspector-authored Setting rows, category filtering, synchronized preset masks, custom renderer build validation and explicit Apply/Cancel/Quit hooks.
+- Require an attached panel before presentation can authorize consent; reconnect after God replacement and retain independent emergency navigation.
 
 ## 0.7.0 — 2026-09-29
 
