@@ -14,6 +14,14 @@ namespace Geurts.GameForge.UserInterface.Editor
         /// <returns>The new screen. Existing menus, screens and UXML files remain unchanged.</returns>
         public static ScreenAsset Create(string assetPath)
         {
+            using (var draft = Prepare(assetPath)) return (ScreenAsset)draft.CreateAssets();
+        }
+
+        /// <summary>Prepares an editable ordered Settings Screen without writing a file. Dispose cancels.</summary>
+        /// <param name="assetPath">Proposed unused path in an existing project UI folder.</param>
+        /// <returns>The owned draft for editing and explicit CreateAssets.</returns>
+        public static UiCreationDraft Prepare(string assetPath)
+        {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Create an ordered Settings screen in Edit Mode; its source can then be edited during Play.");
             if (string.IsNullOrWhiteSpace(assetPath) || !assetPath.StartsWith("Assets/_Project/UI/", StringComparison.Ordinal) ||
@@ -30,31 +38,28 @@ namespace Geurts.GameForge.UserInterface.Editor
                 if (current.Exists && (current.Attributes & FileAttributes.ReparsePoint) != 0)
                     throw new IOException("Linked Settings destinations are unsupported.");
 
+            var draft = new UiCreationDraft();
+            draft.Primary = draft.Add(NewScreen(), assetPath);
+            draft.Configure(() => AssetDatabase.IsValidFolder(parent) ? null : "The destination folder is missing. Restore it before creation.");
+            return draft;
+        }
+
+        internal static ScreenAsset NewScreen()
+        {
             var screen = ScriptableObject.CreateInstance<ScreenAsset>();
-            try
+            screen.ConfigureControls("settings", null, null, "demo-master-volume", true, new[]
             {
-                screen.ConfigureControls("settings", null, null, "demo-master-volume", true, new[]
-                {
-                    new UiControlBinding { Kind = UI_CONTROL_KIND.HEADING, ElementName = "audio-heading", Caption = "Audio" },
-                    new UiControlBinding { Kind = UI_CONTROL_KIND.SLIDER, ElementName = "demo-master-volume", Caption = "Master volume", SliderMinimum = 0, SliderMaximum = 100, SliderDefault = 80, SliderShowInputField = true },
-                    new UiControlBinding { Kind = UI_CONTROL_KIND.SLIDER, ElementName = "demo-music-volume", Caption = "Music volume", SliderMinimum = 0, SliderMaximum = 100, SliderDefault = 60, SliderShowInputField = true },
-                    new UiControlBinding { Kind = UI_CONTROL_KIND.HEADING, ElementName = "display-heading", Caption = "Display" },
-                    new UiControlBinding { Kind = UI_CONTROL_KIND.TOGGLE, ElementName = "demo-fullscreen", Caption = "Fullscreen", ToggleDefault = true },
-                    new UiControlBinding { Kind = UI_CONTROL_KIND.DROPDOWN, ElementName = "demo-quality", Caption = "Quality", DropdownChoices = new[] { "Low", "Medium", "High" }, DropdownDefault = "High" },
-                    new UiControlBinding { ElementName = "demo-reset", Caption = "Reset Demo", Action = UI_BUTTON_ACTION.RESET_LOCAL_CONTROLS },
-                    new UiControlBinding { ElementName = "back", Caption = "Back", Primary = true, Action = UI_BUTTON_ACTION.BACK }
-                });
-                screen.ConfigurePresentation("Settings demo", "Demo only: audio and display values belong to this open view. No real settings or saved preferences change.", 580);
-                AssetDatabase.CreateAsset(screen, assetPath);
-                if (!EditorUtility.IsPersistent(screen)) throw new IOException("Could not create the ordered Settings screen.");
-                AssetDatabase.SaveAssetIfDirty(screen);
-                return screen;
-            }
-            catch
-            {
-                if (!EditorUtility.IsPersistent(screen)) UnityEngine.Object.DestroyImmediate(screen);
-                throw;
-            }
+                new UiControlBinding { Kind = UI_CONTROL_KIND.HEADING, ElementName = "audio-heading", Caption = "Audio" },
+                new UiControlBinding { Kind = UI_CONTROL_KIND.SLIDER, ElementName = "demo-master-volume", Caption = "Master volume", SliderMinimum = 0, SliderMaximum = 100, SliderDefault = 80, SliderShowInputField = true },
+                new UiControlBinding { Kind = UI_CONTROL_KIND.SLIDER, ElementName = "demo-music-volume", Caption = "Music volume", SliderMinimum = 0, SliderMaximum = 100, SliderDefault = 60, SliderShowInputField = true },
+                new UiControlBinding { Kind = UI_CONTROL_KIND.HEADING, ElementName = "display-heading", Caption = "Display" },
+                new UiControlBinding { Kind = UI_CONTROL_KIND.TOGGLE, ElementName = "demo-fullscreen", Caption = "Fullscreen", ToggleDefault = true },
+                new UiControlBinding { Kind = UI_CONTROL_KIND.DROPDOWN, ElementName = "demo-quality", Caption = "Quality", DropdownChoices = new[] { "Low", "Medium", "High" }, DropdownDefault = "High" },
+                new UiControlBinding { ElementName = "demo-reset", Caption = "Reset Demo", Action = UI_BUTTON_ACTION.RESET_LOCAL_CONTROLS },
+                new UiControlBinding { ElementName = "back", Caption = "Back", Primary = true, Action = UI_BUTTON_ACTION.BACK }
+            });
+            screen.ConfigurePresentation("Settings demo", "Demo only: audio and display values belong to this open view. No real settings or saved preferences change.", 580);
+            return screen;
         }
     }
 }

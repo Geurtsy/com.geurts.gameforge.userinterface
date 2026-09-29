@@ -1,0 +1,199 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.UserInterface.Editor
+{
+    /// <summary>One editable in-memory asset and its destination; only CreateAssets writes it to the project.</summary>
+    public sealed class UiDraftAsset
+    {
+        public ScriptableObject Asset { get; }
+        public string Folder { get; }
+        public string Path => Folder + "/" + Asset.name + ".asset";
+        internal UiDraftAsset(ScriptableObject asset, string path)
+        {
+            Asset = asset;
+            Folder = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
+            asset.name = System.IO.Path.GetFileNameWithoutExtension(path);
+        }
+    }
+
+    /// <summary>Owns editable temporary ScriptableObjects until explicit creation or disposal. Existing referenced assets are never owned or saved.</summary>
+    public sealed class UiCreationDraft : IDisposable
+    {
+        private static readonly HashSet<Object> DraftObjects = new HashSet<Object>();
+        private readonly List<UiDraftAsset> _assets = new List<UiDraftAsset>();
+        private readonly Dictionary<Object, string> _copies = new Dictionary<Object, string>();
+        private Func<string> _validate;
+        private Action _afterCreate;
+        private bool _disposed;
+        private bool _attempted;
+        public IReadOnlyList<UiDraftAsset> Assets => _assets.AsReadOnly();
+        public ScriptableObject Primary { get; internal set; }
+        public bool Created { get; private set; }
+        internal UiCreationDraft() { }
+
+        /// <summary>Identifies owned temporary assets so Inspectors show draft feedback instead of automatic-save status.</summary>
+        /// <param name="asset">Object being inspected.</param>
+        /// <returns>True while the object belongs to an uncreated draft.</returns>
+        public static bool IsDraft(Object asset) => asset && DraftObjects.Contains(asset) && !EditorUtility.IsPersistent(asset);
+
+        internal T Add<T>(T asset, string path) where T : ScriptableObject
+        {
+            asset.hideFlags = HideFlags.DontSave;
+            _assets.Add(new UiDraftAsset(asset, path));
+            DraftObjects.Add(asset);
+            return asset;
+        }
+
+        internal void CopyOnCreate(Object source, string path)
+        {
+            if (!source) throw new IOException("A required template layout is missing. Reimport UI Foundations.");
+            _copies.Add(source, path);
+        }
+
+        internal void Configure(Func<string> validate, Action afterCreate = null)
+        { _validate = validate; _afterCreate = afterCreate; }
+
+        /// <summary>Checks current edited contents, references and all destinations without writing files or folders.</summary>
+        /// <param name="reason">Reason creation is unavailable, or null when ready.</param>
+        /// <returns>Whether all draft assets can currently be created.</returns>
+        public bool CanCreate(out string reason)
+        {
+            reason = null;
+            try
+            {
+                if (_disposed || _attempted) throw new InvalidOperationException(Created ? "These assets have already been created." : "This draft is closed or creation already started. Prepare a new draft; any created files were retained.");
+                if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
+                    throw new InvalidOperationException("Create assets in Edit Mode after Unity finishes compiling and importing.");
+                string custom = _validate?.Invoke();
+                if (!string.IsNullOrEmpty(custom)) throw new InvalidOperationException(custom);
+                var destinations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                var owned = new HashSet<Object>(_assets.Select(entry => (Object)entry.Asset));
+                foreach (var entry in _assets)
+                {
+                    if (!entry.Asset || EditorUtility.IsPersistent(entry.Asset)) throw new InvalidOperationException("A draft asset is missing or has already been saved.");
+                    if (!MenuThemeUtility.CanCreateAt(entry.Asset.name, entry.Folder, out _, out string issue)) throw new InvalidOperationException(issue);
+                    if (!destinations.Add(entry.Path)) throw new InvalidOperationException("Duplicate destination: " + entry.Path + ". Give each asset a unique name.");
+                    ValidateReferences(entry.Asset, owned);
+                    ValidateContents(entry.Asset);
+                }
+                foreach (var copy in _copies)
+                {
+                    if (!copy.Key) throw new IOException("A required template layout is missing.");
+                    MenuThemeUtility.CheckDestination(copy.Value);
+                    if (!destinations.Add(copy.Value)) throw new IOException("Duplicate template destination: " + copy.Value);
+                }
+            }
+            catch (Exception error) { reason = error.Message; }
+            return reason == null;
+        }
+
+        /// <summary>Creates the current edited objects, then saves internal references after every object has a persistent identity.
+        /// A write failure retains created files and forbids retrying this draft; no pre-existing file is overwritten.</summary>
+        /// <returns>The saved primary asset.</returns>
+        public ScriptableObject CreateAssets()
+        {
+            if (!CanCreate(out string reason)) throw new InvalidOperationException(reason);
+            _attempted = true;
+            var remap = new Dictionary<Object, Object>();
+            foreach (var copy in _copies)
+            {
+                MenuThemeUtility.EnsureFolder(System.IO.Path.GetDirectoryName(copy.Value).Replace('\\', '/'));
+                MenuThemeUtility.CheckDestination(copy.Value);
+                if (!AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(copy.Key), copy.Value)) throw new IOException("Could not copy " + copy.Value);
+                remap.Add(copy.Key, AssetDatabase.LoadMainAssetAtPath(copy.Value));
+            }
+            foreach (var entry in _assets)
+            {
+                MenuThemeUtility.EnsureFolder(entry.Folder);
+                MenuThemeUtility.CheckDestination(entry.Path);
+                entry.Asset.hideFlags = HideFlags.None;
+                RemapReferences(entry.Asset, remap);
+                AssetDatabase.CreateAsset(entry.Asset, entry.Path);
+                if (!EditorUtility.IsPersistent(entry.Asset)) throw new IOException("Could not create " + entry.Path);
+            }
+            foreach (var entry in _assets)
+            {
+                EditorUtility.SetDirty(entry.Asset);
+                AssetDatabase.SaveAssetIfDirty(entry.Asset);
+                if (EditorUtility.IsDirty(entry.Asset)) throw new IOException("Could not save " + entry.Path);
+                DraftObjects.Remove(entry.Asset);
+            }
+            _afterCreate?.Invoke();
+            Created = true;
+            return Primary;
+        }
+
+        /// <summary>Releases only owned temporary objects. Successfully created assets and existing references remain intact.</summary>
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            foreach (var entry in _assets)
+            {
+                DraftObjects.Remove(entry.Asset);
+                if (entry.Asset && !EditorUtility.IsPersistent(entry.Asset)) Object.DestroyImmediate(entry.Asset);
+            }
+        }
+
+        private static void ValidateReferences(ScriptableObject asset, HashSet<Object> owned)
+        {
+            using (var serialized = new SerializedObject(asset))
+            {
+                var property = serialized.GetIterator();
+                while (property.Next(true))
+                    if (property.propertyType == SerializedPropertyType.ObjectReference && property.objectReferenceValue &&
+                        !EditorUtility.IsPersistent(property.objectReferenceValue) && !owned.Contains(property.objectReferenceValue))
+                        throw new InvalidOperationException(asset.name + ": " + property.displayName + " must reference a saved asset or another asset in this draft, not a scene or temporary object.");
+            }
+        }
+
+        private static void RemapReferences(ScriptableObject asset, Dictionary<Object, Object> remap)
+        {
+            using (var serialized = new SerializedObject(asset))
+            {
+                var property = serialized.GetIterator();
+                while (property.Next(true))
+                    if (property.propertyType == SerializedPropertyType.ObjectReference && property.objectReferenceValue && remap.TryGetValue(property.objectReferenceValue, out Object replacement))
+                        property.objectReferenceValue = replacement;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void ValidateContents(ScriptableObject asset)
+        {
+            if (asset is UiTheme theme)
+            {
+                var errors = theme.ValidateConfiguration();
+                if (errors.Count > 0) throw new InvalidOperationException(theme.name + ": " + errors[0]);
+            }
+            if (asset is ScreenAsset screen)
+            {
+                if (string.IsNullOrWhiteSpace(screen.Id) || screen.Id == "appearance") throw new InvalidOperationException(screen.name + ": enter a non-reserved screen id.");
+                // Exercise the existing control validators; release all temporary value subscriptions immediately.
+                using (var navigator = new ScreenNavigator(new UnityEngine.UIElements.VisualElement()))
+                {
+                    var definition = screen.ToDefinition(navigator);
+                    var view = definition.Create();
+                    definition.Release?.Invoke(view);
+                }
+            }
+            if (asset is MenuAsset menu)
+            {
+                if (!menu.Theme) throw new InvalidOperationException(menu.name + ": select a Theme.");
+                var ids = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var menuScreen in menu.Screens)
+                    if (!menuScreen || string.IsNullOrWhiteSpace(menuScreen.Id) || menuScreen.Id == "appearance" || !ids.Add(menuScreen.Id))
+                        throw new InvalidOperationException(menu.name + ": screens must have unique, non-reserved ids and no empty entries.");
+                if (!string.IsNullOrEmpty(menu.InitialScreenId) && !ids.Contains(menu.InitialScreenId)) throw new InvalidOperationException(menu.name + ": Initial Screen Id must match a screen in this Menu.");
+                if (!string.IsNullOrEmpty(menu.PauseScreenId) && !ids.Contains(menu.PauseScreenId)) throw new InvalidOperationException(menu.name + ": Pause Screen Id must match a screen in this Menu or be empty.");
+            }
+        }
+    }
+}

@@ -1,0 +1,118 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using Geurts.GameForge.God;
+using Geurts.GameForge.God.Editor;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Geurts.GameForge.UserInterface.Editor
+{
+    /// <summary>UI Toolkit draft controls embedding the existing themed Odin asset inspectors.</summary>
+    internal sealed class UiCreationDraftView : VisualElement, IDisposable
+    {
+        private readonly UiCreationDraft _draft;
+        private readonly List<UnityEditor.Editor> _editors = new List<UnityEditor.Editor>();
+        private readonly List<Action> _refreshNames = new List<Action>();
+        private readonly Button _create;
+        private readonly HelpBox _availability;
+        private readonly HelpBox _result;
+        private bool _disposed;
+
+        internal UiCreationDraftView(UiCreationDraft draft, Action<ScriptableObject> completed, Action cancelled)
+        {
+            _draft = draft;
+            name = "creation-draft";
+            AddToClassList("forge-card");
+            var heading = new Label("Edit before creation");
+            heading.AddToClassList("forge-title");
+            Add(heading);
+            Add(new HelpBox("These are temporary drafts. Edit names and expand each asset to configure it with its normal Inspector. Create assets saves the edited set. Cancel, closing this window, entering Play or script reload discards unsaved drafts.", HelpBoxMessageType.Info));
+            _availability = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "draft-availability" };
+            _create = new Button(() =>
+            {
+                try { completed(_draft.CreateAssets()); }
+                catch (Exception error)
+                {
+                    _result.text = "Failed: " + error.Message + " Any files already created are retained; existing files were not replaced.";
+                    _result.messageType = HelpBoxMessageType.Error;
+                    _result.style.display = DisplayStyle.Flex;
+                    ForgeLog.Exception(error, null, "UserInterface");
+                    Refresh();
+                }
+            }) { text = "Create assets", name = "commit-draft" };
+            _create.AddToClassList("forge-primary");
+            Add(_availability);
+            Add(_create);
+            Add(new Button(cancelled) { text = "Cancel draft", name = "cancel-draft" });
+            _result = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "draft-result" };
+            _result.style.display = DisplayStyle.None;
+            Add(_result);
+            foreach (var entry in draft.Assets)
+            {
+                var foldout = new Foldout { text = entry.Asset.GetType().Name + " · " + entry.Asset.name, value = entry.Asset == draft.Primary };
+                var filename = new TextField("File name") { value = entry.Asset.name };
+                var destination = new Label(entry.Path);
+                destination.style.whiteSpace = WhiteSpace.Normal;
+                _refreshNames.Add(() =>
+                {
+                    if (!entry.Asset) return;
+                    filename.SetValueWithoutNotify(entry.Asset.name);
+                    destination.text = entry.Path;
+                    foldout.text = entry.Asset.GetType().Name + " · " + entry.Asset.name;
+                });
+                filename.RegisterValueChangedCallback(evt =>
+                {
+                    Undo.RecordObject(entry.Asset, "Rename UI draft");
+                    entry.Asset.name = evt.newValue;
+                    destination.text = entry.Path;
+                    foldout.text = entry.Asset.GetType().Name + " · " + entry.Asset.name;
+                    Refresh();
+                });
+                foldout.Add(filename);
+                foldout.Add(destination);
+                var editor = entry.Asset is UiAuthoringAsset ? UnityEditor.Editor.CreateEditor(entry.Asset) :
+                    UnityEditor.Editor.CreateEditor(entry.Asset, typeof(UiDraftPanelEditor));
+                _editors.Add(editor);
+                foldout.Add(new IMGUIContainer(() =>
+                {
+                    if (_disposed || !entry.Asset || !editor) return;
+                    EditorGUI.BeginChangeCheck();
+                    editor.OnInspectorGUI();
+                    if (EditorGUI.EndChangeCheck()) Refresh();
+                }));
+                Add(foldout);
+            }
+            Undo.undoRedoPerformed += Refresh;
+            EditorApplication.projectChanged += Refresh;
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            if (_disposed) return;
+            foreach (var refresh in _refreshNames) refresh();
+            bool ready = _draft.CanCreate(out string reason);
+            _create.SetEnabled(ready);
+            _availability.text = ready ? "Ready: create " + _draft.Assets.Count + " edited assets at the paths shown below." : "Unavailable: " + reason;
+            _availability.messageType = ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+        }
+
+        /// <summary>Releases Inspector resources and cancels only unsaved draft objects.</summary>
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            Undo.undoRedoPerformed -= Refresh;
+            EditorApplication.projectChanged -= Refresh;
+            foreach (var editor in _editors) if (editor) UnityEngine.Object.DestroyImmediate(editor);
+            _editors.Clear();
+            _refreshNames.Clear();
+            _draft.Dispose();
+            RemoveFromHierarchy();
+        }
+    }
+
+    internal sealed class UiDraftPanelEditor : ForgeThemedEditor { }
+}

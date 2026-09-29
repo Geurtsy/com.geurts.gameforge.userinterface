@@ -138,7 +138,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { UnityEngine.Object.DestroyImmediate(transient); }
         }
 
-        /// <summary>Headless UI construction exercises name binding, Theme selection and the new Menu's screen-authoring handoff.</summary>
+        /// <summary>Headless UI construction exercises prepared names, Theme selection and the new Menu's screen-authoring handoff.</summary>
         [Test]
         public void WindowCreatesAndSelectsNamedAssetsForScreenAuthoring()
         {
@@ -146,18 +146,22 @@ namespace Geurts.GameForge.UserInterface.Tests
             var window = ScriptableObject.CreateInstance<UserInterfaceWindow>();
             try
             {
+                // A headless window has no native panel to dispatch text-input events. Seed its serialized form state.
+                typeof(UserInterfaceWindow).GetField("_themeName", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, _name);
+                typeof(UserInterfaceWindow).GetField("_menuName", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, _name);
                 Invoke(window, "CreateGUI");
                 var root = window.rootVisualElement;
-                root.Q<TextField>("theme-name").value = _name;
+                Assert.That(root.Q<TextField>("theme-name").value, Is.EqualTo(_name));
                 _owned.Add(MenuThemeUtility.ThemeFolder + "/" + _name + ".asset");
                 Invoke(window, "CreateNamedTheme");
+                CommitDraft(window);
                 var theme = root.Q<ObjectField>("menu-theme").value as UiTheme;
                 Assert.That(theme, Is.Not.Null);
                 Assert.That(root.Q<Button>("create-theme").enabledSelf, Is.False, "A second click cannot overwrite the Theme.");
-                root.Q<TextField>("menu-name").value = _name;
                 Assert.That(root.Q<Button>("create-menu").enabledSelf, Is.True);
                 _owned.Add(MenuThemeUtility.MenuFolder + "/" + _name + ".asset");
                 Invoke(window, "CreateNamedMenu");
+                CommitDraft(window);
                 var menu = root.Q<ObjectField>("screen-menu").value as MenuAsset;
                 Assert.That(menu, Is.Not.Null);
                 Assert.That(menu.Theme, Is.SameAs(theme));
@@ -182,5 +186,14 @@ namespace Geurts.GameForge.UserInterface.Tests
 
         private static void Invoke(UserInterfaceWindow window, string method)
             => typeof(UserInterfaceWindow).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(window, null);
+
+        private static void CommitDraft(UserInterfaceWindow window)
+        {
+            var view = typeof(UserInterfaceWindow).GetField("_draftView", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
+            var draft = (UiCreationDraft)view.GetType().GetField("_draft", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(view);
+            Assert.That(EditorUtility.IsPersistent(draft.Primary), Is.False);
+            var created = draft.CreateAssets();
+            typeof(UserInterfaceWindow).GetMethod("CompleteDraft", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(window, new object[] { created });
+        }
     }
 }

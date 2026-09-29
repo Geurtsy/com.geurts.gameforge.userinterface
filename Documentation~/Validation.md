@@ -1,6 +1,16 @@
-# Validation — 0.6.0
+# Validation — 0.7.0
 
 Use an isolated Unity 6000.3 project with God 0.14.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0. The historical 0.1.0 and 0.1.1 runtime checkpoints below used God 0.12.0; they do not establish the 0.1.2 window-sizing change.
+
+## Editable creation drafts — 0.7.0, 29 September 2026
+
+The final Editor source passed **112/112 EditMode tests** in `UiDraftsV070-EditMode-final.xml`; **38/38 PlayMode tests** passed in `UiDraftsV070-PlayMode-attempt4.xml`. The isolated fixture remains Unity **6000.3.24f1**, minimum God **0.14.0**, Input System **1.20.0**, uGUI **2.0.0**, Test Framework **1.6.0**, Odin **4.0.2.4** and Quantum Console **2.6.7**. No runtime implementation changed beyond the version constant, so player builds were not repeated. The final Editor rerun followed wording corrections only.
+
+New checks cover all 19 template ScriptableObjects being temporary before creation; cancellation with no files or metadata; edited and renamed Menu/Theme/Screen assets; persisted value and Panel Settings changes; internal references, copied layouts and host-prefab references after reimport; invalid names, duplicate ids, foreign transient references and destinations occupied after preparation; delayed additional-screen membership; editable Settings defaults; and window-close cleanup. Existing immediate creation, menu membership Undo/Redo and source-authoring persistence checks also pass.
+
+Attempt 1 exposed a local-variable name collision, corrected before execution. Attempts 2 and 3 exposed an older headless window test's assumption that text-field changes dispatch without an attached native panel. That test now initializes the serialized form state and verifies headless draft preparation/completion; it does not claim physical text-input acceptance. All initial logs/reports are retained. Existing fixture assets left by the older test were preserved.
+
+`UiDraftsV070Preservation.json` records **101 of 102** live-project file hashes/timestamps unchanged. `SCN_DevPlayground.unity` changed during the run; no operation in this workflow wrote to that live scene, and its current contents were left in place. All Unity operations targeted the isolated fixture. No consumer package installation was performed. Native rendered layout, expanded Odin fields, docking, scaling, host skins and physical input remain unverified under the no-desktop-control constraint. The pre-existing obsolete-API warning in `UiAuthoringPersistence` remains unrelated.
 
 ## Named Menu and Theme creation — 0.6.0, 29 September 2026
 

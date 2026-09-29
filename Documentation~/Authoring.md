@@ -1,15 +1,38 @@
-# Menu authoring — 0.6.0
+# Menu authoring — 0.7.0
 
-`MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` and the Editor window's template button create the same project-owned assets and prefab. The destination must be a new folder. Creation does not edit an open scene or Build Profile.
+`MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` remains the immediate Editor automation API. The window now prepares the same objects as editable drafts first, then creates project-owned assets and a prefab only after **Create assets**. The destination must be a new folder.
+
+## Edit before creation
+
+Every creation action in the UI Foundations window starts with **Prepare**. The **Edit before creation** section lists each draft's filename and final path, with a foldout containing its existing themed Odin Inspector. Theme roles and choices, Menu screen references and initial/pause targets, Screen layout and ordered controls, Action callbacks, value defaults and Panel Settings are editable before any file exists. All 19 ScriptableObjects in the complete template set participate; UXML/style copies and the host prefab are generated only at the final step. External referenced assets are selectable but are not edited or saved by this workflow.
+
+Use **Create assets** to save the edited set. Internal draft references become persistent references to the created assets; layout references point to the new project-owned copies. Creating an additional Screen updates the selected existing Menu only at this final step. **Cancel draft** destroys only unsaved temporary objects. Closing the window, script reload or entering Play also discards drafts. Source-asset automatic Play Mode saving begins after creation; it never turns a draft into a project file. Finish or cancel the active draft before preparing another.
+
+Draft edits support ordinary Inspector Undo. Invalid filenames, duplicate destinations, invalid Theme roles/choices, malformed controls, duplicate Menu screen ids, missing initial/pause targets and references to scene or foreign temporary objects block creation with a visible explanation. Fix the draft and try again. Destinations and the selected Menu are rechecked immediately before writing. A write failure preserves any files already created and closes that draft to further creation attempts; inspect the reported paths and prepare a new draft with unused names. Nothing overwrites or deletes an existing asset.
+
+Codex uses the same draft API without a live connector:
+
+```csharp
+using (UiCreationDraft draft = MenuTemplateUtility.Prepare("Assets/_Project/UI/MyMenus"))
+{
+    var menu = (MenuAsset)draft.Primary;
+    menu.Screens[0].ConfigurePresentation("Welcome", "Choose an option");
+    // draft.Assets exposes each editable ScriptableObject and its destination.
+    if (draft.CanCreate(out string reason)) draft.CreateAssets();
+    // Disposing without creation cancels; disposing after creation keeps the saved assets.
+}
+```
+
+Use `MenuThemeUtility.PrepareTheme/PrepareMenu`, `MenuScreenUtility.Prepare`, and `SettingsTemplateUtility.Prepare` for smaller drafts. Existing `Create`/`CreateTheme`/`CreateMenu`/`CreateAndAdd` methods remain immediate APIs and use the same creation implementation. The caller owns the draft lifetime; keep it on the Editor main thread and dispose it after success or cancellation.
 
 ## Create a named Menu and Theme
 
-Open **Tools > Geurts Game Forge > UI Foundations > Create a Menu and Theme**. Enter a Theme name and click **Create Theme**. The new Theme is selected in the Menu theme field; alternatively, choose any existing saved Theme there. Enter a Menu name and click **Create Menu**. Each action previews its exact destination and reports completion or a specific failure. Names become filenames, support spaces and are limited to 80 characters. Empty names, leading/trailing spaces, extensions, paths, control characters, reserved operating-system names and existing files are rejected without overwriting anything.
+Open **Tools > Geurts Game Forge > UI Foundations > Create a Menu and Theme**. Enter a Theme name and click **Prepare Theme**, edit the draft and click **Create assets**. The new Theme is selected in the Menu theme field; alternatively, choose any existing saved Theme there. Enter a Menu name and click **Prepare Menu**, edit its draft and click **Create assets**. Each action previews its exact destination and reports completion or a specific failure. Names become filenames, support spaces and are limited to 80 characters. Empty names, leading/trailing spaces, extensions, paths, control characters, reserved operating-system names and existing files are rejected without overwriting anything.
 
 - Menu: `Assets/_Project/UI/<Menu name>.asset`.
 - Theme: `Assets/_Project/UI/Themes/<Theme name>.asset`.
 
-These explicit asset-creation actions add only their missing UI parent folders, parent-first through Unity's asset APIs. They do not run general project-folder setup. Existing folders and files are preserved; linked destinations, file/folder conflicts and orphan metadata are rejected. A failed creation retains any successfully created folders or asset and reports the error for correction and retry. Creation is available only in Edit Mode outside compilation/importing. Asset names stay exactly as entered, so choose another name if a destination already exists.
+These explicit asset-creation actions add only their missing UI parent folders, parent-first through Unity's asset APIs. They do not run general project-folder setup. Existing folders and files are preserved; linked destinations, file/folder conflicts and orphan metadata are rejected. A failed creation retains any successfully created folders or asset and reports the error. Correct the issue and prepare a new draft at an unused destination. Creation is available only in Edit Mode outside compilation/importing. Asset names stay exactly as entered, so choose another name if a destination already exists.
 
 New Themes use the brick's semantic color defaults and Heading, Body and Button font roles, with no player-selectable options until you enable them. Each new Theme has its own stable preference identity, independent of its filename. Creating a Menu only references its selected Theme; it does not save or change that Theme, even if it has unsaved Inspector edits.
 
@@ -26,7 +49,7 @@ MenuAsset menu = MenuThemeUtility.CreateMenu("Game Menu", theme);
 
 ## Add screens to an existing menu
 
-In **Tools > Geurts Game Forge > UI Foundations**, use **Add screens to a menu**. Select your Menu asset, enter the visible screen name and a unique screen id, choose whether to include a Back button, then click **Create and add screen**. IDs are case-sensitive, use letters, numbers, hyphens or underscores, and are limited to 80 characters; `appearance` is reserved. Missing, temporary, read-only and vendor menus are unavailable with an explanation. Creation runs in Edit Mode.
+In **Tools > Geurts Game Forge > UI Foundations**, use **Add screens to a menu**. Select your Menu asset, enter the visible screen name and a unique screen id, choose whether to include a Back button, then click **Prepare screen**. Edit its ordered controls and other fields in the draft, then click **Create assets**. IDs are case-sensitive, use letters, numbers, hyphens or underscores, and are limited to 80 characters; `appearance` is reserved. Missing, temporary, read-only and vendor menus are unavailable with an explanation. Creation runs in Edit Mode.
 
 The new Screen asset has no UXML and uses the existing Ordered controls Inspector. It is appended to the selected menu's Screens list and inherits that menu's shared theme. It is saved in the menu's existing `Screens` subfolder, or alongside the menu if that subfolder does not exist. Existing filenames are preserved by choosing a unique path. The action saves only the new screen and the selected menu, including that menu's current authored edits. Other menus, screens, scenes, prefabs and settings remain unchanged.
 
@@ -85,7 +108,7 @@ Defaults are Master 80, Music 60, Fullscreen on and Quality High, with Low/Mediu
 
 ### Adopt this in an existing menu
 
-Updating the package does not rewrite previously generated assets. In **Tools > Geurts Game Forge > UI Foundations**, use **Create ordered Settings screen** to create a new Screen asset without replacing anything. Then:
+Updating the package does not rewrite previously generated assets. In **Tools > Geurts Game Forge > UI Foundations**, use **Prepare ordered Settings screen**, edit the draft and click **Create assets** without replacing anything. Then:
 
 1. Copy desired custom captions, defaults, extra controls and styling into the new Screen's ordered list. Its id is `settings`.
 2. Select your existing Menu asset and replace only its old `settings` entry in Screens with the new asset. Keep exactly one screen with that id; existing Main/Pause Settings actions already target it.

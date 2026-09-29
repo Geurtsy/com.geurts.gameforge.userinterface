@@ -1,8 +1,8 @@
 # Geurts Game Forge User Interface Foundations
 
-Version **0.6.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
+Version **0.7.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
 
-Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a screen name and unique id, and **Create and add screen**. New screens use Ordered controls and the selected menu's shared theme. An optional Back button is included by default. Creation saves the new screen and its selected menu; existing screens and scene content are preserved. See [menu authoring](Documentation~/Authoring.md#add-screens-to-an-existing-menu).
+Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a screen name and unique id, and **Prepare screen**. New screens use Ordered controls and the selected menu's shared theme. An optional Back button is included by default. Creation saves the new screen and its selected menu; existing screens and scene content are preserved. See [menu authoring](Documentation~/Authoring.md#add-screens-to-an-existing-menu).
 
 **Initial preview:** available from its own Git repository through the God catalogue. Native input and visual acceptance remain pending. See the dated [validation checkpoint](Documentation~/Validation.md) for completed checks and remaining gates.
 
@@ -12,11 +12,13 @@ New UI Foundations windows prefer 1000 × 760, reduced to fit the main Unity Edi
 
 ## Create menus without code
 
-For your own empty Menu, use **Create a Menu and Theme** in the UI Foundations window. Enter a **Theme name**, click **Create Theme**, then enter a **Menu name** and click **Create Menu**. You can also select an existing saved Theme. The window previews the exact paths: Menus go in `Assets/_Project/UI/<Menu name>.asset`; shared Themes go in `Assets/_Project/UI/Themes/<Theme name>.asset`. Creation adds only missing parents needed for those assets and never replaces existing files. The new Menu is selected in **Add screens to a menu**; after adding screens, set its **Initial Screen Id** and assign it to your host. See [named asset authoring](Documentation~/Authoring.md#create-a-named-menu-and-theme).
+Creation now starts with an editable **draft**. Choose a **Prepare** action, expand each asset under **Edit before creation**, and use its normal themed Odin Inspector to configure colors/fonts, screen lists, navigation, ordered controls, callbacks and value defaults. Edit filenames there too. **Create assets** writes the edited objects; **Cancel draft** discards them. Preparing drafts creates no project files or folders. Complete template drafts include Theme, Menu, seven Screens, actions, example values and Panel Settings. Drafts are temporary and are discarded when this window closes, scripts reload or Play Mode starts; existing saved assets keep their automatic Play Mode persistence.
+
+For your own empty Menu, use **Create a Menu and Theme** in the UI Foundations window. Enter a **Theme name**, click **Prepare Theme**, configure it and click **Create assets**. Then enter a **Menu name** and click **Prepare Menu**, configure it and click **Create assets**. You can also select an existing saved Theme. The window previews the exact paths: Menus go in `Assets/_Project/UI/<Menu name>.asset`; shared Themes go in `Assets/_Project/UI/Themes/<Theme name>.asset`. Creation adds only missing parents needed for those assets and never replaces existing files. The new Menu is selected in **Add screens to a menu**; after adding screens, set its **Initial Screen Id** and assign it to your host. See [named asset authoring](Documentation~/Authoring.md#create-a-named-menu-and-theme).
 
 For a complete template including screens and a host:
 
-1. Open **Tools > Geurts Game Forge > UI Foundations** and choose **Create editable menu templates** in Edit Mode.
+1. Open **Tools > Geurts Game Forge > UI Foundations** and choose **Prepare editable menu templates** in Edit Mode. Configure the draft assets, then click **Create assets** to save them and generate the host prefab and layout copies.
 2. Add the generated `MenuHost.prefab` to your game scene. Keep God's normal bootstrap and input setup.
 3. Select a Screen asset and edit **Ordered controls**. Choose **Heading**, **Button**, **Toggle**, **Slider** or **Dropdown**, then reorder rows to build the menu. Set captions, local defaults, slider limits, dropdown choices and optional action/value assets. Existing button lists become button rows in this same list.
 4. Select `Theme.asset` to set shared semantic colors and Heading, Body and Button fonts. Enable player choice only for roles you want exposed, then list the exact approved choices.
@@ -26,7 +28,7 @@ The generated menus include Settings, Appearance, Resume, return to Main Menu an
 
 Settings is an editable demo whose headings, audio sliders, fullscreen toggle, Quality dropdown, **Reset Demo** and **Back** are all rows in its Screen asset's **Ordered controls**. It uses the generated layout, so list order determines display order. Values belong only to that open view and reset when it is reopened or rebuilt. Reset Demo silently restores that view's authored local defaults. They do not change real settings, Appearance preferences or source assets. Settings opens above Main or Pause, and Back returns to its caller without resuming a paused game.
 
-These views use the same foundation as new authored screens. Add a `ScreenAsset` to the Menu's screen list and target its unique id from a button. `appearance` is reserved for the shared Appearance view; the Settings shortcut targets the template's `settings` id. Existing menus can use **Create ordered Settings screen** in the UI Foundations window, then explicitly replace their Menu's existing `settings` entry with the new Screen asset. Older assets and customized UXML remain intact; see the [adoption steps](Documentation~/Authoring.md#adopt-this-in-an-existing-menu).
+These views use the same foundation as new authored screens. Add a `ScreenAsset` to the Menu's screen list and target its unique id from a button. `appearance` is reserved for the shared Appearance view; the Settings shortcut targets the template's `settings` id. Existing menus can use **Prepare ordered Settings screen** in the UI Foundations window, configure the draft and click **Create assets**, then explicitly replace their Menu's existing `settings` entry with the new Screen asset. Older assets and customized UXML remain intact; see the [adoption steps](Documentation~/Authoring.md#adopt-this-in-an-existing-menu).
 
 New templates also include **Controls Example** with headings, a button, a toggle and a slider. Use the same controls to build your own settings screen. Value assets share runtime values across views; your game initializes them with `SetValue` and receives user changes through typed listeners. Applying and saving real settings remains your game's choice.
 
