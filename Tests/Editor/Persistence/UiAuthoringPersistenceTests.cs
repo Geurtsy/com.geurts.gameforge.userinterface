@@ -226,7 +226,7 @@ namespace Geurts.GameForge.UserInterface.Tests
 
         private IEnumerator FlushTargetedChange(Action change)
         {
-            int expectedId = _asset.GetInstanceID();
+            EntityId expectedId = _asset.GetEntityId();
             bool observed = false, saved = false;
             void Changed(ref ObjectChangeEventStream changes)
             {
@@ -234,7 +234,7 @@ namespace Geurts.GameForge.UserInterface.Tests
                 {
                     if (changes.GetEventType(index) != ObjectChangeKind.ChangeAssetObjectProperties) continue;
                     changes.GetChangeAssetObjectPropertiesEvent(index, out var target);
-                    if (target.instanceId != expectedId) continue;
+                    if (target.entityId != expectedId) continue;
                     // Production subscribed first and has queued the exact target. Edit Mode deliberately
                     // does not autosave, so explicitly flush here before its normal update consumes the queue.
                     observed = true;

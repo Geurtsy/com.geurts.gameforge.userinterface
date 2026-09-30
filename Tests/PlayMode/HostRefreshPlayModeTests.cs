@@ -213,7 +213,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             // An existing fixture EventSystem can claim the panel before the late owner is created.
             // Suspend and restore those systems; Unity must create the native handler itself.
             _suspendedEvents.Clear();
-            foreach (var existing in UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None))
+            foreach (var existing in UnityEngine.Object.FindObjectsByType<EventSystem>())
                 if (existing.enabled)
                 {
                     _suspendedEvents.Add(existing);

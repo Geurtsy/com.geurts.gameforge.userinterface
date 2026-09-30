@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+
+- Target Unity 6000.6.3f1, replace deprecated object search and ID conversion APIs, and update Undo and legacy authoring tests for EntityId.
+
 ## 0.8.1 - 2026-09-30
 
 - Reconcile the complete optional Settings bindings with published God 0.20.0 while retaining all UI 0.7.0 creation-draft features.

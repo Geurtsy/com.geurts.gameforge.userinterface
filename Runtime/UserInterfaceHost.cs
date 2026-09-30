@@ -277,7 +277,7 @@ namespace Geurts.GameForge.UserInterface
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void ReconnectRetainedHosts()
         {
-            foreach (var host in FindObjectsByType<UserInterfaceHost>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) host.Reconnect();
+            foreach (var host in FindObjectsByType<UserInterfaceHost>(FindObjectsInactive.Exclude)) host.Reconnect();
         }
     }
 }

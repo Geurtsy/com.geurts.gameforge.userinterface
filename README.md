@@ -1,6 +1,6 @@
 # Geurts Game Forge User Interface Foundations
 
-Version **0.8.1 preview**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
+Version **0.9.0 preview**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.6.3f1**. Initial input scope is mouse and keyboard.
 
 Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a screen name and unique id, and **Prepare screen**. New screens use Ordered controls and the selected menu's shared theme. An optional Back button is included by default. Creation saves the new screen and its selected menu; existing screens and scene content are preserved. See [menu authoring](Documentation~/Authoring.md#add-screens-to-an-existing-menu).
 

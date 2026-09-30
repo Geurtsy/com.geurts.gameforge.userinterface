@@ -275,7 +275,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             {
                 if (changes.GetEventType(index) != ObjectChangeKind.ChangeAssetObjectProperties) continue;
                 changes.GetChangeAssetObjectPropertiesEvent(index, out var change);
-                if (EditorUtility.InstanceIDToObject(change.instanceId) is UiAuthoringAsset asset) QueueValidation(asset);
+                if (EditorUtility.EntityIdToObject(change.entityId) is UiAuthoringAsset asset) QueueValidation(asset);
             }
         }
 

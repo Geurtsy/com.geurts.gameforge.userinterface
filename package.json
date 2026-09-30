@@ -1,11 +1,12 @@
 {
   "name": "com.geurts.gameforge.userinterface",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "displayName": "Geurts Game Forge User Interface Foundations",
   "description": "Editable UI Toolkit menus and Settings demos with ordered buttons, toggles, sliders, dropdowns and headings, typed value hooks and shared appearance. God is the only required Geurts brick. Requires separately licensed Odin Inspector and Quantum Console.",
   "documentationUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface/blob/main/README.md",
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface/blob/main/CHANGELOG.md",
-  "unity": "6000.3",
+  "unity": "6000.6",
+  "unityRelease": "3f1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.20.0",
     "com.unity.inputsystem": "1.20.0",

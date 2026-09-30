@@ -39,9 +39,10 @@ namespace Geurts.GameForge.UserInterface.Tests
         {
             var action = Asset<UiAction>("LegacyAction");
             var screen = Asset<ScreenAsset>("LegacyScreen");
+            string reference = JsonUtility.ToJson(new ActionReference { GameAction = action });
             string legacy = "{\"_id\":\"legacy\",\"_initialFocus\":\"legacy-action\",\"_dismissible\":true,\"_buttons\":[" +
                 "{\"ElementName\":\"legacy-action\",\"Caption\":\"Legacy caption\",\"Primary\":true,\"Action\":7," +
-                "\"TargetScreen\":\"unchanged-target\",\"GameAction\":{\"instanceID\":" + action.GetInstanceID() + "}}]}";
+                "\"TargetScreen\":\"unchanged-target\"," + reference.Substring(1, reference.Length - 2) + "}]}";
             // This fixture is the runtime serializer's old inline field shape, without an Editor object wrapper.
             JsonUtility.FromJsonOverwrite(legacy, screen);
             Assert.That(screen.Id, Is.EqualTo("legacy"), "The legacy fixture must deserialize before testing asset persistence.");
@@ -196,5 +197,8 @@ namespace Geurts.GameForge.UserInterface.Tests
 
         private static UnityEvent<T> Callback<T>(UiAuthoringAsset asset)
             => (UnityEvent<T>)asset.GetType().GetField("_onUserChanged", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(asset);
+
+        [Serializable]
+        private sealed class ActionReference { public UiAction GameAction; }
     }
 }
