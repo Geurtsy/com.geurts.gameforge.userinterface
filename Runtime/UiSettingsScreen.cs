@@ -168,7 +168,7 @@ namespace Geurts.GameForge.UserInterface
         public void Dispose()
         {
             if (_disposed) return; _disposed = true; _presets?.Dispose(); _presenter.Dispose(); ReleaseView();
-            if (!_navigator.IsDisposed) { if (_navigator.CurrentId == _id) _navigator.Close(); if (!_navigator.Contains(_id)) _navigator.Unregister(_id); }
+            if (!_navigator.IsDisposed) _navigator.Withdraw(_id);
         }
     }
 }

@@ -16,6 +16,27 @@ namespace Geurts.GameForge.UserInterface.Tests
     /// <summary>Optional UI contract tests compile with God alone and never require the Settings implementation.</summary>
     public sealed class UiSettingsBindingTests
     {
+        /// <summary>Optional Settings withdrawal removes its hidden view without closing an unrelated popup or blocking reconnection.</summary>
+        [Test] public void DisposingSettingsBeneathAnotherPopupPreservesTheOtherOwner()
+        {
+            var service = new Service(); var root = new VisualElement();
+            using (var navigator = new ScreenNavigator(root))
+            {
+                navigator.Register(new ScreenDefinition("caller", () => new VisualElement())); navigator.Open("caller");
+                navigator.Register(new ScreenDefinition("other-owner", () => new VisualElement()));
+                var screen = new UiSettingsScreen(navigator, service); screen.Open(); navigator.OpenPopup("other-owner");
+                screen.Dispose();
+                Assert.That(navigator.CurrentId, Is.EqualTo("other-owner"));
+                Assert.That(navigator.Contains("game-settings"), Is.False);
+                Assert.That(service.Observers, Is.Zero); Assert.That(service.PresenterCount, Is.Zero);
+                using (var replacement = new UiSettingsScreen(navigator, service))
+                {
+                    navigator.Close(); Assert.That(navigator.CurrentId, Is.EqualTo("caller"));
+                    Assert.That(replacement.Open(), Is.True);
+                }
+            }
+        }
+
         /// <summary>An open generated screen includes newly available rows and removes withdrawn hidden rows on notification.</summary>
         [Test] public void OpenScreenTracksProviderMembershipWithoutReopening()
         {

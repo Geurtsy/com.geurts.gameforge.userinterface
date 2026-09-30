@@ -53,8 +53,7 @@ namespace Geurts.GameForge.UserInterface
                 _answer = null;
                 if (!_navigator.IsDisposed)
                 {
-                    if (_navigator.CurrentId == id) _navigator.Close();
-                    if (!_navigator.Contains(id)) _navigator.Unregister(id);
+                    _navigator.Withdraw(id);
                 }
 
             }

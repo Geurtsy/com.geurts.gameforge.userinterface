@@ -125,6 +125,38 @@ namespace Geurts.GameForge.UserInterface
             return _definitions.Remove(id);
         }
 
+        // Optional providers can disappear below an unrelated popup. Retire only their own views and definition.
+        internal void Withdraw(string id)
+        {
+            CheckReady();
+            if (id == null || !_definitions.ContainsKey(id)) return;
+            _transitioning = true;
+            try
+            {
+                Entry previous = Top;
+                var retired = new List<Entry>();
+                foreach (var stack in new[] { _popups, _screens })
+                    for (int index = stack.Count - 1; index >= 0; index--)
+                    {
+                        var entry = stack[index];
+                        if (entry.Definition.Id != id) continue;
+                        stack.RemoveAt(index); entry.Wrapper.RemoveFromHierarchy(); retired.Add(entry);
+                    }
+                _definitions.Remove(id);
+                RefreshVisibility();
+                if (!ReferenceEquals(previous, Top))
+                {
+                    CancelFocusWork();
+                    if (Top == null) RestoreOutsideFocus(); else FocusTop(true);
+                }
+                List<Exception> failures = null;
+                foreach (var entry in retired) ReleaseEntry(entry, ref failures);
+                if (retired.Count > 0) NotifyChanged(ref failures);
+                ThrowFailures(failures);
+            }
+            finally { EndTransition(); }
+        }
+
         /// <summary>Pushes a new screen and hides the previous screen. The factory runs before any existing view changes.</summary>
         /// <param name="id">Registered case-sensitive identity.</param>
         /// <returns>False for an unknown identity, a full stack, or an open pop-up. Invalid factory output throws.</returns>

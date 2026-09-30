@@ -126,6 +126,6 @@ namespace Geurts.GameForge.UserInterface
         private void Run(Func<string> action) { try { if (_service.IsBusy) throw new InvalidOperationException("Wait for Apply to finish."); _feedback.text = action(); } catch (Exception error) { _feedback.text = error.Message; } }
         private void Release() { _appearanceAttachment?.Dispose(); _appearanceAttachment = null; if (_list != null) _list.selectionChanged -= Select; _list = null; _selected = null; }
         /// <summary>Releases only the owned library screen and callbacks.</summary>
-        public void Dispose() { if (_disposed) return; _disposed = true; Release(); if (!_navigator.IsDisposed) { if (_navigator.CurrentId == _id) _navigator.Close(); if (!_navigator.Contains(_id)) _navigator.Unregister(_id); } }
+        public void Dispose() { if (_disposed) return; _disposed = true; Release(); if (!_navigator.IsDisposed) _navigator.Withdraw(_id); }
     }
 }
