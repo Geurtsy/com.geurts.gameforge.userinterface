@@ -1,0 +1,174 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+using UnityEngine.UIElements;
+
+namespace Geurts.GameForge.UserInterface
+{
+    /// <summary>Opt-in real Settings screen using existing navigation and virtualized reusable bindings.</summary>
+    public sealed class UiSettingsScreen : IDisposable
+    {
+        private readonly IForgeSettingsService _service;
+        private readonly ScreenNavigator _navigator;
+        private readonly UiSettingsPresenter _presenter;
+        private readonly UiSettingsPresetLibrary _presets;
+        private readonly UiAppearanceService _appearance;
+        private IDisposable _appearanceAttachment;
+        private readonly string _id;
+        private readonly List<ForgeSettingState> _rows = new List<ForgeSettingState>();
+        private readonly HashSet<UiSettingsBinding> _visible = new HashSet<UiSettingsBinding>();
+        private VisualElement _root;
+        private ListView _list;
+        private Label _status;
+        private Button _apply, _cancel, _review;
+        private string _search = "";
+        private string _category = "";
+        private DropdownField _categories;
+        private readonly List<string> _categoryKeys = new List<string>();
+        private bool _closing, _disposed;
+
+        /// <summary>Registers a new screen identity without replacing existing menus, demos, themes or Appearance.</summary>
+        /// <param name="navigator">Existing UI navigation owner.</param>
+        /// <param name="service">Optional shared Settings service.</param>
+        /// <param name="id">Stable owner-qualified identity.</param>
+        /// <param name="appearance">Existing UI Appearance owner.</param>
+        public UiSettingsScreen(ScreenNavigator navigator, IForgeSettingsService service, string id = "game-settings", UiAppearanceService appearance = null)
+        {
+            _navigator = navigator; _service = service; _id = id; _appearance = appearance; _presenter = new UiSettingsPresenter(navigator, service, appearance);
+            if (service is IForgeSettingsPresets presets) _presets = new UiSettingsPresetLibrary(navigator, service, presets, id + "-presets", appearance);
+            var definition = new ScreenDefinition(id, Create, "settings-search", false, _ => ReleaseView()) { RequestDismiss = RequestClose };
+            try { navigator.Register(definition); } catch { _presets?.Dispose(); _presenter.Dispose(); throw; }
+        }
+        /// <summary>Opens the opt-in popup above the caller, retaining its pause and input policy.</summary>
+        /// <returns>The open result described above.</returns>
+        public bool Open() => !_disposed && _navigator.OpenPopup(_id);
+        private VisualElement Create()
+        {
+            _root = new VisualElement { name = "geurts-real-settings" }; _root.AddToClassList("geurts-settings-screen"); _root.style.flexGrow = 1;
+            _root.Add(new Label("Settings"));
+            var search = new TextField("Search") { name = "settings-search" }; search.RegisterValueChangedCallback(change => { _search = change.newValue; RefreshRows(); }); _root.Add(search);
+            _categories = new DropdownField("Category") { name = "settings-category" };
+            _categories.RegisterValueChangedCallback(_ =>
+            {
+                int index = _categories.index;
+                if (index < 0 || index >= _categoryKeys.Count) return;
+                _category = _categoryKeys[index]; RefreshRows();
+            });
+            _root.Add(_categories);
+            _list = new ListView { itemsSource = _rows, virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight, selectionType = SelectionType.None };
+            _list.style.flexGrow = 1; _list.style.minHeight = 200;
+            _list.makeItem = () => new VisualElement();
+            _list.bindItem = (container, index) => { Unbind(container); var binding = new UiSettingsBinding(_service, _rows[index].Definition.Id); _visible.Add(binding); container.userData = binding; container.Add(binding.Root); UiSettingsPresentation.Decorate(binding.Root); _appearance?.Apply(binding.Root); };
+            _list.unbindItem = (container, _) => Unbind(container);
+            _root.Add(_list);
+            _status = new Label(); _status.style.whiteSpace = WhiteSpace.Normal; _root.Add(_status);
+            var actions = new VisualElement(); actions.style.flexDirection = FlexDirection.Row; actions.style.flexWrap = Wrap.Wrap;
+            _apply = new Button(Apply) { text = "Apply Changes" }; _cancel = new Button(() => _service.Cancel()) { text = "Cancel Changes" };
+            actions.Add(_apply); actions.Add(_cancel); actions.Add(new Button(RetrySave) { text = "Retry Save" });
+            _review = new Button(ReviewLatest) { text = "Review Notice" }; actions.Add(_review);
+            if (_service is IForgeSettingsFiles) actions.Add(new Button(ReviewExternal) { text = "Review File Changes" });
+            if (_presets != null) actions.Add(new Button(() => _presets.Open()) { text = "Presets" });
+            actions.Add(new Button(RequestClose) { text = "Back" }); _root.Add(actions);
+            _appearanceAttachment = UiSettingsPresentation.Attach(_root, _appearance);
+            _service.Changed += RefreshState; RefreshRows(); RefreshState(); return _root;
+        }
+        private void RefreshRows(bool force = true)
+        {
+            if (_list == null) return;
+            var exposed = _service.Snapshot().Where(state => state.Definition.Exposed && (!state.Definition.DeveloperOnly || UnityEngine.Debug.isDebugBuild) && !(state.Definition.HideUnavailable && !state.Available)).ToList();
+            var categories = exposed.Select(state => state.Definition).OrderBy(definition => definition.CategoryOrder).ThenBy(definition => definition.Category, StringComparer.Ordinal).GroupBy(definition => definition.Category).ToArray();
+            var keys = new[] { "" }.Concat(categories.Select(group => group.Key)).ToList();
+            var labels = new[] { "All categories" }.Concat(categories.Select(group => group.First().CategoryLabel)).ToList();
+            if (!_categoryKeys.SequenceEqual(keys) || !_categories.choices.SequenceEqual(labels))
+            {
+                _categoryKeys.Clear(); _categoryKeys.AddRange(keys);
+                if (!_categoryKeys.Contains(_category)) _category = "";
+                _categories.choices = labels;
+                _categories.SetValueWithoutNotify(labels[_categoryKeys.IndexOf(_category)]);
+            }
+            var next = exposed.Where(state =>
+                (string.IsNullOrEmpty(_category) || state.Definition.Category == _category)
+                && (string.IsNullOrEmpty(_search) || (state.Definition.Label + " " + state.Definition.CategoryLabel + " " + state.Definition.Description + " " + state.Definition.SearchTerms).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0))
+                .OrderBy(state => state.Definition.CategoryOrder).ThenBy(state => state.Definition.Category, StringComparer.Ordinal).ThenBy(state => state.Definition.Order).ToList();
+            // Ordinary edits must not destroy the focused field or cancel an in-progress binding capture.
+            if (!force && _rows.Select(row => row.Definition).SequenceEqual(next.Select(row => row.Definition))) return;
+            _rows.Clear(); _rows.AddRange(next);
+            _list.Rebuild();
+        }
+        private void RefreshState()
+        {
+            if (_root == null) return;
+            RefreshRows(false);
+            _apply.SetEnabled(!_service.IsBusy && _service.HasPending); _cancel.SetEnabled(!_service.IsBusy && _service.HasPending);
+            _status.text = _service.IsBusy ? "Applying changes..." : _service.HasPending ? "Unapplied changes" : "No pending edits";
+            var request = _service.Requests.LastOrDefault(); if (request != null) _status.text += "\n" + request.Message;
+            _review.SetEnabled(!_service.IsBusy && request != null);
+        }
+        /// <summary>Applies the shared proposal and presents conflicts through the same owner, including manually placed rows.</summary>
+        public async void Apply()
+        { try { await ApplyAndPresent(); } catch (Exception error) { ShowError(error); } }
+        /// <summary>Discards unapplied edits without closing the caller or changing active values.</summary>
+        public void CancelChanges() { if (!_disposed && !_service.IsBusy) _service.Cancel(); }
+        private async Task<bool> ApplyAndPresent()
+        {
+            var result = await _service.ApplyAsync(); RefreshState();
+            var request = _service.Requests.LastOrDefault(item => item.Kind == FORGE_SETTINGS_REQUEST.CONFLICT || item.Kind == FORGE_SETTINGS_REQUEST.ERROR || item.Kind == FORGE_SETTINGS_REQUEST.RECOVERY);
+            if (request != null) await PresentNotice(request);
+            return !_service.HasPending && result.Saved;
+        }
+        private async void RetrySave()
+        { try { await _service.RetrySaveAsync(); RefreshState(); } catch (Exception error) { ShowError(error); } }
+        private async void ReviewLatest()
+        { try { var request = _service.Requests.LastOrDefault(); if (request != null) await PresentNotice(request); } catch (Exception error) { ShowError(error); } }
+        private async void ReviewExternal()
+        {
+            if (_service.IsBusy) return;
+            try { await PresentNotice(new ForgeSettingsRequest(FORGE_SETTINGS_REQUEST.EXTERNAL_CHANGE, _service.Revision, "Read the current file and review its changes before staging them.")); }
+            catch (Exception error) { ShowError(error); }
+        }
+        private async Task PresentNotice(ForgeSettingsRequest request)
+        {
+            var choice = await _presenter.PresentAsync(request, CancellationToken.None);
+            if (_disposed) return;
+            if (choice == FORGE_SETTINGS_CHOICE.RETRY) await _service.RetrySaveAsync();
+            if (choice == FORGE_SETTINGS_CHOICE.REVIEW || request.Kind == FORGE_SETTINGS_REQUEST.CONFLICT) _service.DismissRequest(request.Id);
+            RefreshRows(); RefreshState();
+        }
+        private void RequestClose() => RequestExit(() => { if (!_navigator.IsDisposed && _navigator.CurrentId == _id) _navigator.Close(); });
+        /// <summary>Routes an explicitly wired Quit action through the same unapplied-changes decision.</summary>
+        public void RequestQuit() => RequestExit(() => UnityEngine.Application.Quit());
+        private async void RequestExit(Action accepted)
+        {
+            if (_closing || _disposed || _service.IsBusy) return; _closing = true;
+            try
+            {
+                bool close = !_service.HasPending;
+                if (!close)
+                {
+                    var request = new ForgeSettingsRequest(FORGE_SETTINGS_REQUEST.DIRTY_EXIT, _service.Revision, "There are unapplied changes. Apply them, discard them, or keep editing.");
+                    var choice = await _presenter.PresentAsync(request, CancellationToken.None);
+                    if (choice == FORGE_SETTINGS_CHOICE.DISCARD) { _service.Cancel(); close = true; }
+                    else if (choice == FORGE_SETTINGS_CHOICE.APPLY) close = await ApplyAndPresent();
+                }
+                if (close && !_disposed) accepted();
+            }
+            catch (Exception error) { ShowError(error); }
+            finally { _closing = false; }
+        }
+        private void ShowError(Exception error) { if (_status != null) _status.text = error.Message; ForgeLog.Warning("Settings UI: " + error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Settings"); }
+        private void Unbind(VisualElement container)
+        { if (container.userData is UiSettingsBinding binding) { binding.Dispose(); _visible.Remove(binding); } container.userData = null; container.Clear(); }
+        private void ReleaseView()
+        { if (_root == null) return; _service.Changed -= RefreshState; _appearanceAttachment?.Dispose(); _appearanceAttachment = null; foreach (var binding in _visible) binding.Dispose(); _visible.Clear(); _list = null; _categories = null; _categoryKeys.Clear(); _root = null; }
+        /// <summary>Releases this registration and presenter; never alters unrelated menu assets or preferences.</summary>
+        public void Dispose()
+        {
+            if (_disposed) return; _disposed = true; _presets?.Dispose(); _presenter.Dispose(); ReleaseView();
+            if (!_navigator.IsDisposed) _navigator.Withdraw(_id);
+        }
+    }
+}

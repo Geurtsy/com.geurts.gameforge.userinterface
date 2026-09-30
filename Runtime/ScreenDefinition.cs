@@ -18,6 +18,8 @@ namespace Geurts.GameForge.UserInterface
 
         /// <summary>Whether user back/cancel navigation can dismiss this view.</summary>
         public bool Dismissible { get; }
+        /// <summary>Optional owner request when Back targets a nondismissible view, for dirty-edit confirmation.</summary>
+        public Action RequestDismiss { get; set; }
 
         /// <summary>Optional cleanup for the factory's bindings and resources, called once when an opened view is released.</summary>
         public Action<VisualElement> Release { get; }

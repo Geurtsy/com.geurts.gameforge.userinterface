@@ -1,19 +1,26 @@
 {
   "name": "com.geurts.gameforge.userinterface",
-  "version": "0.7.0",
+  "version": "0.8.1",
   "displayName": "Geurts Game Forge User Interface Foundations",
   "description": "Editable UI Toolkit menus and Settings demos with ordered buttons, toggles, sliders, dropdowns and headings, typed value hooks and shared appearance. God is the only required Geurts brick. Requires separately licensed Odin Inspector and Quantum Console.",
   "documentationUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface/blob/main/README.md",
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface/blob/main/CHANGELOG.md",
   "unity": "6000.3",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.14.0",
+    "com.geurts.gameforge.god": "0.20.0",
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.uielements": "1.0.0"
   },
-  "author": { "name": "Geurts Game Forge", "url": "https://github.com/Geurtsy" },
+  "author": {
+    "name": "Geurts Game Forge",
+    "url": "https://github.com/Geurtsy"
+  },
   "samples": [
-    { "displayName": "Main Menu and Pause Menu", "description": "A guide to generating editable menus from the shared building blocks. Mouse and keyboard; game actions and pause policy remain configurable.", "path": "Samples~/MenuSample" }
+    {
+      "displayName": "Main Menu and Pause Menu",
+      "description": "A guide to generating editable menus from the shared building blocks. Mouse and keyboard; game actions and pause policy remain configurable.",
+      "path": "Samples~/MenuSample"
+    }
   ]
 }

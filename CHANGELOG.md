@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.8.1 - 2026-09-30
+
+- Reconcile the complete optional Settings bindings with published God 0.20.0 while retaining all UI 0.7.0 creation-draft features.
+- Refresh category choices when optional providers appear or withdraw while a Settings screen remains open, without staging values during hydration.
+- Release owned Settings views even beneath unrelated popups, preserving the other owner and allowing reconnection.
+- Isolate existing fixture EventSystems when testing late native panel creation; all runtime panel tests now pass in background validation.
+- Publish and validate immutable Git sources before the consuming project updates through God.
+
+## 0.8.0 - Unpublished development
+
+- Add optional real Settings bindings, generated screen, structured renderer extension, input capture control and preset library.
+- Reuse existing navigation, control subscription ownership and Appearance themes for consent, conflicts, recovery and external merge.
+- Add explicit Windows preset import/export dialogs; preserve existing files on export.
+- Add a nondismissible screen's owned dismissal request for conservative dirty-exit prompts.
+- Require God 0.18.0 neutral contracts. The Settings package remains optional; existing demo screens and Appearance storage are unchanged.
+- Add Inspector-authored Setting rows, category filtering, synchronized preset masks, custom renderer build validation and explicit Apply/Cancel/Quit hooks.
+- Require an attached panel before presentation can authorize consent; reconnect after God replacement and retain independent emergency navigation.
+
 ## 0.7.0 — 2026-09-29
 
 - Replaces immediate window creation with Prepare, edit through the existing themed Odin Inspectors, then Create assets or Cancel draft.

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Geurts.GameForge.UserInterface
 {
     /// <summary>Native control kinds; zero preserves existing serialized buttons.</summary>
-    public enum UI_CONTROL_KIND { BUTTON = 0, TOGGLE = 1, SLIDER = 2, HEADING = 3, DROPDOWN = 4 }
+    public enum UI_CONTROL_KIND { BUTTON = 0, TOGGLE = 1, SLIDER = 2, HEADING = 3, DROPDOWN = 4, SETTING = 5 }
 
     /// <summary>One ordered menu element, generated in menu-actions or bound to a named UXML control.</summary>
     [Serializable]
@@ -19,6 +19,10 @@ namespace Geurts.GameForge.UserInterface
         public string ElementName;
         [Tooltip("Caption or section heading. Empty keeps existing UXML text; generated elements use their name.")]
         public string Caption;
+        [ShowIf(nameof(IsSetting)), Tooltip("Optional definition implementing God's IForgeSettingReference. Settings is an optional package.")]
+        public ScriptableObject SettingReference;
+        [ShowIf(nameof(IsSetting)), Tooltip("Stable setting identity when no definition asset is assigned. Never interpreted as code or a member name.")]
+        public string SettingId;
         [ShowIf(nameof(IsButton)), Tooltip("Use shared Accent and On Accent colors for this button.")]
         public bool Primary;
         [ShowIf(nameof(IsButton)), Tooltip("Button operation. Start, Continue and Restart remain game-owned hooks.")]
@@ -49,6 +53,7 @@ namespace Geurts.GameForge.UserInterface
         public string DropdownDefault;
 
         private bool IsButton => Kind == UI_CONTROL_KIND.BUTTON;
+        private bool IsSetting => Kind == UI_CONTROL_KIND.SETTING;
         private bool SupportsGameAction => IsButton && Action != UI_BUTTON_ACTION.RESET_LOCAL_CONTROLS;
         private bool IsToggle => Kind == UI_CONTROL_KIND.TOGGLE;
         private bool IsSlider => Kind == UI_CONTROL_KIND.SLIDER;

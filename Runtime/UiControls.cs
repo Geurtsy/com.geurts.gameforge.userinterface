@@ -7,6 +7,18 @@ namespace Geurts.GameForge.UserInterface
     /// <summary>Binds standard UI Toolkit controls to consumer-owned actions without requiring another brick.</summary>
     public static class UiControls
     {
+        /// <summary>Binds any standard typed field. Hydration uses SetValueWithoutNotify and never invokes this callback.</summary>
+        /// <param name="field">Consumer-owned control.</param>
+        /// <param name="action">Explicit user edit callback.</param>
+        /// <returns>Owned idempotent subscription.</returns>
+        public static IDisposable BindValue<T>(BaseField<T> field, Action<T> action)
+        {
+            if (field == null) throw new ArgumentNullException(nameof(field));
+            if (action == null) throw new ArgumentNullException(nameof(action));
+            EventCallback<ChangeEvent<T>> callback = evt => action(evt.newValue);
+            field.RegisterValueChangedCallback(callback);
+            return new Subscription(() => field.UnregisterValueChangedCallback(callback));
+        }
         /// <summary>Subscribes to a named button. Dispose the returned token to remove only this subscription.</summary>
         /// <param name="root">Tree containing the control.</param>
         /// <param name="name">Required control name.</param>

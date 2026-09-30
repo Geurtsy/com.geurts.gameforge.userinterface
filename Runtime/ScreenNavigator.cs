@@ -53,6 +53,7 @@ namespace Geurts.GameForge.UserInterface
 
         /// <summary>Whether owned trees and subscriptions have been released.</summary>
         public bool IsDisposed { get; private set; }
+        internal bool HasAttachedPanel => _root.panel != null;
 
         // A source-asset preview refresh recreates views, but must retain screen history and popup layers.
         // This snapshot is transient and deliberately contains no visual trees or serialized state.
@@ -122,6 +123,38 @@ namespace Geurts.GameForge.UserInterface
             foreach (Entry entry in _popups)
                 if (entry.Definition.Id == id) throw new InvalidOperationException($"Screen '{id}' still has an open view.");
             return _definitions.Remove(id);
+        }
+
+        // Optional providers can disappear below an unrelated popup. Retire only their own views and definition.
+        internal void Withdraw(string id)
+        {
+            CheckReady();
+            if (id == null || !_definitions.ContainsKey(id)) return;
+            _transitioning = true;
+            try
+            {
+                Entry previous = Top;
+                var retired = new List<Entry>();
+                foreach (var stack in new[] { _popups, _screens })
+                    for (int index = stack.Count - 1; index >= 0; index--)
+                    {
+                        var entry = stack[index];
+                        if (entry.Definition.Id != id) continue;
+                        stack.RemoveAt(index); entry.Wrapper.RemoveFromHierarchy(); retired.Add(entry);
+                    }
+                _definitions.Remove(id);
+                RefreshVisibility();
+                if (!ReferenceEquals(previous, Top))
+                {
+                    CancelFocusWork();
+                    if (Top == null) RestoreOutsideFocus(); else FocusTop(true);
+                }
+                List<Exception> failures = null;
+                foreach (var entry in retired) ReleaseEntry(entry, ref failures);
+                if (retired.Count > 0) NotifyChanged(ref failures);
+                ThrowFailures(failures);
+            }
+            finally { EndTransition(); }
         }
 
         /// <summary>Pushes a new screen and hides the previous screen. The factory runs before any existing view changes.</summary>
@@ -240,7 +273,8 @@ namespace Geurts.GameForge.UserInterface
         {
             CheckReady();
             Entry entry = Top;
-            if (entry == null || (requireDismissible && !entry.Definition.Dismissible)) return false;
+            if (entry == null) return false;
+            if (requireDismissible && !entry.Definition.Dismissible) { entry.Definition.RequestDismiss?.Invoke(); return false; }
             _transitioning = true;
             try
             {

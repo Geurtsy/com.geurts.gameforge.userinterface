@@ -1,12 +1,20 @@
 # Geurts Game Forge User Interface Foundations
 
-Version **0.7.0**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
+Version **0.8.1 preview**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
 
 Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a screen name and unique id, and **Prepare screen**. New screens use Ordered controls and the selected menu's shared theme. An optional Back button is included by default. Creation saves the new screen and its selected menu; existing screens and scene content are preserved. See [menu authoring](Documentation~/Authoring.md#add-screens-to-an-existing-menu).
 
 **Initial preview:** available from its own Git repository through the God catalogue. Native input and visual acceptance remain pending. See the dated [validation checkpoint](Documentation~/Validation.md) for completed checks and remaining gates.
 
-God **0.14.0** is the only required Geurts brick; its shared Editor API supplies the larger opening window size. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
+God **0.20.0** is the only required Geurts brick; its neutral contracts support optional Settings integration. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
+
+## Optional real Settings integration
+
+With Settings System 0.2.1 installed, explicitly add `UiSettingsConnection` to an existing `UserInterfaceHost`, use a distinct screen ID, and connect the selected menu action to `OpenSettings`. It reuses that host's navigator and Appearance service. Existing demos, manual screens and immediately saved Appearance preferences are not migrated.
+
+`UiSettingsBinding` supplies the same disposable row for generated screens and manual layouts. Edits stage in the neutral service; Apply activates and saves accepted changes. Hydration is silent. `UiSettingsStructuredViews.Register` adds an explicit codec renderer with an owned lifetime. Input capture requires a capable Settings owner and cancels when its view closes.
+
+The preset library supports explicit capture masks, pending/applied sources, search and paging, staged selection, rename, duplicate, protected Default, confirmation before delete, and Windows import/export. Exports require an unused destination. Recovery and external merge stage a review before Apply. Keep/Revert uses the coordinator's unscaled deadline and conservative dismissal. Gamepad behavior and the full native acceptance matrix remain separate validation gates.
 
 New UI Foundations windows prefer 1000 × 760, reduced to fit the main Unity Editor where space permits, subject to the existing 300 × 300 minimum. An already-open window keeps its size and docking; windows remain resizable.
 
@@ -50,6 +58,8 @@ The `UserInterface` log topic and `UserInterface.Lifecycle` health check work th
 
 ## Installation
 
+The 0.8.1 update adds optional real Settings integration through God 0.20.0. Add `UiSettingsConnection` to an existing host and wire an explicit action to `OpenSettings`. Generated views and Inspector-authored **Setting** rows share the same staged proposal. Manual rows accept a neutral definition reference or stable ID; connect Apply/Cancel to the connection's matching methods and use `RequestQuit` for a Settings-aware exit decision. `UiSettingsRenderer` assets in Resources supply required custom structured controls. `UiSettingsEmergencyInput` optionally opens Settings with an independent F10 action. Existing demos and Appearance keep their separate local/immediate contracts. Settings is still an optional peer.
+
 This package is maintained independently in [Geurtsy/com.geurts.gameforge.userinterface](https://github.com/Geurtsy/com.geurts.gameforge.userinterface). After installing God and the licensed prerequisites, refresh God's catalogue and install **User Interface Foundations**. God installs the catalogue's immutable commit; future catalogue releases can then be checked and applied through God. A manual branch or tag selection remains a user-selected source rather than following catalogue releases.
 
-A source checkout can also be installed with Unity Package Manager **Add package from disk**, selecting `package.json`. Neither the package nor the sample redistributes licensed vendor assets.
+Install only a verified immutable Git source. Source checkouts are authoring workspaces: push candidate commits for isolated validation and keep the consuming project on its previous published Git version until a newer release is on remote main and in the catalogue. Neither the package nor the sample redistributes licensed vendor assets.

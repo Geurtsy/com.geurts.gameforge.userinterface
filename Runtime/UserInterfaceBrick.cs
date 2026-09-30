@@ -28,7 +28,7 @@ namespace Geurts.GameForge.UserInterface
     public sealed class UserInterfaceBrick : IBrick, IBrickSettingsEditor
     {
         public const string PackageId = "com.geurts.gameforge.userinterface";
-        public const string PackageVersion = "0.7.0";
+        public const string PackageVersion = "0.8.1";
         private BrickContext _context;
         private UserInterfaceService _service;
         public string Id => PackageId;
@@ -48,6 +48,7 @@ namespace Geurts.GameForge.UserInterface
             Preferences.MaximumDepth = Mathf.Clamp(Preferences.MaximumDepth, 1, 128);
             ForgeLog.RegisterTopics("UserInterface");
             _service = new UserInterfaceService(Preferences);
+            foreach (var renderer in Resources.LoadAll<UiSettingsRenderer>("")) context.Own(UiSettingsStructuredViews.Register(renderer.Codec, renderer.Create));
             context.Own(ForgeDiagnostics.Register(new ForgeInspection
             {
                 Owner = Id, Id = "UserInterface.Hosts", Label = "UI Foundations hosts",

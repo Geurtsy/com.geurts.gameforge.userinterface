@@ -1,0 +1,20 @@
+.geurts-settings-screen, .geurts-settings-presets, .geurts-settings-dialog {
+    padding: 20px;
+    margin: 16px;
+    border-width: 1px;
+    border-radius: 10px;
+    flex-shrink: 1;
+    max-height: 94%;
+}
+.geurts-settings-row {
+    padding: 12px;
+    margin-bottom: 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(128, 128, 128, 0.35);
+}
+.geurts-settings-row > .unity-label { white-space: normal; margin-bottom: 6px; }
+.geurts-settings-screen .ggf-button, .geurts-settings-presets .ggf-button, .geurts-settings-dialog .ggf-button { margin-right: 8px; }
+.geurts-settings-dialog { min-width: 320px; max-width: 900px; align-self: center; }
+.geurts-settings-row .unity-base-field { min-height: 32px; flex-shrink: 0; }
+.geurts-settings-screen .unity-collection-view__item:hover,
+.geurts-settings-screen .unity-list-view__item:hover { background-color: rgba(0, 0, 0, 0); }

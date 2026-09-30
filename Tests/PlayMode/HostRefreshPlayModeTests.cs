@@ -203,11 +203,22 @@ namespace Geurts.GameForge.UserInterface.Tests
         private int _openCalls, _closeCalls, _replacementCloseCalls;
         private GameObject _eventsOwner, _otherSelection;
         private EventSystem _previousEvents;
+        private readonly List<EventSystem> _suspendedEvents = new List<EventSystem>();
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
             _openCalls = _closeCalls = _replacementCloseCalls = 0;
+            _previousEvents = EventSystem.current;
+            // An existing fixture EventSystem can claim the panel before the late owner is created.
+            // Suspend and restore those systems; Unity must create the native handler itself.
+            _suspendedEvents.Clear();
+            foreach (var existing in UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None))
+                if (existing.enabled)
+                {
+                    _suspendedEvents.Add(existing);
+                    existing.enabled = false;
+                }
             _theme = ScriptableObject.CreateInstance<UiTheme>();
             _main = NewScreen("main"); _details = NewScreen("details"); _pause = NewScreen("pause");
             _opened = ScriptableObject.CreateInstance<UiAction>();
@@ -240,10 +251,13 @@ namespace Geurts.GameForge.UserInterface.Tests
             _service?.Dispose();
             if (_eventsOwner) UnityEngine.Object.Destroy(_eventsOwner);
             if (_otherSelection) UnityEngine.Object.Destroy(_otherSelection);
-            if (_previousEvents) EventSystem.current = _previousEvents;
             foreach (UnityEngine.Object asset in new UnityEngine.Object[] { _owner, _panel, _theme, _menu, _main, _details, _pause, _opened, _closed, _replacementClosed })
                 if (asset) UnityEngine.Object.Destroy(asset);
             yield return null;
+            foreach (var existing in _suspendedEvents)
+                if (existing) existing.enabled = true;
+            _suspendedEvents.Clear();
+            if (_previousEvents) EventSystem.current = _previousEvents;
         }
 
         [UnityTest]
@@ -296,7 +310,6 @@ namespace Geurts.GameForge.UserInterface.Tests
 
         private EventSystem CreateLateEventSystem()
         {
-            _previousEvents = EventSystem.current;
             _eventsOwner = new GameObject("Late UI Foundations EventSystem", typeof(EventSystem));
             var events = _eventsOwner.GetComponent<EventSystem>();
             EventSystem.current = events;
