@@ -28,7 +28,7 @@ namespace Geurts.GameForge.UserInterface
     public sealed class UserInterfaceBrick : IBrick, IBrickSettingsEditor
     {
         public const string PackageId = "com.geurts.gameforge.userinterface";
-        public const string PackageVersion = "0.8.0";
+        public const string PackageVersion = "0.8.1";
         private BrickContext _context;
         private UserInterfaceService _service;
         public string Id => PackageId;

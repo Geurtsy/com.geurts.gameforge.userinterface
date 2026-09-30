@@ -25,8 +25,13 @@ namespace Geurts.GameForge.UserInterface.Tests
             {
                 navigator.Register(new ScreenDefinition("caller", () => new VisualElement())); navigator.Open("caller"); screen.Open();
                 var list = root.Q<ListView>(); Assert.That(list.itemsSource.Count, Is.Zero);
+                var categories = root.Q<DropdownField>("settings-category");
+                Assert.That(categories.choices, Is.EqualTo(new[] { "All categories" }));
                 service.Visible = true; service.Publish(); Assert.That(list.itemsSource.Count, Is.EqualTo(1));
+                Assert.That(categories.choices, Does.Contain("Game"));
                 service.Visible = false; service.Publish(); Assert.That(list.itemsSource.Count, Is.Zero);
+                Assert.That(categories.choices, Is.EqualTo(new[] { "All categories" }));
+                Assert.That(service.Submissions, Is.Zero, "Provider hydration must never stage a value.");
             }
             Assert.That(service.Observers, Is.Zero);
         }
@@ -100,7 +105,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
         private sealed class Service : IForgeSettingsService
         {
-            private readonly ForgeSettingDescriptor _definition = new ForgeSettingDescriptor("game.test", "game.owner", "Test setting", "Typed value used by two views", ForgeSettingValue.Integer(1), minimum: 0, maximum: 10);
+            private readonly ForgeSettingDescriptor _definition = new ForgeSettingDescriptor("game.test", "game.owner", "Test setting", "Typed value used by two views", ForgeSettingValue.Integer(1), "Game", minimum: 0, maximum: 10);
             private ForgeSettingValue _pending;
             private Action _changed;
             internal int Submissions, Observers, PresenterCount;

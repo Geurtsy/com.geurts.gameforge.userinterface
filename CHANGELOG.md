@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 - 2026-09-30
+
+- Reconcile the complete optional Settings bindings with published God 0.20.0 while retaining all UI 0.7.0 creation-draft features.
+- Refresh category choices when optional providers appear or withdraw while a Settings screen remains open, without staging values during hydration.
+- Publish and validate immutable Git sources before the consuming project updates through God.
+
 ## 0.8.0 - Unpublished development
 
 - Add optional real Settings bindings, generated screen, structured renderer extension, input capture control and preset library.

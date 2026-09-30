@@ -1,6 +1,6 @@
 # Geurts Game Forge User Interface Foundations
 
-Version **0.8.0 development**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
+Version **0.8.1 development**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.3**. Initial input scope is mouse and keyboard.
 
 Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a screen name and unique id, and **Prepare screen**. New screens use Ordered controls and the selected menu's shared theme. An optional Back button is included by default. Creation saves the new screen and its selected menu; existing screens and scene content are preserved. See [menu authoring](Documentation~/Authoring.md#add-screens-to-an-existing-menu).
 
@@ -58,7 +58,7 @@ The `UserInterface` log topic and `UserInterface.Lifecycle` health check work th
 
 ## Installation
 
-The unpublished 0.8.0 update adds optional real Settings integration through God 0.18.0. Add `UiSettingsConnection` to an existing host and wire an explicit action to `OpenSettings`. Generated views and Inspector-authored **Setting** rows share the same staged proposal. Manual rows accept a neutral definition reference or stable ID; connect Apply/Cancel to the connection's matching methods and use `RequestQuit` for a Settings-aware exit decision. `UiSettingsRenderer` assets in Resources supply required custom structured controls. `UiSettingsEmergencyInput` optionally opens Settings with an independent F10 action. Existing demos and Appearance keep their separate local/immediate contracts. Settings is still an optional peer.
+The unpublished 0.8.1 update adds optional real Settings integration through God 0.20.0. Add `UiSettingsConnection` to an existing host and wire an explicit action to `OpenSettings`. Generated views and Inspector-authored **Setting** rows share the same staged proposal. Manual rows accept a neutral definition reference or stable ID; connect Apply/Cancel to the connection's matching methods and use `RequestQuit` for a Settings-aware exit decision. `UiSettingsRenderer` assets in Resources supply required custom structured controls. `UiSettingsEmergencyInput` optionally opens Settings with an independent F10 action. Existing demos and Appearance keep their separate local/immediate contracts. Settings is still an optional peer.
 
 This package is maintained independently in [Geurtsy/com.geurts.gameforge.userinterface](https://github.com/Geurtsy/com.geurts.gameforge.userinterface). After installing God and the licensed prerequisites, refresh God's catalogue and install **User Interface Foundations**. God installs the catalogue's immutable commit; future catalogue releases can then be checked and applied through God. A manual branch or tag selection remains a user-selected source rather than following catalogue releases.
 

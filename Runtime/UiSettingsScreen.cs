@@ -27,6 +27,8 @@ namespace Geurts.GameForge.UserInterface
         private Button _apply, _cancel, _review;
         private string _search = "";
         private string _category = "";
+        private DropdownField _categories;
+        private readonly List<string> _categoryKeys = new List<string>();
         private bool _closing, _disposed;
 
         /// <summary>Registers a new screen identity without replacing existing menus, demos, themes or Appearance.</summary>
@@ -49,11 +51,14 @@ namespace Geurts.GameForge.UserInterface
             _root = new VisualElement { name = "geurts-real-settings" }; _root.AddToClassList("geurts-settings-screen"); _root.style.flexGrow = 1;
             _root.Add(new Label("Settings"));
             var search = new TextField("Search") { name = "settings-search" }; search.RegisterValueChangedCallback(change => { _search = change.newValue; RefreshRows(); }); _root.Add(search);
-            var categories = _service.Snapshot().Where(state => state.Definition.Exposed).Select(state => state.Definition).OrderBy(definition => definition.CategoryOrder).GroupBy(definition => definition.Category).ToArray();
-            var categoryKeys = new[] { "" }.Concat(categories.Select(group => group.Key)).ToList();
-            var categoryNames = new[] { "All categories" }.Concat(categories.Select(group => group.First().CategoryLabel)).ToList();
-            var category = new DropdownField("Category", categoryNames, 0);
-            category.RegisterValueChangedCallback(_ => { _category = categoryKeys[category.index]; RefreshRows(); }); _root.Add(category);
+            _categories = new DropdownField("Category") { name = "settings-category" };
+            _categories.RegisterValueChangedCallback(_ =>
+            {
+                int index = _categories.index;
+                if (index < 0 || index >= _categoryKeys.Count) return;
+                _category = _categoryKeys[index]; RefreshRows();
+            });
+            _root.Add(_categories);
             _list = new ListView { itemsSource = _rows, virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight, selectionType = SelectionType.None };
             _list.style.flexGrow = 1; _list.style.minHeight = 200;
             _list.makeItem = () => new VisualElement();
@@ -74,8 +79,19 @@ namespace Geurts.GameForge.UserInterface
         private void RefreshRows(bool force = true)
         {
             if (_list == null) return;
-            var next = _service.Snapshot().Where(state => state.Definition.Exposed && (!state.Definition.DeveloperOnly || UnityEngine.Debug.isDebugBuild) && !(state.Definition.HideUnavailable && !state.Available)
-                && (string.IsNullOrEmpty(_category) || state.Definition.Category == _category)
+            var exposed = _service.Snapshot().Where(state => state.Definition.Exposed && (!state.Definition.DeveloperOnly || UnityEngine.Debug.isDebugBuild) && !(state.Definition.HideUnavailable && !state.Available)).ToList();
+            var categories = exposed.Select(state => state.Definition).OrderBy(definition => definition.CategoryOrder).ThenBy(definition => definition.Category, StringComparer.Ordinal).GroupBy(definition => definition.Category).ToArray();
+            var keys = new[] { "" }.Concat(categories.Select(group => group.Key)).ToList();
+            var labels = new[] { "All categories" }.Concat(categories.Select(group => group.First().CategoryLabel)).ToList();
+            if (!_categoryKeys.SequenceEqual(keys) || !_categories.choices.SequenceEqual(labels))
+            {
+                _categoryKeys.Clear(); _categoryKeys.AddRange(keys);
+                if (!_categoryKeys.Contains(_category)) _category = "";
+                _categories.choices = labels;
+                _categories.SetValueWithoutNotify(labels[_categoryKeys.IndexOf(_category)]);
+            }
+            var next = exposed.Where(state =>
+                (string.IsNullOrEmpty(_category) || state.Definition.Category == _category)
                 && (string.IsNullOrEmpty(_search) || (state.Definition.Label + " " + state.Definition.CategoryLabel + " " + state.Definition.Description + " " + state.Definition.SearchTerms).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0))
                 .OrderBy(state => state.Definition.CategoryOrder).ThenBy(state => state.Definition.Category, StringComparer.Ordinal).ThenBy(state => state.Definition.Order).ToList();
             // Ordinary edits must not destroy the focused field or cancel an in-progress binding capture.
@@ -147,7 +163,7 @@ namespace Geurts.GameForge.UserInterface
         private void Unbind(VisualElement container)
         { if (container.userData is UiSettingsBinding binding) { binding.Dispose(); _visible.Remove(binding); } container.userData = null; container.Clear(); }
         private void ReleaseView()
-        { if (_root == null) return; _service.Changed -= RefreshState; _appearanceAttachment?.Dispose(); _appearanceAttachment = null; foreach (var binding in _visible) binding.Dispose(); _visible.Clear(); _list = null; _root = null; }
+        { if (_root == null) return; _service.Changed -= RefreshState; _appearanceAttachment?.Dispose(); _appearanceAttachment = null; foreach (var binding in _visible) binding.Dispose(); _visible.Clear(); _list = null; _categories = null; _categoryKeys.Clear(); _root = null; }
         /// <summary>Releases this registration and presenter; never alters unrelated menu assets or preferences.</summary>
         public void Dispose()
         {
