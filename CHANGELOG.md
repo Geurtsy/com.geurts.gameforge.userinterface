@@ -3,6 +3,7 @@
 ## 0.9.0
 
 - Target Unity 6000.6.3f1, replace deprecated object search and ID conversion APIs, and update Undo and legacy authoring tests for EntityId.
+- Require God 0.22.0 as the Unity 6000.6.3f1-compatible shared brick.
 
 ## 0.8.1 - 2026-09-30
 
