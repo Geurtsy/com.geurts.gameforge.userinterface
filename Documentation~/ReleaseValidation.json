@@ -1,0 +1,136 @@
+{
+  "date": "2026-09-30",
+  "unity": "6000.3.24f1",
+  "platform": "Windows Standalone64",
+  "settingsVersion": "0.2.1",
+  "uiVersion": "0.8.1",
+  "godMinimum": "0.20.0",
+  "productionCandidates": {
+    "settings": "534917cfc2572101d6bef9fb9fa3eae57e91a941",
+    "userinterface": "1065ece0f8b80e582c8fc145f52a725ca7b2e674",
+    "audio": "f6fcb80381ce7ca0053d4e0aea79273c05d4e0ee",
+    "god": "ac5136fcf617fc69e43972a64132a537452ace9a"
+  },
+  "playerProbeSettingsCandidate": "9b8c86de5f972192dbcb5d214f14bcbbc45b2d05",
+  "packageSources": "immutable Git commits only",
+  "limits": [
+    "No native rendered acceptance",
+    "No physical keyboard or controller acceptance",
+    "No display/HDR/multiple-monitor transitions",
+    "No audible or physical-device-loss acceptance",
+    "God mixed-suite Unity internal AssetStoreCache exception passed exact retry; six explicit God fixture/permission skips remain"
+  ],
+  "evidence": [
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/EditMode.xml",
+      "sha256": "b58bcc0ae0d75ec299f26093351e5816d9095232000673ee660c0be1c7dc608e",
+      "result": {
+        "total": "512",
+        "passed": "505",
+        "failed": "1",
+        "skipped": "6",
+        "result": "Failed(Child)"
+      }
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/EditMode-TransitionRetry.xml",
+      "sha256": "5b8b39d4f8c958ab734329505897e9d68ce7b8771d73749a113675f3eeba4e6e",
+      "result": {
+        "total": "1",
+        "passed": "1",
+        "failed": "0",
+        "skipped": "0",
+        "result": "Passed"
+      }
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/PlayMode.xml",
+      "sha256": "ff154bdff9845ab9920b2e5c22477c3dfbe957fd7e9a6808ad38e52b2bf3a67c",
+      "result": {
+        "total": "39",
+        "passed": "39",
+        "failed": "0",
+        "skipped": "0",
+        "result": "Passed"
+      }
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/SettingsOnly.xml",
+      "sha256": "8065b0d67cb494a21a02670db20ff649423d60ea79f60ce5fa1c59bf3f7c1c80",
+      "result": {
+        "total": "78",
+        "passed": "78",
+        "failed": "0",
+        "skipped": "0",
+        "result": "Passed"
+      }
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/UiOnly.log",
+      "sha256": "ec6cb06889b120f2ac8c7fc76bd64358623ef472e583394641f2d643095c8d42"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/UiOnly.exit.txt",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": ".local/BricksReleaseValidation/Evidence/combined-integration-2.xml",
+      "sha256": "a6fa7243b01cf9b8d2145897846bc40574ffe37f315c445770140df041896399",
+      "result": {
+        "total": "5",
+        "passed": "5",
+        "failed": "0",
+        "skipped": "0",
+        "result": "Passed"
+      }
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-Mono2x/build.txt",
+      "sha256": "6d8c19960ba64fbfa1893095c644ca86c83d32ca4640ac9ae16a80cebb68b0e7"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-Mono2x/configuration.txt",
+      "sha256": "5749e574bf2a4cb485097d5b303a220526a356d40b6e58d4250c5a1a7c69c243"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-Mono2x/Player/self-test.exit.json",
+      "sha256": "181f618ffa5ad1adef0f94cc4588e2ed252928c429df7849a2a8ec0521f3cfbf"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-Mono2x/Player/verify-load.exit.json",
+      "sha256": "181f618ffa5ad1adef0f94cc4588e2ed252928c429df7849a2a8ec0521f3cfbf"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-Mono2x/Player/Evidence/player-tests.txt",
+      "sha256": "898e7a2c4f860c88cb9c0199ed5b77b7be8e8b45209dbfcd93e78f19db7b32fe"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-Mono2x/Player/Evidence/reload.txt",
+      "sha256": "df345ea12f0473a54a0a49b4354a284973b985783d6aafa6e61a17f2bef07e9e"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-IL2CPP/build.txt",
+      "sha256": "6d8c19960ba64fbfa1893095c644ca86c83d32ca4640ac9ae16a80cebb68b0e7"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-IL2CPP/configuration.txt",
+      "sha256": "664e109ab79dc7efb2fddcd6655fd08a6de93910f1af43457a7648609fc01a0b"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-IL2CPP/Player/self-test.exit.json",
+      "sha256": "be7c52428b103b7cf45d977f901f65e72576b1248e43f343bb26852e1345ed03"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-IL2CPP/Player/verify-load.exit.json",
+      "sha256": "be7c52428b103b7cf45d977f901f65e72576b1248e43f343bb26852e1345ed03"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-IL2CPP/Player/Evidence/player-tests.txt",
+      "sha256": "898e7a2c4f860c88cb9c0199ed5b77b7be8e8b45209dbfcd93e78f19db7b32fe"
+    },
+    {
+      "path": ".local/SettingsReleaseValidation/Evidence/Windows-IL2CPP/Player/Evidence/reload.txt",
+      "sha256": "df345ea12f0473a54a0a49b4354a284973b985783d6aafa6e61a17f2bef07e9e"
+    }
+  ]
+}

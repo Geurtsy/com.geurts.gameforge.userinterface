@@ -1,4 +1,47 @@
-# Validation — 0.7.0
+# Validation - 0.8.1
+
+All checks ran in isolated background Unity 6000.3.24f1 processes. God 0.20.0 is the only mandatory Geurts dependency. Every installed Geurts package was resolved from Git; the main Settings/UI fixture excludes Audio, while the separate combined fixture supplies Audio 0.3.0 and FMOD Unity 2.03.14. Licensed Odin 4.0.2.4 and Quantum Console 2.6.7 remain private fixture prerequisites.
+
+| Current check | Result | Retained evidence |
+|---|---|---|
+| Settings Editor and conditional URP suites | 81/81 passed, no skips | `.local/SettingsReleaseValidation/Evidence/EditMode.xml` |
+| UI Editor and persistence suites | 112/112 passed, no skips | Same full Editor XML |
+| Full mixed Editor run | 505 passed, one Unity internal AssetStoreCache import exception, six explicit God skips | Same full Editor XML; the failure is retained |
+| Exact failed God reload case, fresh run | 1/1 passed | `EditMode-TransitionRetry.xml` |
+| Complete UI runtime-panel and Settings safety suites | 39/39 passed: UI 38 + Settings 1, no skips | `PlayMode.xml` |
+| Actual Settings + UI + native FMOD integration | 5/5 passed, no skips | `.local/BricksReleaseValidation/Evidence/combined-integration-2.xml` |
+
+The six God skips are two Windows symbolic-link cases requiring permission 1314, three dedicated untitled-scene fixture cases and one dedicated generated-bootstrap fixture case. No failed or skipped test is counted as a pass. The mixed-run engine exception originates in Unity PackageManager.UI's `AssetStoreCache.UpdateImportedAssets`; the exact God case passed on its isolated retry without a source change.
+
+Settings runtime candidate `534917cfc2572101d6bef9fb9fa3eae57e91a941` and UI candidate `1065ece0f8b80e582c8fc145f52a725ca7b2e674` were used for the Editor, PlayMode and combined checks. God was `ac5136fcf617fc69e43972a64132a537452ace9a`; combined Audio was `f6fcb80381ce7ca0053d4e0aea79273c05d4e0ee`. Later Settings commits add validation helpers, evidence and documentation only; the tested production source is unchanged.
+
+The earlier two native-panel failures were reproduced before repair. Existing fixture EventSystems had already claimed the panel. The corrected tests suspend and restore those systems and let Unity create its genuine late handler. They now pass without constructing a fake handler or controlling the desktop. The current package tests also verify synchronous shutdown, hidden-view withdrawal/reconnection, category refresh and separate applied/pending preset values.
+
+The combined checks use real slider events, actual Settings persistence and FMOD VCA base-gain readback for both startup orders, including Audio becoming ready after initial Settings loading while retaining a pending draft. The opt-in source and reproduction instructions are published with Settings under `Tests~/Integration/SettingsAudioUi`; the folder adds no package dependency.
+
+Native rendered layouts, physical keyboard/controller input, real display/HDR/multi-monitor changes, OS dialogs, audible quality and physical audio-device loss remain unverified. The user requires background-only checks. These limits are acceptance boundaries, not reported passes. The live consuming project was not edited or upgraded by these package checks.
+
+## Built Windows players
+
+The final published probe source, Settings `9b8c86de5f972192dbcb5d214f14bcbbc45b2d05` and UI `1065ece0f8b80e582c8fc145f52a725ca7b2e674`, built Windows Standalone64 development players with Mono and IL2CPP. Both builds reported zero errors and zero warnings. IL2CPP used High managed stripping with shared platform settings. Both self-tests and both fresh-process reloads exited 0.
+
+These actual built players exercise two UI Toolkit bindings sharing a pending edit, no effect before Apply, accepted-value persistence, Cancel, validated preset export and an authored receiver consumed by the imported demonstration object. A second Windows process verifies the stored value is restored. Runs use `-batchmode -nographics`; display effects are explicitly unavailable in this probe. The result does not establish visual layout or physical input.
+
+Evidence is under `.local/SettingsReleaseValidation/Evidence/Windows-Mono2x/` and `Windows-IL2CPP/`, including `build.txt`, `configuration.txt`, both process exit JSON files, player logs, `Player/Evidence/player-tests.txt` and `reload.txt`. Initial attempts are retained separately. The completion runtime diffs also received independent code review, with no actionable finding; that review is distinct from the executed tests.
+
+## Optional dependencies absent
+
+A fresh isolated project resolved only God 0.20.0 and Settings 0.2.1 from Git, without UI, Audio, Diagnostics or URP. Its complete Settings Editor suite passed **78/78**, with no failures or skips (`SettingsOnly.xml`, exit 0). The fixture then replaced Settings with UI 0.8.1 from Git; God + UI compiled successfully with Settings absent (`UiOnly.log`, exit 0). No embedded package source was used. Initial import recorded an unrelated long-path stylesheet error in Unity's optional 2D tooling; it did not affect the package compilation or executed tests.
+
+## Reproduce with Git sources
+
+Create a disposable Windows Unity project with independent settings storage and install exact pushed commit URLs for God, Settings and UI. Add the intended packages to `testables`. Supply licensed prerequisites separately. Never embed, copy or use `file:` package sources. Keep the consumer on its previous published Git version until the validated newer version is on remote main and pinned in the catalogue.
+
+Run background Unity with `-runTests -testPlatform EditMode` or `PlayMode`, an explicit isolated `-projectPath`, XML result and log destinations; omit `-quit` for test runs. Use one Unity process per project. Record actual exits and XML counts. Current test evidence hashes and source revisions are listed in `ReleaseValidation.json`.
+
+Settings publishes opt-in player probe sources under `Tools~/Validation`: copy only the selected helper scripts into an isolated project's Assets and Editor folders. Keep every package installed from Git. The full probe uses optional UI and the imported Enemy Aggression sample; the separate core probe requires only God and Settings. The build helpers require `.geurts-settings-validation-fixture`. Run a fresh `--session=<unique-name>` with `--self-test`, then a separate process with `--verify-load` and the same session, both using `-batchmode -nographics`.
+
+## Historical release checkpoints through 0.7.0
 
 Use an isolated Unity 6000.3 project with God 0.14.0 and UI Foundations as its only Geurts packages. Supply licensed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7 locally; never redistribute their assets. The implementation validation target is Windows Unity 6000.3.24f1, Input System 1.20.0, uGUI 2.0.0 and Unity Test Framework 1.6.0. The historical 0.1.0 and 0.1.1 runtime checkpoints below used God 0.12.0; they do not establish the 0.1.2 window-sizing change.
 

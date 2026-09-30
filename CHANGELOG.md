@@ -4,6 +4,8 @@
 
 - Reconcile the complete optional Settings bindings with published God 0.20.0 while retaining all UI 0.7.0 creation-draft features.
 - Refresh category choices when optional providers appear or withdraw while a Settings screen remains open, without staging values during hydration.
+- Release owned Settings views even beneath unrelated popups, preserving the other owner and allowing reconnection.
+- Isolate existing fixture EventSystems when testing late native panel creation; all runtime panel tests now pass in background validation.
 - Publish and validate immutable Git sources before the consuming project updates through God.
 
 ## 0.8.0 - Unpublished development
