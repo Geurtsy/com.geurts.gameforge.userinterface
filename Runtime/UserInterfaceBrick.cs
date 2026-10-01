@@ -1,4 +1,4 @@
-// IMPORTANT: This script must comply with GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeDocumentation/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -28,7 +28,7 @@ namespace Geurts.GameForge.UserInterface
     public sealed class UserInterfaceBrick : IBrick, IBrickSettingsEditor
     {
         public const string PackageId = "com.geurts.gameforge.userinterface";
-        public const string PackageVersion = "0.10.0";
+        public const string PackageVersion = "0.10.1";
         private BrickContext _context;
         private UserInterfaceService _service;
         public string Id => PackageId;

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.10.1] - 2026-10-01
+
+- Adopt Commandments guidance names and canonical links; preserve package/API identities, Unity metadata GUIDs and existing consumer content.
+
 ## 0.10.0 - 2026-10-01
 
 - Generate menu hosts with Panel Renderer and use its versioned UI reload callbacks, retaining navigation and avoiding duplicate pause callbacks during reload.
