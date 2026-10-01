@@ -23,6 +23,8 @@ namespace Geurts.GameForge.UserInterface.Editor
         public Type HostType => typeof(UserInterfaceHost);
         public Type MenuType => typeof(MenuAsset);
         public Type AppearanceType => typeof(UiTheme);
+        public ScriptableObject MenuFor(Component host) => (host as UserInterfaceHost)?.Menu;
+        public ScriptableObject AppearanceFor(ScriptableObject menu) => (menu as MenuAsset)?.Theme;
         public IReadOnlyList<ForgeSettingsMenuControl> Controls(ScriptableObject menu) => menu is MenuAsset asset ? asset.Screens.Where(screen => screen != null)
             .SelectMany(screen => screen.Controls.Where(control => control != null && control.Kind == UI_CONTROL_KIND.BUTTON).Select(control => new ForgeSettingsMenuControl { Screen = screen, Name = control.ElementName, Label = screen.Title + " → " + (string.IsNullOrWhiteSpace(control.Caption) ? control.ElementName : control.Caption) })).ToArray() : Array.Empty<ForgeSettingsMenuControl>();
 
