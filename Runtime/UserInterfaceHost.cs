@@ -106,11 +106,12 @@ namespace Geurts.GameForge.UserInterface
         private void BindSurface()
         {
             var renderer = GetComponent<PanelRenderer>();
-            if (_surfaceBound && _panelRenderer == renderer) return;
+            var document = renderer ? null : GetComponent<UIDocument>();
+            if (_surfaceBound && ReferenceEquals(_panelRenderer, renderer) && ReferenceEquals(_document, document)) return;
             UnbindSurface();
             _surfaceBound = true;
             _panelRenderer = renderer;
-            _document = renderer ? null : GetComponent<UIDocument>();
+            _document = document;
             if (!renderer) return;
             _bindingSurface = true;
             try { renderer.RegisterUIReloadCallback(PanelReloaded); }
