@@ -215,7 +215,7 @@ namespace Geurts.GameForge.UserInterface
             _root.UnregisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
             _root.UnregisterCallback<AttachToPanelEvent>(OnAttached);
             _root.UnregisterCallback<DetachFromPanelEvent>(OnDetached);
-            _root.RemoveFromHierarchy();
+            if (!_root.resourcesReleased) _root.RemoveFromHierarchy();
             _definitions.Clear();
             Changed = null;
             RestoreOutsideFocus();
@@ -325,8 +325,10 @@ namespace Geurts.GameForge.UserInterface
             Entry[] screens = _screens.ToArray();
             _popups.Clear();
             _screens.Clear();
-            _popupsRoot.Clear();
-            _screensRoot.Clear();
+            // Panel Renderer releases the old tree before notifying us of a native reload.
+            // Its hierarchy is already gone, but each consumer binding still needs cleanup.
+            if (!_popupsRoot.resourcesReleased) _popupsRoot.Clear();
+            if (!_screensRoot.resourcesReleased) _screensRoot.Clear();
             List<Exception> failures = null;
             for (int i = popups.Length - 1; i >= 0; i--) ReleaseEntry(popups[i], ref failures);
             for (int i = screens.Length - 1; i >= 0; i--) ReleaseEntry(screens[i], ref failures);
@@ -484,7 +486,7 @@ namespace Geurts.GameForge.UserInterface
             return entry.FocusRing.GetNextFocusable(null, VisualElementFocusChangeDirection.right) as VisualElement ?? entry.Wrapper;
         }
 
-        private static bool CanFocus(VisualElement element) => element != null && element.canGrabFocus && element.enabledInHierarchy && element.resolvedStyle.display != DisplayStyle.None && element.resolvedStyle.visibility != Visibility.Hidden;
+        private static bool CanFocus(VisualElement element) => element != null && !element.resourcesReleased && element.canGrabFocus && element.enabledInHierarchy && element.resolvedStyle.display != DisplayStyle.None && element.resolvedStyle.visibility != Visibility.Hidden;
 
         private static bool IsWithin(VisualElement root, VisualElement element) => element != null && (ReferenceEquals(root, element) || root.Contains(element));
 

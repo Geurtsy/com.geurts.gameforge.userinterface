@@ -22,6 +22,23 @@ namespace Geurts.GameForge.UserInterface.Tests
         public void TearDown() { _navigator.Dispose(); }
 
         [Test]
+        public void NativeTreeReleaseStillReleasesEveryConsumerBindingExactlyOnce()
+        {
+            var released = new List<string>();
+            _navigator.Register(new ScreenDefinition("main", () => new VisualElement(),
+                release: view => { Assert.That(view.resourcesReleased, Is.True); released.Add("main"); }));
+            _navigator.Register(new ScreenDefinition("popup", () => new VisualElement(),
+                release: view => { Assert.That(view.resourcesReleased, Is.True); released.Add("popup"); }));
+            _navigator.Open("main");
+            _navigator.OpenPopup("popup");
+            _container.Clear(VisualElementClearOptions.RecursiveReleaseResources);
+            Assert.DoesNotThrow(() => _navigator.Dispose());
+            _navigator.Dispose();
+            Assert.That(released, Is.EqualTo(new[] { "popup", "main" }));
+            Assert.That(_navigator.ScreenCount + _navigator.PopupCount, Is.Zero);
+        }
+
+        [Test]
         public void ScreensPreserveHistoryAndPopupKeepsUnderlyingViewVisible()
         {
             _navigator.Register(new ScreenDefinition("main", () => new VisualElement()));

@@ -27,6 +27,15 @@ namespace Geurts.GameForge.UserInterface.Tests
         [TearDown]
         public void TearDown() { if (!string.IsNullOrEmpty(_folder)) AssetDatabase.DeleteAsset(_folder); }
 
+        [Test]
+        public void GeneratedHostUsesPanelRendererWithTheAuthoredMenuAndPanel()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(_folder + "/MenuHost.prefab");
+            Assert.That(prefab.GetComponent<UIDocument>(), Is.Null);
+            Assert.That(prefab.GetComponent<PanelRenderer>().panelSettings, Is.Not.Null);
+            Assert.That(prefab.GetComponent<UserInterfaceHost>().Menu, Is.SameAs(_menu));
+        }
+
         /// <summary>Additional screens are saved, use ordered controls and preserve all previous menu configuration.</summary>
         [Test]
         public void AdditionalScreenIsSavedAndAppendedWithoutChangingExistingScreens()

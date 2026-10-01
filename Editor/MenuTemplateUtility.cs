@@ -141,7 +141,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             try
             {
                 root.SetActive(false);
-                root.AddComponent<UIDocument>().panelSettings = panel;
+                root.AddComponent<PanelRenderer>().panelSettings = panel;
                 root.AddComponent<UserInterfaceHost>().Configure(menu);
                 root.SetActive(true);
                 PrefabUtility.SaveAsPrefabAsset(root, folder + "/MenuHost.prefab", out bool saved);

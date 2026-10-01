@@ -11,8 +11,8 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface
 {
-    /// <summary>Connects a game-owned document and persistent menu asset to God's running UI brick.</summary>
-    [DisallowMultipleComponent, RequireComponent(typeof(UIDocument))]
+    /// <summary>Connects a game-owned Panel Renderer and persistent menu asset to God's running UI brick.</summary>
+    [DisallowMultipleComponent]
     public sealed class UserInterfaceHost : MonoBehaviour
     {
         [SerializeField, Required, DisableInPlayMode, BoxGroup("Authoring source"), Tooltip("Edit this source Menu asset during Play: its authored settings save automatically. Navigation remains transient.")]
@@ -26,6 +26,10 @@ namespace Geurts.GameForge.UserInterface
         private BrickRegistry _registry;
         private UserInterfaceService _service;
         private UIDocument _document;
+        private PanelRenderer _panelRenderer;
+        private VisualElement _panelRoot;
+        private int _panelVersion = -1;
+        private bool _surfaceBound, _bindingSurface;
         private VisualElement _documentRoot;
         private ForgeInputSuspensionLease _inputLease;
         private InputAction _pauseShortcut;
@@ -47,8 +51,12 @@ namespace Geurts.GameForge.UserInterface
         private void OnEnable()
         {
             _quitting = false;
-            _document = GetComponent<UIDocument>();
             if (Application.isPlaying) Reconnect();
+        }
+        private void Reset()
+        {
+            // Existing documents remain usable until their owner explicitly upgrades them.
+            if (!GetComponent<PanelRenderer>() && !GetComponent<UIDocument>()) gameObject.AddComponent<PanelRenderer>();
         }
         private void Start() { if (Application.isPlaying) Reconnect(); }
         private void OnApplicationQuit() { _quitting = true; }
@@ -57,13 +65,15 @@ namespace Geurts.GameForge.UserInterface
             if (_registry != null) _registry.Changed -= RegistryChanged;
             _registry = null;
             Release(); Status = "Host disabled.";
+            UnbindSurface();
         }
 
-        /// <summary>Reconnects after an explicitly replaced document or God registry without starting other bricks.</summary>
+        /// <summary>Reconnects after an explicitly replaced renderer or God registry without starting other bricks.</summary>
         [Button("Reconnect host"), EnableIf("CanReconnect")]
         public void Reconnect()
         {
             if (!Application.isPlaying || !isActiveAndEnabled || _quitting) return;
+            BindSurface();
             if (!ReferenceEquals(BrickHost.Current, _registry))
             {
                 if (_registry != null) _registry.Changed -= RegistryChanged;
@@ -83,16 +93,53 @@ namespace Geurts.GameForge.UserInterface
             {
                 Release(); Status = "Unavailable: enable UI Foundations in Game Forge God."; return;
             }
-            if (!_document) _document = GetComponent<UIDocument>();
-            if (_service == service && Navigator != null && !Navigator.IsDisposed && _documentRoot == _document.rootVisualElement) return;
+            BindSurface();
+            if (_service == service && Navigator != null && !Navigator.IsDisposed && SurfaceAvailable && _documentRoot == SurfaceRoot) return;
             Attach(service, null);
+        }
+
+        private VisualElement SurfaceRoot => _panelRenderer ? _panelRoot : _document ? _document.rootVisualElement : null;
+        private bool SurfaceAvailable => _panelRenderer
+            ? _panelRenderer.enabled && _panelRenderer.panelSettings && _panelRoot != null && _panelRoot.panel != null
+            : _document && _document.enabled && _document.panelSettings && _document.rootVisualElement != null;
+
+        private void BindSurface()
+        {
+            var renderer = GetComponent<PanelRenderer>();
+            var document = renderer ? null : GetComponent<UIDocument>();
+            if (_surfaceBound && ReferenceEquals(_panelRenderer, renderer) && ReferenceEquals(_document, document)) return;
+            UnbindSurface();
+            _surfaceBound = true;
+            _panelRenderer = renderer;
+            _document = document;
+            if (!renderer) return;
+            _bindingSurface = true;
+            try { renderer.RegisterUIReloadCallback(PanelReloaded); }
+            finally { _bindingSurface = false; }
+        }
+
+        private void UnbindSurface()
+        {
+            if (_panelRenderer) _panelRenderer.UnregisterUIReloadCallback(PanelReloaded);
+            _panelRenderer = null; _panelRoot = null; _panelVersion = -1; _document = null; _surfaceBound = false;
+        }
+
+        private void PanelReloaded(PanelRenderer renderer, VisualElement root, int version)
+        {
+            if (_panelRoot == root && _panelVersion == version) return;
+            _panelRoot = root; _panelVersion = version;
+            if (_bindingSurface || !Application.isPlaying || !isActiveAndEnabled || _quitting) return;
+            // Rebuild through the same snapshot-preserving path as authored menu edits.
+            if (_service != null && !_service.IsDisposed) RefreshMenu();
+            else Reconnect();
         }
 
         private void Attach(UserInterfaceService service, ScreenNavigator.NavigationSnapshot snapshot)
         {
+            BindSurface();
             Release();
-            if (!_document || !_document.enabled || !_document.panelSettings || _document.rootVisualElement == null)
-            { Status = "Assign Panel Settings and enable the UI Document, then reconnect."; return; }
+            if (!SurfaceAvailable)
+            { Status = "Assign Panel Settings and enable the Panel Renderer, then reconnect. Existing UI Documents remain supported until upgraded."; return; }
             if (!_menu || !_menu.Theme) { Status = "Assign a Menu asset with a shared Theme, then reconnect."; return; }
             _attaching = true;
             try
@@ -106,7 +153,7 @@ namespace Geurts.GameForge.UserInterface
                         throw new InvalidOperationException("Assign unique screen ids; appearance is reserved.");
                 }
                 _service = service; _service.Stopped += ServiceStopped;
-                _documentRoot = _document.rootVisualElement;
+                _documentRoot = SurfaceRoot;
                 Navigator = service.Attach(_documentRoot);
                 var appearance = service.GetAppearance(_menu.Theme);
                 foreach (var screen in screens) { Navigator.Register(screen.ToDefinition(Navigator, appearance)); Observe(screen); }

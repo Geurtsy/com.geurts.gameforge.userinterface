@@ -1,6 +1,8 @@
 # Geurts Game Forge User Interface Foundations
 
-Version **0.9.0 preview**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.6.3f1**. Initial input scope is mouse and keyboard.
+Version **0.10.0 preview**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.6.3f1**. Initial input scope is mouse and keyboard.
+
+New menu hosts use Unity's **Panel Renderer**. For an existing host with Unity's UI Document migration warning, select its **User Interface Host** component and choose **Upgrade to Panel Renderer** in Edit Mode. Open prefab assets in Prefab Mode first. The explicit operation retains Menu/Theme references and the old component's panel, UXML, ordering, enabled state and world-space configuration; it supports Undo and does not save unrelated scene changes. Legacy hosts continue to work until upgraded. Nested document hierarchies, incompatible sorting values and scripts depending on the old component require manual integration first.
 
 Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a screen name and unique id, and **Prepare screen**. New screens use Ordered controls and the selected menu's shared theme. An optional Back button is included by default. Creation saves the new screen and its selected menu; existing screens and scene content are preserved. See [menu authoring](Documentation~/Authoring.md#add-screens-to-an-existing-menu).
 
