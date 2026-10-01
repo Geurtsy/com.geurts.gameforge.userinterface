@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -19,6 +20,7 @@ namespace Geurts.GameForge.UserInterface.Editor
     /// <summary>UI-owned optional bridge. Public review/commit operations are independent of Editor controls and the Settings assembly.</summary>
     public sealed class UiSettingsMenuAuthoring : IForgeSettingsMenuAuthoring
     {
+        internal static Action<string> CommitCheckpoint;
         public int ApiVersion => 1;
         public Type HostType => typeof(UserInterfaceHost);
         public Type MenuType => typeof(MenuAsset);
@@ -74,6 +76,8 @@ namespace Geurts.GameForge.UserInterface.Editor
                         Issue("shared_navigation_conflict", "The selected action also navigates another UI host.", "Choose a dedicated action for this Settings entry; preserve the other host's route.", route.listener);
                 foreach (var route in routes) review.Changes.Add("Persistent route: " + route.listener.name + " → " + route.target.name + "." + route.method);
                 bool identicalCallback = routes.Count == 1 && routes[0].target == connection && routes[0].method == nameof(UiSettingsConnection.OpenSettings) && (control == null || control.Action == UI_BUTTON_ACTION.INVOKE_ACTION) && routes[0].listener.enabled && routes[0].listener.gameObject.activeInHierarchy && routes[0].listener.OnInvoke.GetPersistentListenerState(routes[0].index) != UnityEventCallState.Off;
+                if (control != null && action != null && routes.Count > 0 && !identicalCallback && AssetDatabase.FindAssets("t:ScreenAsset", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<ScreenAsset>).Where(screen => screen != null).Any(screen => screen.Controls.Any(other => other != null && other.GameAction == action && (screen != request.Screen || other.ElementName != request.ControlName))))
+                    Issue("shared_action_conflict", "Another menu entry uses this action's existing navigation.", "Choose a dedicated Settings action before replacing its callbacks.", action);
                 if (routes.Count > 0 && !identicalCallback && !request.ReplaceSelectedRoute) Issue("menu_route_conflict", "The selected action has competing or duplicate persistent navigation.", "Review Replace Selected Route; unrelated callbacks are preserved.", action);
                 foreach (var listener in Listeners(request, action))
                     for (int i = 0; i < listener.OnInvoke.GetPersistentEventCount(); i++)
@@ -93,6 +97,9 @@ namespace Geurts.GameForge.UserInterface.Editor
             if (!fresh.CanCommit) return result;
             if (review == null || fresh.Fingerprint != review.Fingerprint) { result.Issues.Add(new ForgeAuthoringIssue("review_stale", "The host, menu, callbacks or configuration changed.", "Review the current connection again.")); return result; }
             Undo.IncrementCurrentGroup(); int group = Undo.GetCurrentGroup(); Undo.SetCurrentGroupName("Connect Auto Settings Menu");
+            var before = new Dictionary<string, byte[]>(); var saved = new Dictionary<string, byte[]>(); var unsaved = new Dictionary<string, (UnityEngine.Object asset, string json)>();
+            foreach (var asset in new UnityEngine.Object[] { request.Menu, request.Screen }.Where(value => value != null))
+            { string path = AssetDatabase.GetAssetPath(asset); if (File.Exists(path)) before[path] = File.ReadAllBytes(path); if (EditorUtility.IsDirty(asset)) unsaved[path] = (asset, EditorJsonUtility.ToJson(asset)); }
             try
             {
                 var host = (UserInterfaceHost)request.Host; var menu = (MenuAsset)request.Menu; var control = SelectedControl(request); var action = control?.GameAction ?? request.Action as UiAction;
@@ -125,12 +132,23 @@ namespace Geurts.GameForge.UserInterface.Editor
                     }
                 }
                 if (request.Appearance is UiTheme theme && menu.Theme != theme) { Undo.RecordObject(menu, "Select menu appearance"); menu.ConfigureTheme(theme); EditorUtility.SetDirty(menu); result.Changed.Add(menu); }
-                foreach (var asset in result.Changed.Where(EditorUtility.IsPersistent).Distinct()) AssetDatabase.SaveAssetIfDirty(asset);
+                foreach (var asset in result.Changed.Where(EditorUtility.IsPersistent).Distinct())
+                { AssetDatabase.SaveAssetIfDirty(asset); string path = AssetDatabase.GetAssetPath(asset); saved[path] = File.ReadAllBytes(path); CommitCheckpoint?.Invoke("saved_asset"); }
                 Undo.CollapseUndoOperations(group); return result;
             }
             catch (Exception error)
             {
                 try { Undo.RevertAllDownToGroup(group); } catch (Exception cleanup) { result.Issues.Add(new ForgeAuthoringIssue("cleanup_failed", cleanup.Message, "Inspect the affected connection before retrying.")); }
+                foreach (var pair in saved)
+                {
+                    try
+                    {
+                        if (!File.Exists(pair.Key) || !File.ReadAllBytes(pair.Key).SequenceEqual(pair.Value)) throw new IOException("The asset changed outside this operation: " + pair.Key);
+                        File.WriteAllBytes(pair.Key, before[pair.Key]); AssetDatabase.ImportAsset(pair.Key, ImportAssetOptions.ForceUpdate);
+                        if (unsaved.TryGetValue(pair.Key, out var original)) { EditorJsonUtility.FromJsonOverwrite(original.json, original.asset); EditorUtility.SetDirty(original.asset); }
+                    }
+                    catch (Exception cleanup) { result.Issues.Add(new ForgeAuthoringIssue("cleanup_failed", cleanup.Message, "Review this existing asset before retrying.")); }
+                }
                 result.Created.Clear(); result.Changed.Clear(); result.Issues.Add(new ForgeAuthoringIssue("menu_commit_failed", error.Message, "Correct the setup and review again.")); return result;
             }
         }
@@ -154,7 +172,11 @@ namespace Geurts.GameForge.UserInterface.Editor
             var data = new StringBuilder(request.ControlName + "|" + request.ScreenId + "|" + request.ReplaceSelectedRoute);
             var action = SelectedControl(request)?.GameAction ?? request.Action as UiAction;
             var objects = new UnityEngine.Object[] { request.Host, request.Menu, request.Screen, request.Action, request.Catalogue, request.Appearance }.Concat(Listeners(request, action)).Concat(request.Host != null ? request.Host.GetComponents<UiSettingsConnection>() : Array.Empty<UiSettingsConnection>());
-            foreach (var obj in objects) data.Append('|').Append(obj == null ? "null" : GlobalObjectId.GetGlobalObjectIdSlow(obj) + ":" + obj.GetEntityId() + ":" + EditorJsonUtility.ToJson(obj));
+            foreach (var obj in objects)
+            {
+                data.Append('|').Append(obj == null ? "null" : GlobalObjectId.GetGlobalObjectIdSlow(obj) + ":" + obj.GetEntityId() + ":" + EditorJsonUtility.ToJson(obj));
+                string path = AssetDatabase.GetAssetPath(obj); if (File.Exists(path)) data.Append('|').Append(Convert.ToBase64String(File.ReadAllBytes(path)));
+            }
             using (var hash = SHA256.Create()) return Convert.ToBase64String(hash.ComputeHash(Encoding.UTF8.GetBytes(data.ToString())));
         }
         private static void Record(Component component)

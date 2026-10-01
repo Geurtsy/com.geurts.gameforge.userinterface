@@ -43,7 +43,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         private T Asset<T>(string name) where T : ScriptableObject
         { var value = ScriptableObject.CreateInstance<T>(); AssetDatabase.CreateAsset(value, _folder + "/" + name + ".asset"); return value; }
         [TearDown] public void Teardown()
-        { if (_scene.IsValid()) EditorSceneManager.ClosePreviewScene(_scene); if (!string.IsNullOrEmpty(_folder) && AssetDatabase.IsValidFolder(_folder)) AssetDatabase.DeleteAsset(_folder); Undo.ClearAll(); }
+        { typeof(UiSettingsMenuAuthoring).GetField("CommitCheckpoint", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, null); if (_scene.IsValid()) EditorSceneManager.ClosePreviewScene(_scene); if (!string.IsNullOrEmpty(_folder) && AssetDatabase.IsValidFolder(_folder)) AssetDatabase.DeleteAsset(_folder); Undo.ClearAll(); }
         private ForgeSettingsMenuReview Review()
         { var result = _api.Inspect(_request); Assert.That(result.CanCommit, Is.True, string.Join("\n", result.Issues)); return result; }
         private void AddLegacyRoute(UserInterfaceHost host)
@@ -100,6 +100,14 @@ namespace Geurts.GameForge.UserInterface.Tests
             var connection = _owner.AddComponent<UiSettingsConnection>(); connection.enabled = false;
             _request.Catalogue = Asset<UiSettingsTestCatalogue>("not_included"); var review = _api.Inspect(_request);
             Assert.That(review.Issues.Any(issue => issue.Code == "connection_disabled"), Is.True); Assert.That(review.Issues.Any(issue => issue.Code == "catalogue_not_included"), Is.True);
+        }
+        [Test] public void SavedAssetFailureRestoresExactBytesAndExistingCallbacks()
+        {
+            EditorUtility.SetDirty(_screen); AssetDatabase.SaveAssetIfDirty(_screen); var path = AssetDatabase.GetAssetPath(_screen); var before = File.ReadAllBytes(path);
+            UnityEventTools.AddPersistentListener(_listener.OnInvoke, _host.Reconnect);
+            typeof(UiSettingsMenuAuthoring).GetField("CommitCheckpoint", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, (Action<string>)(_ => throw new InvalidOperationException("Injected after save")));
+            var result = _api.Commit(_request, Review()); Assert.That(result.Succeeded, Is.False); Assert.That(File.ReadAllBytes(path), Is.EqualTo(before));
+            Assert.That(_owner.GetComponent<UiSettingsConnection>(), Is.Null); Assert.That(_listener.OnInvoke.GetPersistentEventCount(), Is.EqualTo(1)); Assert.That(_screen.Controls.Single().Action, Is.EqualTo(UI_BUTTON_ACTION.INVOKE_ACTION));
         }
     }
 }
