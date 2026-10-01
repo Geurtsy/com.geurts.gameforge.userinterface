@@ -1,3 +1,7 @@
+# Current validation — 0.11.0 (Preview)
+
+The coordinated Settings UX fixture passed 242/242 Edit Mode checks (130 UI, 112 Settings), 42/42 Play Mode checks (41 UI, 1 Settings), and actual Windows Mono / IL2CPP Medium / IL2CPP High runtime and fresh-process assertions. No failures or skips remain in those final runs. See [Auto Settings Menu](AutoSettingsMenu.md) and the [exact source and acceptance record](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/v0.5.0/Documentation~/SettingsUXValidation.md). Native visual/input acceptance remains unverified. Earlier records below are historical.
+
 # Validation - 0.10.0
 
 ## Panel Renderer migration - 1 October 2026

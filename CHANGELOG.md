@@ -2,7 +2,7 @@
 
 ## 0.11.0 - 2026-10-01 (Preview)
 
-- Provide the optional UI-owned Auto Settings Menu authoring bridge for Settings 0.5.0, requiring only God 0.29.0 as a Geurts dependency.
+- Provide the optional UI-owned Auto Settings Menu authoring bridge for Settings 0.5.0, requiring only God 0.30.0 as a Geurts dependency.
 - Add selected-catalogue runtime rows while preserving the shared Settings draft, hidden dependencies and legacy all-settings connections.
 - Review menu routes and persistent callbacks, reuse exact connections, preserve unrelated behavior, reject shared-owner conflicts, and support Undo, prefab serialization, stale-input checks and scoped rollback.
 - Reuse runtime Settings controls for isolated Editor previews; preview appearance does not read or write player preferences, and effect/file/quit actions remain unavailable.
