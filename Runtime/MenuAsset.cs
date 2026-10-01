@@ -42,5 +42,7 @@ namespace Geurts.GameForge.UserInterface
 
         /// <summary>Assigns game-owned pause notifications without selecting a simulation policy.</summary>
         public void ConfigurePauseActions(UiAction opened, UiAction closed) { _pauseOpened = opened; _pauseClosed = closed; }
+        /// <summary>Changes only this menu's selected existing theme. Editor callers own explicit review, Undo and saving.</summary>
+        public void ConfigureTheme(UiTheme theme) { _theme = theme; }
     }
 }

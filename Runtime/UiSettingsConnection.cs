@@ -2,6 +2,8 @@
 using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
+using System;
+using System.Linq;
 
 namespace Geurts.GameForge.UserInterface
 {
@@ -11,6 +13,17 @@ namespace Geurts.GameForge.UserInterface
     {
         [SerializeField, Tooltip("New screen identity. Use a distinct ID to preserve the old demo and manual screens."), Required]
         private string _screenId = "game-settings";
+        [SerializeField, Tooltip("Selected Auto Settings Menu catalogue. Empty retains the legacy all-settings view.")]
+        private ScriptableObject _catalogue;
+        public string ScreenId => _screenId;
+        public ScriptableObject Catalogue => _catalogue;
+        /// <summary>Configures persistent menu selection. It does not start a brick, alter a theme or apply values.</summary>
+        public void Configure(string screenId, ScriptableObject catalogue)
+        {
+            if (_screen != null) throw new InvalidOperationException("Disable the Settings connection before reconfiguring it.");
+            if (string.IsNullOrWhiteSpace(screenId) || !(catalogue is IForgeSettingsCatalogue)) throw new ArgumentException("Choose a valid menu identity and Settings catalogue.");
+            _screenId = screenId; _catalogue = catalogue;
+        }
         private UserInterfaceHost _host;
         private BrickRegistry _registry;
         private UiSettingsScreen _screen;
@@ -34,7 +47,9 @@ namespace Geurts.GameForge.UserInterface
             {
                 var ui = (_registry.Find(UserInterfaceBrick.PackageId)?.Brick as UserInterfaceBrick)?.Service;
                 var appearance = _host.Menu != null ? ui?.GetAppearance(_host.Menu.Theme) : null;
-                _screen = new UiSettingsScreen(_host.Navigator, service, _screenId, appearance); _service = service; Status = "Ready. Connect a menu action to Open Settings.";
+                if (_catalogue != null && !(_catalogue is IForgeSettingsCatalogue)) throw new InvalidOperationException("The selected catalogue does not supply compatible Settings metadata.");
+                var selection = (_catalogue as IForgeSettingsCatalogue)?.DescribeSettings().Select(definition => definition.Id);
+                _screen = new UiSettingsScreen(_host.Navigator, service, _screenId, appearance, selection); _service = service; Status = "Ready. Connect a menu action to Open Settings.";
             }
             catch (System.Exception error) { Release(); Status = "Could not connect Settings: " + error.Message; }
         }

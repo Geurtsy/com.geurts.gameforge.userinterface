@@ -19,6 +19,9 @@ namespace Geurts.GameForge.UserInterface
         private readonly UiAppearanceService _appearance;
         private IDisposable _appearanceAttachment;
         private readonly string _id;
+        private readonly HashSet<string> _selection;
+        private readonly bool _preview;
+        private Label _empty;
         private readonly List<ForgeSettingState> _rows = new List<ForgeSettingState>();
         private readonly HashSet<UiSettingsBinding> _visible = new HashSet<UiSettingsBinding>();
         private VisualElement _root;
@@ -36,10 +39,11 @@ namespace Geurts.GameForge.UserInterface
         /// <param name="service">Optional shared Settings service.</param>
         /// <param name="id">Stable owner-qualified identity.</param>
         /// <param name="appearance">Existing UI Appearance owner.</param>
-        public UiSettingsScreen(ScreenNavigator navigator, IForgeSettingsService service, string id = "game-settings", UiAppearanceService appearance = null)
+        public UiSettingsScreen(ScreenNavigator navigator, IForgeSettingsService service, string id = "game-settings", UiAppearanceService appearance = null, IEnumerable<string> selection = null, bool preview = false)
         {
+            _selection = selection == null ? null : new HashSet<string>(selection, StringComparer.Ordinal); _preview = preview;
             _navigator = navigator; _service = service; _id = id; _appearance = appearance; _presenter = new UiSettingsPresenter(navigator, service, appearance);
-            if (service is IForgeSettingsPresets presets) _presets = new UiSettingsPresetLibrary(navigator, service, presets, id + "-presets", appearance);
+            if (!preview && service is IForgeSettingsPresets presets) _presets = new UiSettingsPresetLibrary(navigator, service, presets, id + "-presets", appearance);
             var definition = new ScreenDefinition(id, Create, "settings-search", false, _ => ReleaseView()) { RequestDismiss = RequestClose };
             try { navigator.Register(definition); } catch { _presets?.Dispose(); _presenter.Dispose(); throw; }
         }
@@ -49,7 +53,9 @@ namespace Geurts.GameForge.UserInterface
         private VisualElement Create()
         {
             _root = new VisualElement { name = "geurts-real-settings" }; _root.AddToClassList("geurts-settings-screen"); _root.style.flexGrow = 1;
-            _root.Add(new Label("Settings"));
+            _root.Add(new Label(_preview ? "Preview — Auto Settings Menu" : "Auto Settings Menu"));
+            var scope = new Label("Apply and Cancel affect the shared Settings draft, including edits outside this catalogue."); scope.style.whiteSpace = WhiteSpace.Normal; _root.Add(scope);
+            if (_preview) { var notice = new Label("Preview values only. Files, import/export, quit and real effects are unavailable."); notice.style.whiteSpace = WhiteSpace.Normal; _root.Add(notice); }
             var search = new TextField("Search") { name = "settings-search" }; search.RegisterValueChangedCallback(change => { _search = change.newValue; RefreshRows(); }); _root.Add(search);
             _categories = new DropdownField("Category") { name = "settings-category" };
             _categories.RegisterValueChangedCallback(_ =>
@@ -65,12 +71,13 @@ namespace Geurts.GameForge.UserInterface
             _list.bindItem = (container, index) => { Unbind(container); var binding = new UiSettingsBinding(_service, _rows[index].Definition.Id); _visible.Add(binding); container.userData = binding; container.Add(binding.Root); UiSettingsPresentation.Decorate(binding.Root); _appearance?.Apply(binding.Root); };
             _list.unbindItem = (container, _) => Unbind(container);
             _root.Add(_list);
+            _empty = new Label("This catalogue has no visible settings. Add definitions, enable Show in Auto Settings Menu and check provider availability."); _empty.style.whiteSpace = WhiteSpace.Normal; _root.Add(_empty);
             _status = new Label(); _status.style.whiteSpace = WhiteSpace.Normal; _root.Add(_status);
             var actions = new VisualElement(); actions.style.flexDirection = FlexDirection.Row; actions.style.flexWrap = Wrap.Wrap;
             _apply = new Button(Apply) { text = "Apply Changes" }; _cancel = new Button(() => _service.Cancel()) { text = "Cancel Changes" };
             actions.Add(_apply); actions.Add(_cancel); actions.Add(new Button(RetrySave) { text = "Retry Save" });
             _review = new Button(ReviewLatest) { text = "Review Notice" }; actions.Add(_review);
-            if (_service is IForgeSettingsFiles) actions.Add(new Button(ReviewExternal) { text = "Review File Changes" });
+            if (!_preview && _service is IForgeSettingsFiles) actions.Add(new Button(ReviewExternal) { text = "Review File Changes" });
             if (_presets != null) actions.Add(new Button(() => _presets.Open()) { text = "Presets" });
             actions.Add(new Button(RequestClose) { text = "Back" }); _root.Add(actions);
             _appearanceAttachment = UiSettingsPresentation.Attach(_root, _appearance);
@@ -79,7 +86,7 @@ namespace Geurts.GameForge.UserInterface
         private void RefreshRows(bool force = true)
         {
             if (_list == null) return;
-            var exposed = _service.Snapshot().Where(state => state.Definition.Exposed && (!state.Definition.DeveloperOnly || UnityEngine.Debug.isDebugBuild) && !(state.Definition.HideUnavailable && !state.Available)).ToList();
+            var exposed = _service.Snapshot().Where(state => (_selection == null || _selection.Contains(state.Definition.Id)) && state.Definition.Exposed && (!state.Definition.DeveloperOnly || UnityEngine.Debug.isDebugBuild) && !(state.Definition.HideUnavailable && !state.Available)).ToList();
             var categories = exposed.Select(state => state.Definition).OrderBy(definition => definition.CategoryOrder).ThenBy(definition => definition.Category, StringComparer.Ordinal).GroupBy(definition => definition.Category).ToArray();
             var keys = new[] { "" }.Concat(categories.Select(group => group.Key)).ToList();
             var labels = new[] { "All categories" }.Concat(categories.Select(group => group.First().CategoryLabel)).ToList();
@@ -97,6 +104,7 @@ namespace Geurts.GameForge.UserInterface
             // Ordinary edits must not destroy the focused field or cancel an in-progress binding capture.
             if (!force && _rows.Select(row => row.Definition).SequenceEqual(next.Select(row => row.Definition))) return;
             _rows.Clear(); _rows.AddRange(next);
+            _empty.style.display = _rows.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             _list.Rebuild();
         }
         private void RefreshState()
@@ -105,6 +113,7 @@ namespace Geurts.GameForge.UserInterface
             RefreshRows(false);
             _apply.SetEnabled(!_service.IsBusy && _service.HasPending); _cancel.SetEnabled(!_service.IsBusy && _service.HasPending);
             _status.text = _service.IsBusy ? "Applying changes..." : _service.HasPending ? "Unapplied changes" : "No pending edits";
+            if (_preview) _status.text = "Preview: " + _status.text;
             var request = _service.Requests.LastOrDefault(); if (request != null) _status.text += "\n" + request.Message;
             _review.SetEnabled(!_service.IsBusy && request != null);
         }
@@ -140,7 +149,7 @@ namespace Geurts.GameForge.UserInterface
         }
         private void RequestClose() => RequestExit(() => { if (!_navigator.IsDisposed && _navigator.CurrentId == _id) _navigator.Close(); });
         /// <summary>Routes an explicitly wired Quit action through the same unapplied-changes decision.</summary>
-        public void RequestQuit() => RequestExit(() => UnityEngine.Application.Quit());
+        public void RequestQuit() { if (!_preview) RequestExit(() => UnityEngine.Application.Quit()); }
         private async void RequestExit(Action accepted)
         {
             if (_closing || _disposed || _service.IsBusy) return; _closing = true;
