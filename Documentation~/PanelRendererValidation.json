@@ -1,0 +1,79 @@
+{
+  "version": "0.10.0",
+  "date": "2026-10-01",
+  "unity": "6000.6.3f1",
+  "candidate": "e5e3e89d8644a2733c893d8fdc943d59cb774dd3",
+  "packageSource": "Git only",
+  "editor": {
+    "passed": 124,
+    "skipped": 0,
+    "failed": 0
+  },
+  "playMode": {
+    "passed": 41,
+    "skipped": 0,
+    "failed": 0
+  },
+  "player": {
+    "backend": "Windows x64 IL2CPP",
+    "exitCode": 0,
+    "buildErrors": 0,
+    "stripping": "High",
+    "development": false,
+    "buildWarnings": 3,
+    "passed": 17
+  },
+  "god": "0.25.0",
+  "limits": [
+    "No native visual or physical input acceptance",
+    "Runtime probe PanelSettings lack theme and ICU data",
+    "No consumer installation or scene conversion performed",
+    "Six live files changed concurrently; preserved"
+  ],
+  "evidence": [
+    {
+      "path": ".local/UiPanelRendererEvidence/EditMode4.xml",
+      "sha256": "91706ca0a62da496661351ebcfc5b3ecf2a5e3fed412b26d4005362d2d41077a"
+    },
+    {
+      "path": ".local/UiPanelRendererEvidence/EditMode4-exit.json",
+      "sha256": "3e6203564902805393b68ae09e0dcf6791634d19319211e56113131652135cd5"
+    },
+    {
+      "path": ".local/UiPanelRendererEvidence/PlayMode2.xml",
+      "sha256": "08219df3e7b82f1d9129581c620d1e706caa3669655017605886d0e06fc94275"
+    },
+    {
+      "path": ".local/UiPanelRendererEvidence/PlayMode2-exit.json",
+      "sha256": "f6e57d7a693ad09fe9b30f92c5d1403f1caa009b6b6ce81b183db940121d2a66"
+    },
+    {
+      "path": ".local/UiPanelRendererEvidence/PlayerBuild2-exit.json",
+      "sha256": "172a6e4d1051368a4ad9903bba7fadb7e730b6b1ecd0dcdbd2b3e57915f89870"
+    },
+    {
+      "path": ".local/UiPanelRendererEvidence/Player/BuildReport.json",
+      "sha256": "c12712477472fb7d65a0f3b2cb35b97b838ccdc2e923db4d9af467572ac76d18"
+    },
+    {
+      "path": ".local/UiPanelRendererEvidence/Player/RunReport1.json",
+      "sha256": "9420abe86c17b701d7089c9f5fdcea0b874b474c8ddea97dc51ec860f656199c"
+    },
+    {
+      "path": ".local/UiPanelRendererEvidence/Player/Run1-exit.json",
+      "sha256": "b979aec2f1139ee0dcb4c42fef8fb233ae52609c59f64cdef2774f6c43514108"
+    },
+    {
+      "path": ".local/UiPanelRendererEvidence/UiPanelPlayerProbe.cs",
+      "sha256": "8980fe688a9ba97673817e286371a690e89fa3b65f412c43b22f4d7deb27cfbe"
+    },
+    {
+      "path": ".local/UiPanelRendererEvidence/UiPanelPlayerBuild.cs",
+      "sha256": "8d80e866d575d0abb03d24fbdd39a0828cc0dc061ad8e49b0fc29706c2085058"
+    },
+    {
+      "path": ".local/UiPanelRendererEvidence/LivePreservation.json",
+      "sha256": "7fb5239a3f07abd25496a3e8e58164f963bedd5a3b798df1c5d85e2d53a4bb4f"
+    }
+  ]
+}

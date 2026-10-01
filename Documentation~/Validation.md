@@ -1,4 +1,20 @@
-# Validation - 0.8.1
+# Validation - 0.10.0
+
+## Panel Renderer migration - 1 October 2026
+
+Candidate `e5e3e89d8644a2733c893d8fdc943d59cb774dd3` passed **124/124 Editor tests** and **41/41 Play Mode tests**, with no failures or skips, in isolated background Unity **6000.6.3f1**. New coverage exercises generated prefabs, explicit component conversion, retained configuration and Menu references, Undo/Redo, refused incompatible documents, native UI reload, callback ownership and cleanup after Unity releases the old visual tree. Existing UIDocument compatibility and menu authoring suites remain enabled.
+
+A non-development Windows x64 **IL2CPP / High stripping** player built successfully and exited 0 after **17/17 runtime checks**. It uses the real God registry, native Panel Renderer and attached UI Toolkit panel. Reload retains Main, Pause and Appearance layers, disposes old navigation, avoids repeated pause actions, and supports disable/re-enable and owner shutdown. The build reported zero errors and three TextMeshPro code-generation size warnings. Runtime-created probe PanelSettings log missing theme/ICU data warnings; this lifecycle probe does not establish rendered appearance or text quality.
+
+All Geurts packages were installed from immutable Git commits. The fixture used God **0.25.0** (`335af4ee3f41a14144a9ab3375476a117b7ac382`), Input System **1.20.0**, uGUI **2.6.0**, Test Framework **1.8.0**, URP **17.6.0**, and separately licensed Odin **4.0.2.4** / Quantum Console **2.6.7**. UI still declares God **0.22.0** as its only mandatory Geurts dependency. Optional peers already in the fixture were retained; this run does not repeat a peers-absent installation check.
+
+Evidence is retained in `.local/UiPanelRendererEvidence`: `EditMode4.xml`, `PlayMode2.xml`, their process exit files, `Player/BuildReport.json`, `Player/RunReport1.json`, player logs, and the two probe source files. `PanelRendererValidation.json` records hashes and the tested revision. Later release edits affect evidence/documentation only. Reproduce package tests in an isolated Git-installed Unity 6000.6.3f1 project with the licensed prerequisites and the package in `testables`, using `-runTests -testPlatform EditMode` or `PlayMode` and `-testFilter Geurts.GameForge.UserInterface.Tests`, with explicit XML/log paths and no `-quit`. Run only one Unity process against that project.
+
+Initial attempts are retained: missing new-script metadata prevented the first import; fixture folder/importer issues affected an early Editor run; native reload exposed cleanup of already-released elements, fixed and regression-tested; the first player helper had an int/uint report-field mismatch, corrected before building. None are counted as passes. The isolated fixture's old FMOD plugin metadata was reserialized through AssetDatabase without changing vendor source or the live project.
+
+No operation targeted the live consuming Unity Editor or installed packages. Preservation comparison found 108/114 recorded live files unchanged; six package/settings/menu/scene files changed concurrently and were left intact. Native Inspector layout, the physical upgrade-button interaction and physical mouse/keyboard acceptance remain unverified. This is an automated-tested preview, not a native visual acceptance claim. Existing scenes are converted explicitly after the user updates the package in God.
+
+## Historical validation - 0.8.1
 
 All checks ran in isolated background Unity 6000.3.24f1 processes. God 0.20.0 is the only mandatory Geurts dependency. Every installed Geurts package was resolved from Git; the main Settings/UI fixture excludes Audio, while the separate combined fixture supplies Audio 0.3.0 and FMOD Unity 2.03.14. Licensed Odin 4.0.2.4 and Quantum Console 2.6.7 remain private fixture prerequisites.
 
