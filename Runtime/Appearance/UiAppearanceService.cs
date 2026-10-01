@@ -16,11 +16,19 @@ namespace Geurts.GameForge.UserInterface
         private UiThemeSelection _selection;
         private bool _disposed;
         public UiTheme Theme { get; }
-        public string SettingsRoot => _store.Root;
+        public string SettingsRoot => _store?.Root ?? "Preview — no preferences store";
         public string LastError { get; private set; }
         public string Status { get; private set; }
         public bool IsDisposed => _disposed;
         public event Action Changed;
+        /// <summary>Uses authored appearance through the same renderer, without reading or writing player preferences.</summary>
+        public static UiAppearanceService CreatePreview(UiTheme theme) => new UiAppearanceService(theme);
+        private UiAppearanceService(UiTheme theme)
+        {
+            Theme = theme ? theme : throw new ArgumentNullException(nameof(theme));
+            _selection = new UiThemeSelection { ThemeId = Theme.ThemeId }; Status = "Preview — authored appearance only.";
+            Theme.Changed += OnThemeChanged;
+        }
 
         /// <summary>Loads choices from the supplied player store, leaving theme assets and store contents untouched.</summary>
         /// <param name="theme">Developer-owned defaults and permissions.</param>
@@ -196,6 +204,7 @@ namespace Geurts.GameForge.UserInterface
 
         private bool Save(UiThemeSelection candidate, string message)
         {
+            if (_store == null) return Reject("Preview appearance does not save player preferences. Edit the selected theme explicitly to change its defaults.");
             if (!UiTheme.ValidId(Theme.ThemeId)) return Reject("Appearance cannot be saved until the developer assigns a valid Theme Id.");
             try
             {

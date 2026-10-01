@@ -1,6 +1,6 @@
 # Geurts Game Forge User Interface Foundations
 
-Version **0.10.2 preview**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.6.3f1**. Initial input scope is mouse and keyboard.
+Version **0.11.0 preview**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.6.3f1**. Initial input scope is mouse and keyboard.
 
 New menu hosts use Unity's **Panel Renderer**. For an existing host with Unity's UI Document migration warning, select its **User Interface Host** component and choose **Upgrade to Panel Renderer** in Edit Mode. Open prefab assets in Prefab Mode first. The explicit operation retains Menu/Theme references and the old component's panel, UXML, ordering, enabled state and world-space configuration; it supports Undo and does not save unrelated scene changes. Legacy hosts continue to work until upgraded. Nested document hierarchies, incompatible sorting values and scripts depending on the old component require manual integration first.
 
@@ -8,11 +8,11 @@ Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a s
 
 **Initial preview:** available from its own Git repository through the God catalogue. Native input and visual acceptance remain pending. See the dated [validation checkpoint](Documentation~/Validation.md) for completed checks and remaining gates.
 
-God **0.22.0** is the only required Geurts brick; its neutral contracts support optional Settings integration. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
+God **0.30.0** is the only required Geurts brick; its neutral contracts support optional Settings integration. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
 
 ## Optional real Settings integration
 
-With Settings System 0.2.1 installed, explicitly add `UiSettingsConnection` to an existing `UserInterfaceHost`, use a distinct screen ID, and connect the selected menu action to `OpenSettings`. It reuses that host's navigator and Appearance service. Existing demos, manual screens and immediately saved Appearance preferences are not migrated.
+With Settings System 0.5.0 installed, open its **Auto Settings Menu** area, select the runtime catalogue and existing UI host/menu/button, then **Review Connect to My Menu** and **Connect to My Menu**. Inline and pop-out previews share isolated values through the production renderer. The selected catalogue controls runtime rows while all definitions retain shared validation. The advanced `UiSettingsConnection` API remains available. It reuses that host's navigator and Appearance service. Existing demos, manual screens and immediately saved Appearance preferences are not migrated.
 
 `UiSettingsBinding` supplies the same disposable row for generated screens and manual layouts. Edits stage in the neutral service; Apply activates and saves accepted changes. Hydration is silent. `UiSettingsStructuredViews.Register` adds an explicit codec renderer with an owned lifetime. Input capture requires a capable Settings owner and cancels when its view closes.
 

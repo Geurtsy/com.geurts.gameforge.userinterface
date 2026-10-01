@@ -13,6 +13,11 @@ namespace Geurts.GameForge.UserInterface
         [SerializeField, DisableInPlayMode, Tooltip("Scene callbacks use Unity's scene/prefab workflow. Menu configuration lives in automatically saved assets.")]
         private UnityEvent _onInvoke = new UnityEvent();
         private UiAction _subscribed;
+        public UiAction Action => _action;
+        public UnityEvent OnInvoke => _onInvoke;
+        /// <summary>Assigns the explicit action while preserving persistent callbacks; Editor callers own Undo.</summary>
+        public void Configure(UiAction action)
+        { if (Application.isPlaying) throw new System.InvalidOperationException("Configure menu actions in Edit Mode."); _action = action; }
         private void OnEnable() { _subscribed = _action; if (_subscribed) _subscribed.Invoked += Invoke; }
         private void OnDisable() { if (_subscribed) _subscribed.Invoked -= Invoke; _subscribed = null; }
         private void Invoke() { _onInvoke.Invoke(); }
