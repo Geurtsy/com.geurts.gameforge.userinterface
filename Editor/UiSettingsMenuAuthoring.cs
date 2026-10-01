@@ -41,11 +41,14 @@ namespace Geurts.GameForge.UserInterface.Editor
                 if (menu == null || !AssetDatabase.Contains(menu) || host == null || host.Menu != menu) Issue("menu_mismatch", "The selected menu must be the saved menu used by this host.", "Select the host's existing menu.", menu);
                 if (!(request.Catalogue is IForgeSettingsCatalogue catalogue)) Issue("catalogue_missing", "Select the Auto Settings Menu catalogue.", "Choose the runtime catalogue from Settings.");
                 else { var definitions = catalogue.DescribeSettings(); if (definitions.Select(definition => definition.Id).Distinct().Count() != definitions.Count) Issue("catalogue_duplicate", "This catalogue repeats a definition.", "Remove the repeated reference.", request.Catalogue); }
+                if (request.Catalogue != null && !AssetDatabase.GetAssetPath(request.Catalogue).Contains("/Resources/", StringComparison.Ordinal)) Issue("catalogue_not_included", "This catalogue isn't included by the runtime Settings loader.", "Choose a saved catalogue in a Resources folder.", request.Catalogue);
                 if (request.Appearance != null && !(request.Appearance is UiTheme)) Issue("appearance_incompatible", "Choose a UI Foundations theme.", "Select a compatible appearance asset.");
                 if (!Regex.IsMatch(request.ScreenId ?? "", "^[a-z][a-z0-9_]*$") || request.ScreenId == "appearance") Issue("menu_id_invalid", "Use a distinct lowercase menu ID with underscores.", "Keep Settings Demo separate from the Auto Settings Menu.");
                 if (menu != null && menu.Screens.Any(screen => screen != null && screen.Id == request.ScreenId)) Issue("menu_id_collision", "An authored screen already uses " + request.ScreenId + ".", "Choose a new Auto Settings Menu ID.", menu);
                 if (host != null && host.GetComponents<UiSettingsConnection>().Length > 1) Issue("connection_duplicate", "This host has several Settings connections.", "Keep one real Settings connection before continuing.", host);
                 var connection = host != null ? host.GetComponent<UiSettingsConnection>() : null;
+                if (host != null && (!host.enabled || !host.gameObject.activeInHierarchy)) Issue("host_disabled", "The selected UI host is disabled.", "Enable its authored owner before connecting.", host);
+                if (connection != null && !connection.enabled) Issue("connection_disabled", "The existing Settings connection is disabled.", "Enable it before reusing this connection.", connection);
                 if (connection != null) review.Changes.Add("Use Settings connection: " + host.name + " / " + connection.ScreenId + ". Configure destination " + request.ScreenId + ".");
                 else review.Changes.Add("Add UiSettingsConnection to: " + host?.name);
                 var control = SelectedControl(request);
@@ -64,8 +67,11 @@ namespace Geurts.GameForge.UserInterface.Editor
                 }
                 else if (action == null) Issue("action_missing", "Choose a Settings button or action.", "Select an existing menu entry.");
                 var routes = Routes(request, action);
+                foreach (var route in routes)
+                    if (route.target is Component destination && destination.gameObject != host?.gameObject)
+                        Issue("shared_navigation_conflict", "The selected action also navigates another UI host.", "Choose a dedicated action for this Settings entry; preserve the other host's route.", route.listener);
                 foreach (var route in routes) review.Changes.Add("Persistent route: " + route.listener.name + " → " + route.target.name + "." + route.method);
-                bool identicalCallback = routes.Count == 1 && routes[0].target == connection && routes[0].method == nameof(UiSettingsConnection.OpenSettings) && (control == null || control.Action == UI_BUTTON_ACTION.INVOKE_ACTION);
+                bool identicalCallback = routes.Count == 1 && routes[0].target == connection && routes[0].method == nameof(UiSettingsConnection.OpenSettings) && (control == null || control.Action == UI_BUTTON_ACTION.INVOKE_ACTION) && routes[0].listener.enabled && routes[0].listener.gameObject.activeInHierarchy && routes[0].listener.OnInvoke.GetPersistentListenerState(routes[0].index) != UnityEventCallState.Off;
                 if (routes.Count > 0 && !identicalCallback && !request.ReplaceSelectedRoute) Issue("menu_route_conflict", "The selected action has competing or duplicate persistent navigation.", "Review Replace Selected Route; unrelated callbacks are preserved.", action);
                 foreach (var listener in Listeners(request, action))
                     for (int i = 0; i < listener.OnInvoke.GetPersistentEventCount(); i++)
