@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 - 2026-10-01
+
+- Generate menu hosts with Panel Renderer and use its versioned UI reload callbacks, retaining navigation and avoiding duplicate pause callbacks during reload.
+- Add an explicit, Undo-supported Upgrade to Panel Renderer action for existing standalone hosts, preserving Menu/Theme and rendering configuration without saving scenes or prefabs.
+- Retain existing UI Document hosts until deliberately upgraded; reject incompatible hierarchy, sorting and script bindings with an explanation.
+
 ## 0.9.0
 
 - Target Unity 6000.6.3f1, replace deprecated object search and ID conversion APIs, and update Undo and legacy authoring tests for EntityId.

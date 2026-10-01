@@ -59,7 +59,32 @@ namespace Geurts.GameForge.UserInterface.Editor
         }
     }
     [CustomEditor(typeof(UserInterfaceHost)), CanEditMultipleObjects]
-    internal sealed class UserInterfaceHostEditor : ForgeThemedEditor { }
+    internal sealed class UserInterfaceHostEditor : ForgeThemedEditor
+    {
+        private ForgeEditorTheme _upgradeTheme;
+        private string _upgradeError;
+
+        public override void OnInspectorGUI()
+        {
+            base.OnInspectorGUI();
+            if (targets.Length != 1 || !(target is UserInterfaceHost host) || !host.GetComponent<UnityEngine.UIElements.UIDocument>()) return;
+            _upgradeTheme = _upgradeTheme ?? new ForgeEditorTheme();
+            using (_upgradeTheme.Scope())
+            {
+                EditorGUILayout.HelpBox("This host uses Unity's legacy UI Document. Upgrade to Panel Renderer to remove its migration warning. Your Menu, Theme and panel configuration are retained. Other scripts that access UI Document must be updated first.", MessageType.Info);
+                bool available = UiPanelUpgradeUtility.CanUpgrade(host, out string reason);
+                if (!available) EditorGUILayout.HelpBox(reason, MessageType.Warning);
+                using (new EditorGUI.DisabledScope(!available))
+                    if (GUILayout.Button("Upgrade to Panel Renderer") && EditorUtility.DisplayDialog("Upgrade menu host?",
+                        "Replace the UI Document on '" + host.name + "' with a Panel Renderer? Menu and panel settings are retained. This affects only this host, supports Undo, and does not save the scene or prefab.", "Upgrade", "Cancel"))
+                        try { UiPanelUpgradeUtility.Upgrade(host); _upgradeError = null; }
+                        catch (System.Exception error) { _upgradeError = error.Message; }
+                if (!string.IsNullOrEmpty(_upgradeError)) EditorGUILayout.HelpBox("Upgrade failed: " + _upgradeError, MessageType.Error);
+            }
+        }
+
+        protected override void OnDisable() { _upgradeTheme?.Dispose(); _upgradeTheme = null; base.OnDisable(); }
+    }
     [CustomEditor(typeof(ScreenAsset)), CanEditMultipleObjects]
     internal sealed class ScreenAssetEditor : UiAuthoringEditor { }
     [CustomEditor(typeof(MenuAsset)), CanEditMultipleObjects]
