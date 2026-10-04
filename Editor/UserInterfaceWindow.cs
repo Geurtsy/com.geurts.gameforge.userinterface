@@ -105,7 +105,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             AddLabel(setup, "Select Theme to set shared color/font roles and exactly which options players may choose. Source asset edits during Play save automatically; player Appearance choices save separately. The game owns pause behavior.", null);
             var create = new Button(CreateTemplates) { text = "Prepare editable menu templates" };
             create.AddToClassList("forge-primary");
-            create.SetEnabled(!EditorApplication.isPlayingOrWillChangePlaymode);
+            create.SetEnabled(MenuTemplateUtility.CanPrepare(TemplatePath(), out _));
             setup.Add(create);
             AddLabel(setup, "Create templates in Edit Mode. Existing source assets remain editable during Play and show automatic save status in their Inspectors.", "forge-secondary");
             CreateAssetSection(_creationForms);
@@ -113,7 +113,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             var adoption = Card(_creationForms, "Use ordered Settings in an existing menu");
             AddLabel(adoption, "Create a new Settings screen, then open your Menu asset and replace only its existing settings entry in Screens with the new asset. Keep one settings id in that list. Existing screens and UXML are retained; this action does not convert or overwrite them.", null);
             var createSettings = new Button(CreateOrderedSettings) { text = "Prepare ordered Settings screen" };
-            bool canCreateSettings = !EditorApplication.isPlayingOrWillChangePlaymode && AssetDatabase.IsValidFolder("Assets/_Project/UI");
+            bool canCreateSettings = SettingsTemplateUtility.CanPrepare(SettingsPath(), out _);
             createSettings.SetEnabled(canCreateSettings);
             adoption.Add(createSettings);
             AddLabel(adoption, EditorApplication.isPlayingOrWillChangePlaymode ? "Unavailable during Play. Stop Play to create a new Settings asset." :
@@ -298,15 +298,21 @@ namespace Geurts.GameForge.UserInterface.Editor
 
         private void CreateTemplates()
         {
-            try { StartDraft(MenuTemplateUtility.Prepare(AssetDatabase.GenerateUniqueAssetPath("Assets/_Project/UI/MenuTemplates"))); }
+            string path = TemplatePath();
+            if (!MenuTemplateUtility.CanPrepare(path, out string reason)) { ShowAdmission(reason); return; }
+            try { StartDraft(MenuTemplateUtility.Prepare(path)); }
             catch (System.Exception error) { ShowAssetError(error); }
         }
 
         private void CreateOrderedSettings()
         {
-            try { StartDraft(SettingsTemplateUtility.Prepare(UiAssetNaming.Unique("Assets/_Project/UI", "DATA", "SettingsDemoOrderedScreen", ".asset"))); }
+            string path = SettingsPath();
+            if (!SettingsTemplateUtility.CanPrepare(path, out string reason)) { ShowAdmission(reason); return; }
+            try { StartDraft(SettingsTemplateUtility.Prepare(path)); }
             catch (System.Exception error) { ShowAssetError(error); }
         }
+        private static string TemplatePath() => AssetDatabase.GenerateUniqueAssetPath("Assets/_Project/UI/MenuTemplates");
+        private static string SettingsPath() => UiAssetNaming.Unique("Assets/_Project/UI", "DATA", "SettingsDemoOrderedScreen", ".asset");
         private void AddPackageAction(VisualElement parent, string title, Action action)
         {
             if ((hideFlags & HideFlags.HideAndDontSave) == HideFlags.HideAndDontSave) return;
@@ -314,6 +320,18 @@ namespace Geurts.GameForge.UserInterface.Editor
         }
         private IEnumerable<ForgeAuthoringObjectResult> EvaluateSection(string title)
         {
+            if (title == "Set up a host")
+            {
+                bool ready = MenuTemplateUtility.CanPrepare(TemplatePath(), out string reason);
+                yield return Admission("Menu template destination", ready, reason);
+                yield return new ForgeAuthoringObjectResult("Template host", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Preparation checks paths only. Native layout admission runs on Create; callbacks and physical input require separate acceptance."); yield break;
+            }
+            if (title == "Use ordered Settings in an existing menu")
+            {
+                bool ready = SettingsTemplateUtility.CanPrepare(SettingsPath(), out string reason);
+                yield return Admission("Ordered Settings screen destination", ready, reason);
+                yield return new ForgeAuthoringObjectResult("Menu adoption", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "You explicitly select the saved screen in your Menu. This check does not replace menu references or apply game settings."); yield break;
+            }
             if (title == "Create a Menu and Theme")
             {
                 bool theme = MenuThemeUtility.CanCreateTheme(_themeName, out _, out string themeReason);

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0 (Preview)
+
+- Adopt shared God 0.33.1 authoring sections, cached independent source/component findings and typed preference validation, with severity text and icons before opening groups and on inactive workflow tabs.
+- Retain edited drafts and controls across Authoring/Guidance navigation and reconstruction; pin Create/Cancel and operation results outside scrolling/collapse scopes, suppress package actions in God-owned views and release owned Inspector resources before reload/shutdown.
+- Reuse runtime slider/dropdown/depth predicates without modifying authored values. Routine metadata/preflight checks no longer build views, initialize channels or subscribe bindings; explicit native layout admission rejects known mismatches before files are written.
+- Use registered type/category names for new defaults, template assets/layouts and host prefab, and numeric collision suffixes. Preserve existing assets, GUIDs, serialized identifiers, template/resource lookup paths and explicitly supplied custom API names.
+- Preserve optional Settings integration, no-code/API routes, Play authoring persistence, player Appearance behavior and legacy UI Document support. Physical visual/input acceptance remains a separately reported limitation.
+
 ## 0.11.0 - 2026-10-01 (Preview)
 
 - Provide the optional UI-owned Auto Settings Menu authoring bridge for Settings 0.5.0, requiring only God 0.30.0 as a Geurts dependency.

@@ -1,6 +1,6 @@
-# Auto Settings Menu — UI Foundations 0.11.0 (Preview)
+# Auto Settings Menu — UI Foundations 0.12.0 (Preview)
 
-With Settings 0.5.0 and God 0.30.0 installed and enabled, open the **Settings System** panel. Create/connect settings, then choose **Auto Settings Menu**. Select its runtime catalogue, existing UI host and menu entry, choose appearance, refresh the preview, review the connection and select **Connect to My Menu**. Save the edited scene or prefab. Apply and Cancel use the same Settings draft as manually placed settings controls.
+With Settings 0.5.0 and God 0.33.1 installed and enabled, open the **Settings System** panel. Create/connect settings, then choose **Auto Settings Menu**. Select its runtime catalogue, existing UI host and menu entry, choose appearance, refresh the preview, review the connection and select **Connect to My Menu**. Save the edited scene or prefab. Apply and Cancel use the same Settings draft as manually placed settings controls.
 
 The selected catalogue determines visible rows; hidden settings still participate in global validation and dependencies. Existing connections without a catalogue retain their all-settings behavior. The separate Settings Demo remains available. Both Panel Renderer and retained UI Document hosts are supported.
 

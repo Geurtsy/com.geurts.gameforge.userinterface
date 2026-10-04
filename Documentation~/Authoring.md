@@ -1,4 +1,4 @@
-# Menu authoring — 0.7.0
+# Menu authoring — 0.12.0
 
 `MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` remains the immediate Editor automation API. The window now prepares the same objects as editable drafts first, then creates project-owned assets and a prefab only after **Create assets**. The destination must be a new folder.
 
@@ -7,6 +7,12 @@
 Every creation action in the UI Foundations window starts with **Prepare**. The **Edit before creation** section lists each draft's filename and final path, with a foldout containing its existing themed Odin Inspector. Theme roles and choices, Menu screen references and initial/pause targets, Screen layout and ordered controls, Action callbacks, value defaults and Panel Settings are editable before any file exists. All 19 ScriptableObjects in the complete template set participate; UXML/style copies and the host prefab are generated only at the final step. External referenced assets are selectable but are not edited or saved by this workflow.
 
 Use **Create assets** to save the edited set. Internal draft references become persistent references to the created assets; layout references point to the new project-owned copies. Creating an additional Screen updates the selected existing Menu only at this final step. **Cancel draft** destroys only unsaved temporary objects. Closing the window, script reload or entering Play also discards drafts. Source-asset automatic Play Mode saving begins after creation; it never turns a draft into a project file. Finish or cancel the active draft before preparing another.
+
+The **Authoring** and **Guidance** tabs retain the current form and draft. Create/Cancel draft actions and operation results remain above the scrolling content, including while Guidance is selected. Each collapsible asset section reports its own cached source and destination findings before opening; the Authoring tab also reports findings while inactive. Correction, Undo and relevant project/object changes refresh summaries without reopening sections or replacing fields. Missing native-operation evidence remains **Not checked**.
+
+Routine source validation and `CanCreate` inspect metadata and references only. They do not create runtime views, read or initialize session channels, subscribe callbacks, write files or log ordinary bad-data findings as exceptions. On explicit **Create assets**, native custom layouts are constructed and checked for required names/types before the first write. A known layout mismatch stays correctable in the draft. These checks do not certify physical input, rendered appearance or game callback behavior.
+
+New suggestions and template outputs use `DATA_UserInterface_Description`, `PANEL_UserInterface_MenuPanelSettings`, `UXML_UserInterface_Description`, `TSS_UserInterface_RuntimeTheme` and `UI_UserInterface_MenuHost.prefab`. Additional-screen filenames derive a PascalCase description from the supplied id; collisions use a numeric suffix without spaces. Long ids use a bounded description with a deterministic suffix while retaining the complete navigation id. Existing authored names, GUIDs and explicitly supplied custom API filenames remain supported; creation never renames existing content. Packaged resource/template source paths and navigation targets such as `main`, `pause`, `settings`, `controls-example` and `confirm-quit` retain their existing lookup contracts. Asset and metadata destination paths must fit within 259 characters.
 
 Draft edits support ordinary Inspector Undo. Invalid filenames, duplicate destinations, invalid Theme roles/choices, malformed controls, duplicate Menu screen ids, missing initial/pause targets and references to scene or foreign temporary objects block creation with a visible explanation. Fix the draft and try again. Destinations and the selected Menu are rechecked immediately before writing. A write failure preserves any files already created and closes that draft to further creation attempts; inspect the reported paths and prepare a new draft with unused names. Nothing overwrites or deletes an existing asset.
 
@@ -41,8 +47,8 @@ New Menus start with an empty screen list and empty initial/pause targets. The w
 Codex can use the same Editor API:
 
 ```csharp
-UiTheme theme = MenuThemeUtility.CreateTheme("Game Theme");
-MenuAsset menu = MenuThemeUtility.CreateMenu("Game Menu", theme);
+UiTheme theme = MenuThemeUtility.CreateTheme("DATA_UserInterface_GameTheme");
+MenuAsset menu = MenuThemeUtility.CreateMenu("DATA_UserInterface_GameMenu", theme);
 ```
 
 `CanCreateTheme(name, out path, out reason)` and `CanCreateMenu(name, theme, out path, out reason)` are read-only preflight checks. Both creation methods recheck prerequisites. These methods are in `Geurts.GameForge.UserInterface.Editor` and save only the new asset.
@@ -102,7 +108,7 @@ Quit Application invokes an optional game hook before calling `Application.Quit`
 
 ## Editable Settings demo
 
-New templates author Settings entirely in `Screens/SettingsDemo.asset`, with Layout empty. Its Ordered controls list contains Audio and Display headings, Master and Music sliders, a Fullscreen toggle, a Quality dropdown, Reset Demo and Back. Edit or reorder those rows in the Screen Inspector; generated controls follow that order. Initial keyboard focus remains a separately editable Screen setting.
+New templates author Settings entirely in `Screens/DATA_UserInterface_SettingsDemoScreen.asset`, with Layout empty. Its Ordered controls list contains Audio and Display headings, Master and Music sliders, a Fullscreen toggle, a Quality dropdown, Reset Demo and Back. Edit or reorder those rows in the Screen Inspector; generated controls follow that order. Initial keyboard focus remains a separately editable Screen setting.
 
 Defaults are Master 80, Music 60, Fullscreen on and Quality High, with Low/Medium/High choices. Native number fields, the checkbox and dropdown display current values. No value channels or game callbacks are assigned, so each view has independent values. Reset Demo uses **Reset Local Controls**, which restores only this view's unconnected toggles, sliders and dropdowns to their captured defaults. It sends no value-change events or game-action callback and does not affect shared value channels, other views or Appearance. Closing and reopening starts a fresh demo; theme changes keep edited values. Nothing calls real settings or persistence APIs. Connect optional value assets explicitly when building real settings behavior.
 

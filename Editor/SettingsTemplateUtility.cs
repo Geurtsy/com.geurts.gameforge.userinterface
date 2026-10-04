@@ -22,6 +22,23 @@ namespace Geurts.GameForge.UserInterface.Editor
         /// <returns>The owned draft for editing and explicit CreateAssets.</returns>
         public static UiCreationDraft Prepare(string assetPath)
         {
+            string parent = ValidatePath(assetPath);
+            var draft = new UiCreationDraft();
+            draft.Primary = draft.Add(NewScreen(), assetPath);
+            draft.Configure(() => AssetDatabase.IsValidFolder(parent) ? null : "The destination folder is missing. Restore it before creation.");
+            return draft;
+        }
+
+        internal static bool CanPrepare(string assetPath, out string reason)
+        {
+            try { ValidatePath(assetPath); reason = null; return true; }
+            catch (Exception error) { reason = error.Message; return false; }
+        }
+
+        private static string ValidatePath(string assetPath)
+        {
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+                throw new InvalidOperationException("Wait for Unity to finish compiling or importing, then prepare the Settings screen.");
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Create an ordered Settings screen in Edit Mode; its source can then be edited during Play.");
             if (string.IsNullOrWhiteSpace(assetPath) || !assetPath.StartsWith("Assets/_Project/UI/", StringComparison.Ordinal) ||
@@ -38,10 +55,8 @@ namespace Geurts.GameForge.UserInterface.Editor
                 if (current.Exists && (current.Attributes & FileAttributes.ReparsePoint) != 0)
                     throw new IOException("Linked Settings destinations are unsupported.");
 
-            var draft = new UiCreationDraft();
-            draft.Primary = draft.Add(NewScreen(), assetPath);
-            draft.Configure(() => AssetDatabase.IsValidFolder(parent) ? null : "The destination folder is missing. Restore it before creation.");
-            return draft;
+            MenuThemeUtility.CheckDestination(assetPath);
+            return parent;
         }
 
         internal static ScreenAsset NewScreen()

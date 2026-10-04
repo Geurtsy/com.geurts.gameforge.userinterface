@@ -122,8 +122,14 @@ namespace Geurts.GameForge.UserInterface.Editor
             screen.ConfigurePresentation(title, description);
             draft.Add(screen, folder + "/Screens/DATA_UserInterface_" + file + "Screen.asset"); return screen;
         }
+        internal static bool CanPrepare(string folder, out string reason)
+        {
+            try { ValidateFolder(folder); reason = null; return true; }
+            catch (Exception error) { reason = error.Message; return false; }
+        }
         private static void ValidateFolder(string folder)
         {
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating) throw new InvalidOperationException("Wait for Unity to finish compiling or importing, then prepare templates.");
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Create a template in Edit Mode; its source assets can then be edited during Play.");
             if (string.IsNullOrWhiteSpace(folder) || !folder.StartsWith("Assets/_Project/UI/", StringComparison.Ordinal) || folder.Contains("..") || folder.Contains("\\") || folder.EndsWith("/"))
                 throw new ArgumentException("Choose a new folder below Assets/_Project/UI.", nameof(folder));
