@@ -196,7 +196,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             var slider = controls.Single(control => control.Kind == UI_CONTROL_KIND.SLIDER).SliderValue;
             Assert.That(toggle.DefaultValue, Is.True);
             Assert.That(slider.DefaultValue, Is.EqualTo(0.65f));
-            Assert.That(AssetDatabase.GetAssetPath(toggle), Is.EqualTo(_folder + "/Actions/ExampleToggleValue.asset"));
+            Assert.That(AssetDatabase.GetAssetPath(toggle), Is.EqualTo(_folder + "/Actions/DATA_UserInterface_ExampleToggleValue.asset"));
             Assert.That(AssetDatabase.GetAssetPath(slider), Is.EqualTo(_folder + "/Actions/DATA_UserInterface_ExampleSliderValue.asset"));
             Assert.That(controls.Single(control => control.ElementName == "example-action").GameAction, Is.Not.Null);
             Assert.That(screen.ToDefinition().InitialFocus, Is.EqualTo("example-toggle"));
