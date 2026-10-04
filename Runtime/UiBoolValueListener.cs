@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Events;
@@ -9,9 +10,9 @@ namespace Geurts.GameForge.UserInterface
     /// <summary>Connects user changes of a boolean channel to scene behavior without choosing or saving settings.</summary>
     public sealed class UiBoolValueListener : MonoBehaviour
     {
-        [SerializeField, Required, DisableInPlayMode, Tooltip("Boolean value channel. Configure scene wiring before Play or edit the source prefab.")]
+        [SerializeField, ForgeSection("Source"), BoxGroup("Source/Values", false), Required, DisableInPlayMode, Tooltip("Boolean value channel. Configure scene wiring before Play or edit the source prefab.")]
         private UiBoolValue _value;
-        [SerializeField, DisableInPlayMode, Tooltip("Receives the new bool through UnityEvent dynamic callbacks. Game hydration via SetValue does not invoke this event.")]
+        [SerializeField, ForgeSection("Callbacks"), BoxGroup("Callbacks/Values", false), DisableInPlayMode, Tooltip("Receives the new bool through UnityEvent dynamic callbacks. Game hydration via SetValue does not invoke this event.")]
         private UnityEvent<bool> _onUserChanged = new UnityEvent<bool>();
         private UiBoolValue _subscribed;
         private Action<bool> _callback;

@@ -62,17 +62,24 @@ namespace Geurts.GameForge.UserInterface
         private bool UsesSliderDefault => IsSlider && !SliderValue;
         private bool UsesDropdownDefault => IsDropdown && !DropdownValue;
         private bool NeedsTarget => IsButton && (Action == UI_BUTTON_ACTION.OPEN_SCREEN || Action == UI_BUTTON_ACTION.OPEN_POPUP || Action == UI_BUTTON_ACTION.REPLACE_SCREEN);
-        private bool ValidMinimum(float value) => !IsSlider || UiFloatValue.IsFinite(value) && UiFloatValue.IsFinite(SliderMaximum) && value < SliderMaximum;
-        private bool ValidMaximum(float value) => !IsSlider || UiFloatValue.IsFinite(value) && UiFloatValue.IsFinite(SliderMinimum) && value > SliderMinimum;
-        private bool ValidDefault(float value) => !UsesSliderDefault || UiFloatValue.IsFinite(value) && value >= SliderMinimum && value <= SliderMaximum;
+        private bool ValidMinimum(float value) => !IsSlider || HasValidSliderLimits(value, SliderMaximum);
+        private bool ValidMaximum(float value) => !IsSlider || HasValidSliderLimits(SliderMinimum, value);
+        private bool ValidDefault(float value) => !UsesSliderDefault || HasValidSliderDefault(value, SliderMinimum, SliderMaximum);
         private bool ValidChoices(string[] values) => !IsDropdown || HasValidDropdownChoices(values);
-        private bool ValidDropdownDefault(string value) => !UsesDropdownDefault || DropdownChoices != null && Array.IndexOf(DropdownChoices, value) >= 0;
-        internal static bool HasValidDropdownChoices(string[] values)
+        private bool ValidDropdownDefault(string value) => !UsesDropdownDefault || HasValidDropdownDefault(value, DropdownChoices);
+        /// <summary>Pure shared choice validation; never reads session values or installs bindings.</summary>
+        public static bool HasValidDropdownChoices(string[] values)
         {
             if (values == null || values.Length == 0) return false;
             var unique = new HashSet<string>(StringComparer.Ordinal);
             foreach (string value in values) if (string.IsNullOrWhiteSpace(value) || !unique.Add(value)) return false;
             return true;
         }
+        /// <summary>Pure shared finite-limit admission used by runtime construction and authoring.</summary>
+        public static bool HasValidSliderLimits(float minimum, float maximum) => UiFloatValue.IsFinite(minimum) && UiFloatValue.IsFinite(maximum) && minimum < maximum;
+        /// <summary>Pure shared view-local slider default admission.</summary>
+        public static bool HasValidSliderDefault(float value, float minimum, float maximum) => UiFloatValue.IsFinite(value) && value >= minimum && value <= maximum;
+        /// <summary>Pure shared view-local dropdown default admission.</summary>
+        public static bool HasValidDropdownDefault(string value, string[] choices) => choices != null && Array.IndexOf(choices, value) >= 0;
     }
 }

@@ -60,7 +60,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         internal void Configure(Func<string> validate, Action afterCreate = null)
         { _validate = validate; _afterCreate = afterCreate; }
 
-        /// <summary>Checks current edited contents, references and all destinations without writing files or folders.</summary>
+        /// <summary>Checks source metadata, references and destinations without creating views, touching session values or writing files. Native layout admission runs only on explicit creation.</summary>
         /// <param name="reason">Reason creation is unavailable, or null when ready.</param>
         /// <returns>Whether all draft assets can currently be created.</returns>
         public bool CanCreate(out string reason)
@@ -81,7 +81,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                     if (!MenuThemeUtility.CanCreateAt(entry.Asset.name, entry.Folder, out _, out string issue)) throw new InvalidOperationException(issue);
                     if (!destinations.Add(entry.Path)) throw new InvalidOperationException("Duplicate destination: " + entry.Path + ". Give each asset a unique name.");
                     ValidateReferences(entry.Asset, owned);
-                    ValidateContents(entry.Asset);
+                    ValidateMetadata(entry.Asset);
                 }
                 foreach (var copy in _copies)
                 {
@@ -100,6 +100,8 @@ namespace Geurts.GameForge.UserInterface.Editor
         public ScriptableObject CreateAssets()
         {
             if (!CanCreate(out string reason)) throw new InvalidOperationException(reason);
+            // Native factories and their bindings belong only to explicit operation admission, never badges or repaint.
+            foreach (var entry in _assets) ValidateContents(entry.Asset);
             _attempted = true;
             var remap = new Dictionary<Object, Object>();
             foreach (var copy in _copies)
@@ -166,7 +168,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             }
         }
 
-        private static void ValidateContents(ScriptableObject asset)
+        private static void ValidateMetadata(ScriptableObject asset)
         {
             if (asset is UiTheme theme)
             {
@@ -176,23 +178,25 @@ namespace Geurts.GameForge.UserInterface.Editor
             if (asset is ScreenAsset screen)
             {
                 if (string.IsNullOrWhiteSpace(screen.Id) || screen.Id == "appearance") throw new InvalidOperationException(screen.name + ": enter a non-reserved screen id.");
-                // Exercise the existing control validators; release all temporary value subscriptions immediately.
-                using (var navigator = new ScreenNavigator(new UnityEngine.UIElements.VisualElement()))
-                {
-                    var definition = screen.ToDefinition(navigator);
-                    var view = definition.Create();
-                    definition.Release?.Invoke(view);
-                }
+                var errors = UiSourceRules.Screen(screen);
+                if (errors.Count > 0) throw new InvalidOperationException(screen.name + ": " + errors[0].Message);
             }
             if (asset is MenuAsset menu)
             {
-                if (!menu.Theme) throw new InvalidOperationException(menu.name + ": select a Theme.");
-                var ids = new HashSet<string>(StringComparer.Ordinal);
-                foreach (var menuScreen in menu.Screens)
-                    if (!menuScreen || string.IsNullOrWhiteSpace(menuScreen.Id) || menuScreen.Id == "appearance" || !ids.Add(menuScreen.Id))
-                        throw new InvalidOperationException(menu.name + ": screens must have unique, non-reserved ids and no empty entries.");
-                if (!string.IsNullOrEmpty(menu.InitialScreenId) && !ids.Contains(menu.InitialScreenId)) throw new InvalidOperationException(menu.name + ": Initial Screen Id must match a screen in this Menu.");
-                if (!string.IsNullOrEmpty(menu.PauseScreenId) && !ids.Contains(menu.PauseScreenId)) throw new InvalidOperationException(menu.name + ": Pause Screen Id must match a screen in this Menu or be empty.");
+                var errors = UiSourceRules.Menu(menu);
+                if (errors.Count > 0) throw new InvalidOperationException(menu.name + ": " + errors[0].Message);
+            }
+        }
+
+        private static void ValidateContents(ScriptableObject asset)
+        {
+            ValidateMetadata(asset);
+            if (!(asset is ScreenAsset screen)) return;
+            using (var navigator = new ScreenNavigator(new UnityEngine.UIElements.VisualElement()))
+            {
+                var definition = screen.ToDefinition(navigator);
+                var view = definition.Create();
+                definition.Release?.Invoke(view);
             }
         }
     }

@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Events;
@@ -10,9 +11,9 @@ namespace Geurts.GameForge.UserInterface
     [CreateAssetMenu(fileName = "UI_BoolValue", menuName = "Geurts Game Forge/UI Foundations/Boolean Value")]
     public sealed class UiBoolValue : UiAuthoringAsset
     {
-        [SerializeField, BoxGroup("Default"), Tooltip("Initial value for each player launch or Play session. Runtime changes never overwrite this default.")]
+        [SerializeField, ForgeSection("Default"), BoxGroup("Default/Values", false), Tooltip("Initial value for each player launch or Play session. Runtime changes never overwrite this default.")]
         private bool _defaultValue;
-        [SerializeField, BoxGroup("User changes"), Tooltip("Persistent asset callbacks for user changes only. Use a Boolean Value Listener to target scene objects.")]
+        [SerializeField, ForgeSection("User changes"), BoxGroup("User changes/Values", false), Tooltip("Persistent asset callbacks for user changes only. Use a Boolean Value Listener to target scene objects.")]
         private UnityEvent<bool> _onUserChanged = new UnityEvent<bool>();
         private readonly UiValueState<bool> _state = new UiValueState<bool>();
         /// <summary>The authored initial value; runtime methods do not overwrite it.</summary>

@@ -15,11 +15,11 @@ namespace Geurts.GameForge.UserInterface
     [DisallowMultipleComponent]
     public sealed class UserInterfaceHost : MonoBehaviour
     {
-        [SerializeField, Required, DisableInPlayMode, BoxGroup("Authoring source"), Tooltip("Edit this source Menu asset during Play: its authored settings save automatically. Navigation remains transient.")]
+        [SerializeField, Required, DisableInPlayMode, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Edit this source Menu asset during Play: its authored settings save automatically. Navigation remains transient.")]
         private MenuAsset _menu;
-        [SerializeField, DisableInPlayMode, BoxGroup("Optional gameplay input"), Tooltip("Explicit game action asset to suspend while UI is displayed. Empty keeps input policy entirely in the game.")]
+        [SerializeField, DisableInPlayMode, ForgeSection("Optional gameplay input"), BoxGroup("Optional gameplay input/Values", false), Tooltip("Explicit game action asset to suspend while UI is displayed. Empty keeps input policy entirely in the game.")]
         private InputActionAsset _gameplayActions;
-        [SerializeField, DisableInPlayMode, BoxGroup("Optional gameplay input"), Tooltip("Gameplay map names only. Never include UI. Uses God's shared suspension leases.")]
+        [SerializeField, DisableInPlayMode, ForgeSection("Optional gameplay input"), BoxGroup("Optional gameplay input/Values", false), Tooltip("Gameplay map names only. Never include UI. Uses God's shared suspension leases.")]
         private string[] _gameplayMaps = Array.Empty<string>();
         private readonly List<UiAuthoringAsset> _sources = new List<UiAuthoringAsset>();
         private readonly List<PanelEventHandler> _panelFocusHandlers = new List<PanelEventHandler>();
@@ -38,7 +38,7 @@ namespace Geurts.GameForge.UserInterface
         private UiAction _activePauseClosedAction;
         private int _changedFrame = -1;
         private int _panelFocusAttempts;
-        [ShowInInspector, ReadOnly, BoxGroup("Live status")]
+        [ShowInInspector, ReadOnly, ForgeSection("Live status"), BoxGroup("Live status/Values", false)]
         public string Status { get; private set; } = "Waiting for Play Mode.";
         public MenuAsset Menu => _menu;
         public ScreenNavigator Navigator { get; private set; }

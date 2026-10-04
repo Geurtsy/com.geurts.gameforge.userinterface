@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Events;
@@ -10,7 +11,7 @@ namespace Geurts.GameForge.UserInterface
     [CreateAssetMenu(fileName = "UI_Action", menuName = "Geurts Game Forge/UI Foundations/Action")]
     public sealed class UiAction : UiAuthoringAsset
     {
-        [SerializeField, BoxGroup("Game callbacks"), Tooltip("Persistent callbacks to project assets. Use a UiActionListener for scene callbacks, which cannot be saved in an asset.")]
+        [SerializeField, ForgeSection("Game callbacks"), BoxGroup("Game callbacks/Values", false), Tooltip("Persistent callbacks to project assets. Use a UiActionListener for scene callbacks, which cannot be saved in an asset.")]
         private UnityEvent _onInvoke = new UnityEvent();
         public event Action Invoked;
 

@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
+using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -96,17 +97,17 @@ namespace Geurts.GameForge.UserInterface
     [CreateAssetMenu(menuName = "Geurts Game Forge/User Interface/Theme", fileName = "UiTheme")]
     public sealed class UiTheme : UiAuthoringAsset
     {
-        [BoxGroup("Identity"), SerializeField, Required, Tooltip("Stable preference scope. Use a unique id per theme; changing it intentionally starts fresh player choices.")]
+        [ForgeSection("Identity"), BoxGroup("Identity/Values", false), SerializeField, Required, Tooltip("Stable preference scope. Use a unique id per theme; changing it intentionally starts fresh player choices.")]
         private string _themeId = Guid.NewGuid().ToString("N");
-        [BoxGroup("Colors"), SerializeField, ListDrawerSettings(ShowFoldout = true, DefaultExpandedState = true), Tooltip("One entry per semantic color role. Duplicates are invalid and use safe framework defaults.")]
+        [ForgeSection("Colors"), BoxGroup("Colors/Values", false), SerializeField, ListDrawerSettings(ShowFoldout = true, DefaultExpandedState = true), Tooltip("One entry per semantic color role. Duplicates are invalid and use safe framework defaults.")]
         private UiColorRole[] _colors = CreateDefaultColors();
-        [BoxGroup("Fonts"), SerializeField, ListDrawerSettings(ShowFoldout = true, DefaultExpandedState = true), Tooltip("One entry for Heading, Body and Button. Imported Font assets remain developer-owned.")]
+        [ForgeSection("Fonts"), BoxGroup("Fonts/Values", false), SerializeField, ListDrawerSettings(ShowFoldout = true, DefaultExpandedState = true), Tooltip("One entry for Heading, Body and Button. Imported Font assets remain developer-owned.")]
         private UiFontRole[] _fonts = { new UiFontRole(UI_FONT_ROLE.HEADING), new UiFontRole(UI_FONT_ROLE.BODY), new UiFontRole(UI_FONT_ROLE.BUTTON) };
 
         public string ThemeId => _themeId;
         public IReadOnlyList<UiColorRole> Colors => _colors ?? Array.Empty<UiColorRole>();
         public IReadOnlyList<UiFontRole> Fonts => _fonts ?? Array.Empty<UiFontRole>();
-        [ShowInInspector, ReadOnly, BoxGroup("Validation")]
+        [ShowInInspector, ReadOnly, ForgeSection("Validation"), BoxGroup("Validation/Values", false)]
         public string ValidationSummary => string.Join("\n", ValidateConfiguration());
 
         /// <summary>Replaces authored theme data explicitly and notifies open UI. Never use for player preferences.</summary>

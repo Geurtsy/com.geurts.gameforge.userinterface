@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Events;
@@ -10,9 +11,9 @@ namespace Geurts.GameForge.UserInterface
     [CreateAssetMenu(fileName = "UI_FloatValue", menuName = "Geurts Game Forge/UI Foundations/Float Value")]
     public sealed class UiFloatValue : UiAuthoringAsset
     {
-        [SerializeField, BoxGroup("Default"), ValidateInput(nameof(IsFinite), "Choose a finite default."), Tooltip("Initial finite value for each player launch or Play session. Runtime changes never overwrite it.")]
+        [SerializeField, ForgeSection("Default"), BoxGroup("Default/Values", false), ValidateInput(nameof(IsFinite), "Choose a finite default."), Tooltip("Initial finite value for each player launch or Play session. Runtime changes never overwrite it.")]
         private float _defaultValue;
-        [SerializeField, BoxGroup("User changes"), Tooltip("Persistent asset callbacks for user changes only. Use a Float Value Listener to target scene objects.")]
+        [SerializeField, ForgeSection("User changes"), BoxGroup("User changes/Values", false), Tooltip("Persistent asset callbacks for user changes only. Use a Float Value Listener to target scene objects.")]
         private UnityEvent<float> _onUserChanged = new UnityEvent<float>();
         private readonly UiValueState<float> _state = new UiValueState<float>();
         /// <summary>The authored initial value; runtime methods do not overwrite it.</summary>
@@ -42,7 +43,8 @@ namespace Geurts.GameForge.UserInterface
         }
         /// <summary>Restores the finite authored default and synchronizes controls without user-change callbacks.</summary>
         public void ResetValue() { Ensure(); _state.Set(_defaultValue, false); }
-        internal static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+        /// <summary>Pure finite-value predicate used by authoring and the existing runtime contract.</summary>
+        public static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         private static void RequireFinite(float value)
         { if (!IsFinite(value)) throw new ArgumentOutOfRangeException(nameof(value), "UI float values must be finite."); }
         private void Ensure() { RequireFinite(_defaultValue); _state.Ensure(_defaultValue); }

@@ -1,0 +1,94 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Geurts.GameForge.God;
+using Geurts.GameForge.God.Editor;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.UserInterface.Editor
+{
+    /// <summary>Read-only actual source rules. Native views, callback wiring and device/input acceptance are never inferred from these metadata checks.</summary>
+    public static class UiAuthoringRules
+    {
+        public static ForgeAuthoringObjectResult Source(Object value)
+        {
+            if (!value) return new ForgeAuthoringObjectResult("Missing source", FORGE_AUTHORING_STATE.UNAVAILABLE);
+            var findings = new List<ForgeAuthoringFinding>();
+            if (value is UiTheme theme)
+                foreach (string error in theme.ValidateConfiguration()) findings.Add(new ForgeAuthoringFinding(error.Contains("Theme Id") ? "Identity" : error.Contains("font") || error.Contains("Font") ? "Fonts" : "Colors", "Configuration", error));
+            else if (value is MenuAsset menu) findings.AddRange(UiSourceRules.Menu(menu).Select(Adapt));
+            else if (value is ScreenAsset screen) findings.AddRange(UiSourceRules.Screen(screen).Select(Adapt));
+            else if (value is UiFloatValue number && !UiFloatValue.IsFinite(number.DefaultValue)) findings.Add(new ForgeAuthoringFinding("Default", "Default Value", "Choose a finite default."));
+            else if (!(value is UiAuthoringAsset)) return new ForgeAuthoringObjectResult(value.name, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "No shared source rule applies to this object.");
+            return ForgeAuthoringObjectResult.Checked(value, findings.ToArray());
+        }
+        private static ForgeAuthoringFinding Adapt(UiSourceRules.Finding finding) => new ForgeAuthoringFinding(finding.Section, finding.Field, finding.Message);
+
+        /// <summary>Separately reports operation evidence so clean metadata cannot certify layout factories or callback behavior.</summary>
+        public static ForgeAuthoringObjectResult OperationEvidence(Object value) => new ForgeAuthoringObjectResult(value ? value.name : "Missing source", value ? FORGE_AUTHORING_STATE.NOT_CHECKED : FORGE_AUTHORING_STATE.UNAVAILABLE,
+            detail: value is ScreenAsset ? "Native UXML binding, navigation and callbacks require an explicit creation/preview/player check. Metadata evaluation never builds a view or reads live channels."
+                : value is MenuAsset ? "Host, navigation, callback and input behavior require native operation acceptance."
+                : "Listening, physical input, callback wiring and runtime presentation are not certified by source metadata.");
+
+        public static ForgeAuthoringObjectResult Preferences(UserInterfacePreferences value)
+        {
+            if (value == null) return new ForgeAuthoringObjectResult("UI preferences", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "Enable UI Foundations in God to make its preferences available.");
+            var findings = new List<ForgeAuthoringFinding>();
+            if (UiSourceRules.NormalizeMaximumDepth(value.MaximumDepth) != value.MaximumDepth) findings.Add(new ForgeAuthoringFinding("Navigation", "MaximumDepth", "Choose a maximum navigation depth from 1 to 128. Runtime normalization is unchanged; inspection does not change this value."));
+            return new ForgeAuthoringObjectResult("UI preferences", FORGE_AUTHORING_STATE.CHECKED, findings, "Player appearance choices and physical navigation remain separate runtime evidence.");
+        }
+
+        public static ForgeAuthoringObjectResult Component(Object value)
+        {
+            if (!value) return new ForgeAuthoringObjectResult("Missing component", FORGE_AUTHORING_STATE.UNAVAILABLE);
+            var findings = new List<ForgeAuthoringFinding>();
+            using (var data = new SerializedObject(value))
+            {
+                if (value is UserInterfaceHost host)
+                {
+                    if (!host.Menu || !host.Menu.Theme) findings.Add(new ForgeAuthoringFinding("Authoring source", "Menu", "Assign a Menu asset with a shared Theme."));
+                    else foreach (var issue in UiSourceRules.Menu(host.Menu)) findings.Add(new ForgeAuthoringFinding("Authoring source", issue.Field, host.Menu.name + ": " + issue.Message));
+                    var renderer = host.GetComponent<PanelRenderer>(); var document = renderer ? null : host.GetComponent<UIDocument>();
+                    if (renderer ? !renderer.panelSettings : !document || !document.panelSettings) findings.Add(new ForgeAuthoringFinding("Authoring source", "Panel Settings", "Assign Panel Settings to the existing Panel Renderer or supported UI Document. Inspection does not migrate or create a component."));
+                    var actions = data.FindProperty("_gameplayActions").objectReferenceValue as UnityEngine.InputSystem.InputActionAsset;
+                    var maps = data.FindProperty("_gameplayMaps");
+                    if (actions) for (int index = 0; index < maps.arraySize; index++)
+                    {
+                        string map = maps.GetArrayElementAtIndex(index).stringValue;
+                        if (string.Equals(map, "UI", StringComparison.OrdinalIgnoreCase)) findings.Add(new ForgeAuthoringFinding("Optional gameplay input", "Map " + index, "Keep the UI action map enabled."));
+                        else if (string.IsNullOrWhiteSpace(map) || actions.FindActionMap(map) == null) findings.Add(new ForgeAuthoringFinding("Optional gameplay input", "Map " + index, "Gameplay map not found: " + map));
+                    }
+                }
+                else
+                {
+                    var source = data.FindProperty(value is UiActionListener ? "_action" : "_value");
+                    if (source == null) return new ForgeAuthoringObjectResult(value.name, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "No component source rule registered.");
+                    if (!source.objectReferenceValue) findings.Add(new ForgeAuthoringFinding("Source", source.displayName, "Assign the existing action or typed value source. Inspection creates nothing."));
+                }
+            }
+            return ForgeAuthoringObjectResult.Checked(value, findings.ToArray());
+        }
+    }
+
+    [InitializeOnLoad]
+    internal static class UiPreferencesValidation
+    {
+        private static IDisposable registration;
+        private static UserInterfacePreferences observed;
+        private static int depth;
+        private static bool logging;
+        static UiPreferencesValidation() { Register(); EditorApplication.update += Observe; AssemblyReloadEvents.beforeAssemblyReload += Dispose; EditorApplication.quitting += Dispose; }
+        private static void Register() { var previous = registration; registration = ForgeSettingsValidationRegistry.Register<UserInterfacePreferences>(UiAuthoringRules.Preferences); previous?.Dispose(); }
+        private static void Observe()
+        {
+            var current = (BrickHost.Current?.Find(UserInterfaceBrick.PackageId)?.Brick as UserInterfaceBrick)?.Preferences;
+            if (ReferenceEquals(current, observed) && (current == null || current.MaximumDepth == depth && current.LogNavigation == logging)) return;
+            observed = current; depth = current?.MaximumDepth ?? 0; logging = current?.LogNavigation ?? false; Register();
+        }
+        private static void Dispose() { EditorApplication.update -= Observe; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; registration?.Dispose(); registration = null; observed = null; }
+    }
+}

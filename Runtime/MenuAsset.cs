@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -9,19 +10,19 @@ namespace Geurts.GameForge.UserInterface
     [CreateAssetMenu(fileName = "UI_Menu", menuName = "Geurts Game Forge/UI Foundations/Menu")]
     public sealed class MenuAsset : UiAuthoringAsset
     {
-        [SerializeField, Required, BoxGroup("Shared appearance"), Tooltip("Shared colors, font roles and exact player-approved choices.")]
+        [SerializeField, Required, ForgeSection("Shared appearance"), BoxGroup("Shared appearance/Values", false), Tooltip("Shared colors, font roles and exact player-approved choices.")]
         private UiTheme _theme;
-        [SerializeField, Required, BoxGroup("Screens"), Tooltip("Available screens and popups. Ids must be unique; appearance is reserved.")]
+        [SerializeField, Required, ForgeSection("Screens"), BoxGroup("Screens/Values", false), Tooltip("Available screens and popups. Ids must be unique; appearance is reserved.")]
         private ScreenAsset[] _screens = Array.Empty<ScreenAsset>();
-        [SerializeField, BoxGroup("Screens"), Tooltip("Initial screen id. Empty starts with no visible menu.")]
+        [SerializeField, ForgeSection("Screens"), BoxGroup("Screens/Values", false), Tooltip("Initial screen id. Empty starts with no visible menu.")]
         private string _initialScreenId = "main";
-        [SerializeField, BoxGroup("Pause entry"), Tooltip("Popup opened by the shortcut when navigation is empty. The game owns simulation pause.")]
+        [SerializeField, ForgeSection("Pause entry"), BoxGroup("Pause entry/Values", false), Tooltip("Popup opened by the shortcut when navigation is empty. The game owns simulation pause.")]
         private string _pauseScreenId = "pause";
-        [SerializeField, BoxGroup("Pause entry"), Tooltip("Enable Escape to open the pause popup when navigation is empty.")]
+        [SerializeField, ForgeSection("Pause entry"), BoxGroup("Pause entry/Values", false), Tooltip("Enable Escape to open the pause popup when navigation is empty.")]
         private bool _escapeOpensPause = true;
-        [SerializeField, BoxGroup("Pause entry"), Tooltip("Optional action raised when the pause view opens. Connect your game's pause behavior through an Action Listener.")]
+        [SerializeField, ForgeSection("Pause entry"), BoxGroup("Pause entry/Values", false), Tooltip("Optional action raised when the pause view opens. Connect your game's pause behavior through an Action Listener.")]
         private UiAction _pauseOpened;
-        [SerializeField, BoxGroup("Pause entry"), Tooltip("Optional action raised when the pause view closes or its host stops. The UI never changes time scale itself.")]
+        [SerializeField, ForgeSection("Pause entry"), BoxGroup("Pause entry/Values", false), Tooltip("Optional action raised when the pause view closes or its host stops. The UI never changes time scale itself.")]
         private UiAction _pauseClosed;
 
         public UiTheme Theme => _theme;

@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Events;
@@ -9,9 +10,9 @@ namespace Geurts.GameForge.UserInterface
     /// <summary>Connects user changes of a float channel to scene behavior without choosing units or saving settings.</summary>
     public sealed class UiFloatValueListener : MonoBehaviour
     {
-        [SerializeField, Required, DisableInPlayMode, Tooltip("Float value channel. Configure scene wiring before Play or edit the source prefab.")]
+        [SerializeField, ForgeSection("Source"), BoxGroup("Source/Values", false), Required, DisableInPlayMode, Tooltip("Float value channel. Configure scene wiring before Play or edit the source prefab.")]
         private UiFloatValue _value;
-        [SerializeField, DisableInPlayMode, Tooltip("Receives the new float through UnityEvent dynamic callbacks. Game hydration via SetValue does not invoke this event.")]
+        [SerializeField, ForgeSection("Callbacks"), BoxGroup("Callbacks/Values", false), DisableInPlayMode, Tooltip("Receives the new float through UnityEvent dynamic callbacks. Game hydration via SetValue does not invoke this event.")]
         private UnityEvent<float> _onUserChanged = new UnityEvent<float>();
         private UiFloatValue _subscribed;
         private Action<float> _callback;

@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using Geurts.GameForge.God.Editor;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -10,6 +11,10 @@ namespace Geurts.GameForge.UserInterface.Editor
     {
         private ForgeEditorTheme _statusTheme;
         protected virtual string AuthoringHelp => null;
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
+        {
+            foreach (var item in targets) { yield return UiAuthoringRules.Source(item); yield return UiAuthoringRules.OperationEvidence(item); }
+        }
         protected override void OnEnable()
         {
             base.OnEnable();
@@ -61,6 +66,10 @@ namespace Geurts.GameForge.UserInterface.Editor
     [CustomEditor(typeof(UserInterfaceHost)), CanEditMultipleObjects]
     internal sealed class UserInterfaceHostEditor : ForgeThemedEditor
     {
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
+        {
+            foreach (var item in targets) { yield return UiAuthoringRules.Component(item); yield return UiAuthoringRules.OperationEvidence(item); }
+        }
         private ForgeEditorTheme _upgradeTheme;
         private string _upgradeError;
 
@@ -103,6 +112,10 @@ namespace Geurts.GameForge.UserInterface.Editor
     internal sealed class UiStringValueEditor : UiValueEditor { }
     internal abstract class UiSceneListenerEditor : ForgeThemedEditor
     {
+        protected override IEnumerable<ForgeAuthoringObjectResult> EvaluateAuthoring()
+        {
+            foreach (var item in targets) { yield return UiAuthoringRules.Component(item); yield return UiAuthoringRules.OperationEvidence(item); }
+        }
         private ForgeEditorTheme _noteTheme;
         public override void OnInspectorGUI()
         {

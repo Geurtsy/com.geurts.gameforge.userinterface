@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Events;
@@ -10,9 +11,9 @@ namespace Geurts.GameForge.UserInterface
     [CreateAssetMenu(fileName = "UI_StringValue", menuName = "Geurts Game Forge/UI Foundations/String Value")]
     public sealed class UiStringValue : UiAuthoringAsset
     {
-        [SerializeField, BoxGroup("Default"), Tooltip("Initial string for each player launch or Play session. Runtime changes never overwrite this default.")]
+        [SerializeField, ForgeSection("Default"), BoxGroup("Default/Values", false), Tooltip("Initial string for each player launch or Play session. Runtime changes never overwrite this default.")]
         private string _defaultValue = string.Empty;
-        [SerializeField, BoxGroup("User changes"), Tooltip("Persistent asset callbacks for user changes only. Use a String Value Listener to target scene objects.")]
+        [SerializeField, ForgeSection("User changes"), BoxGroup("User changes/Values", false), Tooltip("Persistent asset callbacks for user changes only. Use a String Value Listener to target scene objects.")]
         private UnityEvent<string> _onUserChanged = new UnityEvent<string>();
         private readonly UiValueState<string> _state = new UiValueState<string>();
         /// <summary>The authored initial value; runtime methods do not overwrite it.</summary>

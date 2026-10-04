@@ -15,9 +15,9 @@ namespace Geurts.GameForge.UserInterface
     [Serializable]
     public sealed class UserInterfacePreferences
     {
-        [BoxGroup("Navigation"), Range(1, 128), Tooltip("Maximum combined screen and popup depth per host. Applies to newly attached hosts.")]
+        [ForgeSection("Navigation"), BoxGroup("Navigation/Values", false), Range(1, 128), Tooltip("Maximum combined screen and popup depth per host. Applies to newly attached hosts.")]
         public int MaximumDepth = 32;
-        [BoxGroup("Diagnostics"), Tooltip("Log completed navigation changes through God, with optional Diagnostics capture.")]
+        [ForgeSection("Diagnostics"), BoxGroup("Diagnostics/Values", false), Tooltip("Log completed navigation changes through God, with optional Diagnostics capture.")]
         public bool LogNavigation;
         [HideInInspector, Tooltip("Player appearance overrides by stable theme identity. Runtime appearance never edits theme assets.")]
         public UiAppearancePreferences Appearance = new UiAppearancePreferences();
@@ -28,7 +28,7 @@ namespace Geurts.GameForge.UserInterface
     public sealed class UserInterfaceBrick : IBrick, IBrickSettingsEditor
     {
         public const string PackageId = "com.geurts.gameforge.userinterface";
-        public const string PackageVersion = "0.11.0";
+        public const string PackageVersion = "0.12.0";
         private BrickContext _context;
         private UserInterfaceService _service;
         public string Id => PackageId;
@@ -45,7 +45,7 @@ namespace Geurts.GameForge.UserInterface
             if (_service != null) throw new InvalidOperationException("UI Foundations is already running.");
             _context = context ?? throw new ArgumentNullException(nameof(context));
             Preferences = context.Settings.Load<UserInterfacePreferences>(Id);
-            Preferences.MaximumDepth = Mathf.Clamp(Preferences.MaximumDepth, 1, 128);
+            Preferences.MaximumDepth = UiSourceRules.NormalizeMaximumDepth(Preferences.MaximumDepth);
             ForgeLog.RegisterTopics("UserInterface");
             _service = new UserInterfaceService(Preferences);
             foreach (var renderer in Resources.LoadAll<UiSettingsRenderer>("")) context.Own(UiSettingsStructuredViews.Register(renderer.Codec, renderer.Create));
@@ -76,7 +76,7 @@ namespace Geurts.GameForge.UserInterface
         public void Save()
         {
             if (_context == null) throw new InvalidOperationException("Enable UI Foundations before saving its preferences.");
-            Preferences.MaximumDepth = Mathf.Clamp(Preferences.MaximumDepth, 1, 128);
+            Preferences.MaximumDepth = UiSourceRules.NormalizeMaximumDepth(Preferences.MaximumDepth);
             // Player appearance may have saved newer choices through its own service since this brick started.
             Preferences.Appearance = _context.Settings.Load<UserInterfacePreferences>(Id).Appearance;
             _context.Settings.Save(Id, Preferences);

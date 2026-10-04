@@ -1,6 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
+using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -25,28 +26,28 @@ namespace Geurts.GameForge.UserInterface
     [CreateAssetMenu(fileName = "UI_Screen", menuName = "Geurts Game Forge/UI Foundations/Screen")]
     public sealed class ScreenAsset : UiAuthoringAsset
     {
-        [SerializeField, BoxGroup("Identity"), Required, Tooltip("Unique screen id within a host. The appearance id is reserved.")]
+        [SerializeField, ForgeSection("Identity"), BoxGroup("Identity/Values", false), Required, Tooltip("Unique screen id within a host. The appearance id is reserved.")]
         private string _id;
-        [SerializeField, BoxGroup("Advanced layout"), Tooltip("Optional UXML. Empty uses shared building blocks. menu-actions receives the ordered controls; existing named controls can also be bound.")]
+        [SerializeField, ForgeSection("Advanced layout"), BoxGroup("Advanced layout/Values", false), Tooltip("Optional UXML. Empty uses shared building blocks. menu-actions receives the ordered controls; existing named controls can also be bound.")]
         private VisualTreeAsset _layout;
-        [SerializeField, BoxGroup("Presentation"), Tooltip("Optional game-owned USS for this screen.")]
+        [SerializeField, ForgeSection("Presentation"), BoxGroup("Presentation/Values", false), Tooltip("Optional game-owned USS for this screen.")]
         private StyleSheet _style;
-        [SerializeField, BoxGroup("Presentation"), Tooltip("Heading shown by the shared layout or a UXML label named menu-title.")]
+        [SerializeField, ForgeSection("Presentation"), BoxGroup("Presentation/Values", false), Tooltip("Heading shown by the shared layout or a UXML label named menu-title.")]
         private string _title = "Menu";
-        [SerializeField, BoxGroup("Presentation"), TextArea, Tooltip("Body copy shown by the shared layout or a UXML label named menu-description.")]
+        [SerializeField, ForgeSection("Presentation"), BoxGroup("Presentation/Values", false), TextArea, Tooltip("Body copy shown by the shared layout or a UXML label named menu-description.")]
         private string _description;
-        [SerializeField, BoxGroup("Layout"), Range(240, 1200), Tooltip("Maximum menu panel width in UI points; smaller displays remain scrollable.")]
+        [SerializeField, ForgeSection("Layout"), BoxGroup("Layout/Values", false), Range(240, 1200), Tooltip("Maximum menu panel width in UI points; smaller displays remain scrollable.")]
         private float _width = 460;
-        [SerializeField, BoxGroup("Layout"), Tooltip("Horizontal placement of the shared menu panel.")]
+        [SerializeField, ForgeSection("Layout"), BoxGroup("Layout/Values", false), Tooltip("Horizontal placement of the shared menu panel.")]
         private UI_MENU_ALIGNMENT _alignment = UI_MENU_ALIGNMENT.CENTER;
-        [SerializeField, BoxGroup("Layout"), LabelText("Horizontal controls"), Tooltip("Arrange controls in a wrapping horizontal row instead of a column. Section headings occupy a full row.")]
+        [SerializeField, ForgeSection("Layout"), BoxGroup("Layout/Values", false), LabelText("Horizontal controls"), Tooltip("Arrange controls in a wrapping horizontal row instead of a column. Section headings occupy a full row.")]
         private bool _horizontalButtons;
-        [SerializeField, BoxGroup("Navigation"), Tooltip("Name of the initial focus control. Empty selects the first focusable control.")]
+        [SerializeField, ForgeSection("Navigation"), BoxGroup("Navigation/Values", false), Tooltip("Name of the initial focus control. Empty selects the first focusable control.")]
         private string _initialFocus;
-        [SerializeField, BoxGroup("Navigation"), Tooltip("Allow Back/Cancel to close this screen. Explicit Close always remains available.")]
+        [SerializeField, ForgeSection("Navigation"), BoxGroup("Navigation/Values", false), Tooltip("Allow Back/Cancel to close this screen. Explicit Close always remains available.")]
         private bool _dismissible = true;
         // Retain the serialized field and inherited button field names so existing inline assets remain compatible.
-        [SerializeField, BoxGroup("Controls"), LabelText("Ordered controls"), ListDrawerSettings(ShowFoldout = true), Tooltip("Reorder buttons, toggles, sliders, dropdowns and headings. Bind matching UXML names or generate missing controls in menu-actions.")]
+        [SerializeField, ForgeSection("Controls"), BoxGroup("Controls/Values", false), LabelText("Ordered controls"), ListDrawerSettings(ShowFoldout = true), Tooltip("Reorder buttons, toggles, sliders, dropdowns and headings. Bind matching UXML names or generate missing controls in menu-actions.")]
         private UiControlBinding[] _buttons = Array.Empty<UiControlBinding>();
         public string Id => _id;
         public VisualTreeAsset Layout => _layout;
@@ -189,10 +190,10 @@ namespace Geurts.GameForge.UserInterface
                 case UI_CONTROL_KIND.SLIDER:
                 {
                     float minimum = binding.SliderMinimum, maximum = binding.SliderMaximum, initial = binding.SliderDefault;
-                    if (!UiFloatValue.IsFinite(minimum) || !UiFloatValue.IsFinite(maximum) || minimum >= maximum)
+                    if (!UiControlBinding.HasValidSliderLimits(minimum, maximum))
                         throw new InvalidOperationException("Slider " + binding.ElementName + " requires finite limits with minimum smaller than maximum.");
                     var channel = binding.SliderValue;
-                    if (!channel && (!UiFloatValue.IsFinite(initial) || initial < minimum || initial > maximum))
+                    if (!channel && !UiControlBinding.HasValidSliderDefault(initial, minimum, maximum))
                         throw new InvalidOperationException("Slider " + binding.ElementName + " requires a finite default within its limits.");
                     var slider = generated ? new Slider(caption, minimum, maximum) { name = binding.ElementName } : RequireType<Slider>(element, binding);
                     if (!string.IsNullOrEmpty(binding.Caption)) slider.label = binding.Caption;
@@ -220,7 +221,7 @@ namespace Geurts.GameForge.UserInterface
                     var choices = new List<string>(binding.DropdownChoices);
                     var channel = binding.DropdownValue;
                     string initial = binding.DropdownDefault;
-                    if (!channel && !choices.Contains(initial))
+                    if (!channel && !UiControlBinding.HasValidDropdownDefault(initial, binding.DropdownChoices))
                         throw new InvalidOperationException("Dropdown " + binding.ElementName + " requires a default included in its choices.");
                     var dropdown = generated ? new DropdownField { name = binding.ElementName, label = caption } : RequireType<DropdownField>(element, binding);
                     if (!string.IsNullOrEmpty(binding.Caption)) dropdown.label = binding.Caption;
