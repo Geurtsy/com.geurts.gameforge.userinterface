@@ -98,7 +98,7 @@ namespace Geurts.GameForge.UserInterface.Tests
                 byte[] before = File.ReadAllBytes(sourceFolder + "/DATA_UserInterface_Channel.asset");
                 using (var draft = MenuTemplateUtility.Prepare(destination))
                 {
-                    var screen = ((MenuAsset)draft.Primary).Screens.Single(asset => asset.Controls.Any(binding => binding.Kind == UI_CONTROL_KIND.SLIDER));
+                    var screen = ((MenuAsset)draft.Primary).Screens.Single(asset => asset.Controls.Any(binding => binding.Kind == UI_CONTROL_KIND.SLIDER && binding.SliderValue));
                     screen.Controls.First(binding => binding.Kind == UI_CONTROL_KIND.SLIDER).SliderValue = channel;
                     Assert.That(draft.CanCreate(out string reason), Is.True, reason);
                     Assert.That(initialized.GetValue(state), Is.False, "Routine availability must not construct runtime bindings or initialize shared session state.");
