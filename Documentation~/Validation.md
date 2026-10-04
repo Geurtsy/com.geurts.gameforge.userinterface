@@ -1,4 +1,8 @@
-# Current validation — 0.11.0 (Preview)
+# Current validation — 0.12.0 (Preview)
+
+Final UI Editor133/133, native Play41/41, actual God-embedded window23/23 and real Editor/WindowsMonoLow/IL2CPPHigh integration65/65 each passed with captured exit0. The separate optional-Settings-absent fixture passed127/0/6 explicit provider skips and41/41Play; all six cooperate successfully when Settings is present. Exact source/tree equality, failure attempts, native scripted-event scope and remaining rendered/physical limitations are in the [authoring acceptance record](AuthoringValidation.md) and [evidence](AuthoringValidationEvidence.json). Users install updates manually; the live consuming project was untouched.
+
+# Historical coordinated validation — 0.11.0 (Preview)
 
 The coordinated Settings UX fixture passed 242/242 Edit Mode checks (130 UI, 112 Settings), 42/42 Play Mode checks (41 UI, 1 Settings), and actual Windows Mono / IL2CPP Medium / IL2CPP High runtime and fresh-process assertions. No failures or skips remain in those final runs. See [Auto Settings Menu](AutoSettingsMenu.md) and the [exact source and acceptance record](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/v0.5.0/Documentation~/SettingsUXValidation.md). Native visual/input acceptance remains unverified. Earlier records below are historical.
 

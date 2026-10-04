@@ -6,7 +6,7 @@ New menu hosts use Unity's **Panel Renderer**. For an existing host with Unity's
 
 Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a screen name and unique id, and **Prepare screen**. New screens use Ordered controls and the selected menu's shared theme. An optional Back button is included by default. Creation saves the new screen and its selected menu; existing screens and scene content are preserved. See [menu authoring](Documentation~/Authoring.md#add-screens-to-an-existing-menu).
 
-**Initial preview:** available from its own Git repository through the God catalogue. Native input and visual acceptance remain pending. See the dated [validation checkpoint](Documentation~/Validation.md) for completed checks and remaining gates.
+**Initial preview:** available from its own Git repository through the God catalogue. Native input and visual acceptance remain pending. See the current [authoring acceptance record](Documentation~/AuthoringValidation.md) and historical [validation checkpoints](Documentation~/Validation.md) for completed checks and remaining gates.
 
 God **0.33.1** is the only required Geurts brick; its neutral contracts support optional Settings integration. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
 

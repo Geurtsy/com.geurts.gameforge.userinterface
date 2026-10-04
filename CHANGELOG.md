@@ -6,6 +6,7 @@
 - Retain edited drafts and controls across Authoring/Guidance navigation and reconstruction; pin Create/Cancel and operation results outside scrolling/collapse scopes, suppress package actions in God-owned views and release owned Inspector resources before reload/shutdown.
 - Reuse runtime slider/dropdown/depth predicates without modifying authored values. Routine metadata/preflight checks no longer build views, initialize channels or subscribe bindings; explicit native layout admission rejects known mismatches before files are written.
 - Use registered type/category names for new defaults, template assets/layouts and host prefab, and numeric collision suffixes. Preserve existing assets, GUIDs, serialized identifiers, template/resource lookup paths and explicitly supplied custom API names.
+- Resolve pause-shortcut and initial panel-recipient guards through God's configured console, so active-console cooperation works with the ordinary bootstrap and disabled vendor persistence singleton.
 - Preserve optional Settings integration, no-code/API routes, Play authoring persistence, player Appearance behavior and legacy UI Document support. Physical visual/input acceptance remains a separately reported limitation.
 
 ## 0.11.0 - 2026-10-01 (Preview)
