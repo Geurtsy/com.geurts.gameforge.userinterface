@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -9,6 +10,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.UserInterface.Tests
@@ -18,6 +20,51 @@ namespace Geurts.GameForge.UserInterface.Tests
         private const BindingFlags PrivateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
         private static object Field(object owner, string name) => owner.GetType().GetField(name, PrivateInstance).GetValue(owner);
         private static void Invoke(object owner, string name, params object[] arguments) => owner.GetType().GetMethod(name, PrivateInstance).Invoke(owner, arguments);
+
+        [UnityTest]
+        public IEnumerator NativeObjectChangeRefreshesHiddenDraftActionsAndInactiveTabWithoutPolling()
+        {
+            string folder = "Assets/_Project/UI/UiContextRefresh" + Guid.NewGuid().ToString("N");
+            var window = ScriptableObject.CreateInstance<UserInterfaceWindow>();
+            var draft = MenuTemplateUtility.Prepare(folder);
+            window.Show();
+            try
+            {
+                double deadline = EditorApplication.timeSinceStartup + 5;
+                while (window.rootVisualElement.Q<Button>("create-theme")?.panel == null && EditorApplication.timeSinceStartup < deadline) yield return null;
+                Invoke(window, "StartDraft", draft);
+                var commit = window.rootVisualElement.Q<Button>("commit-draft");
+                Assert.That(commit.panel, Is.Not.Null); Assert.That(commit.enabledSelf, Is.True);
+                var view = Field(window, "_draftView");
+                var roots = ((System.Collections.IEnumerable)Field(view, "_sections")).Cast<ForgeAuthoringSection>().Select(section => section.Root).ToArray();
+                foreach (var root in roots) root.value = false;
+                typeof(UserInterfaceWindow).GetField("_activeTab", PrivateInstance).SetValue(window, 1); Invoke(window, "RefreshTabs");
+                string originalSummary = window.rootVisualElement.Q<Button>("ui-workflow-tab-0").text;
+                var screen = ((MenuAsset)draft.Primary).Screens.Single(item => item.Id == "controls-example");
+                int index = Array.FindIndex(screen.Controls, control => control.Kind == UI_CONTROL_KIND.SLIDER);
+                using (var data = new SerializedObject(screen))
+                {
+                    data.FindProperty("_buttons").GetArrayElementAtIndex(index).FindPropertyRelative("SliderMaximum").floatValue = -1;
+                    data.ApplyModifiedProperties();
+                }
+                deadline = EditorApplication.timeSinceStartup + 5;
+                while (commit.enabledSelf && EditorApplication.timeSinceStartup < deadline) yield return null;
+                Assert.That(commit.enabledSelf, Is.False, "An actual serialized object-change event refreshes the hidden draft's operation admission.");
+                Assert.That(roots.Count(root => root.text.Contains("Error")), Is.EqualTo(1));
+                Assert.That(window.rootVisualElement.Q<Button>("ui-workflow-tab-0").text, Is.Not.EqualTo(originalSummary));
+                using (var data = new SerializedObject(screen))
+                {
+                    data.FindProperty("_buttons").GetArrayElementAtIndex(index).FindPropertyRelative("SliderMaximum").floatValue = 1;
+                    data.ApplyModifiedProperties();
+                }
+                deadline = EditorApplication.timeSinceStartup + 5;
+                while (!commit.enabledSelf && EditorApplication.timeSinceStartup < deadline) yield return null;
+                Assert.That(commit.enabledSelf, Is.True);
+                Assert.That(roots.All(root => !root.value && !root.text.Contains("Error")), Is.True);
+                Assert.That(Directory.Exists(folder), Is.False);
+            }
+            finally { window.Close(); draft.Dispose(); }
+        }
 
         [Test]
         public void WindowRetainsDraftValuesAndPinnedActionsAcrossTabsAndRebuild()

@@ -27,6 +27,8 @@ namespace Geurts.GameForge.UserInterface.Editor
         private readonly HelpBox _availability;
         private readonly HelpBox _result;
         private bool _disposed;
+        private bool _refreshing;
+        private IVisualElementScheduledItem _refreshScheduled;
 
         internal UiCreationDraftView(UiCreationDraft draft, Action<ScriptableObject> completed, Action cancelled)
         {
@@ -63,6 +65,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             foreach (var entry in draft.Assets)
             {
                 var cache = new ForgeAuthoringValidation(() => Evaluate(entry)); _validation.Add(cache);
+                cache.Invalidated += ScheduleRefresh;
                 var section = new ForgeAuthoringSection(entry.Asset.GetType().Name, "", cache, entry.Asset == draft.Primary, "Geurts.UI.Draft." + entry.Path);
                 _sections.Add(section);
                 var foldout = section.Controls;
@@ -114,14 +117,26 @@ namespace Geurts.GameForge.UserInterface.Editor
         private void Refresh()
         {
             if (_disposed) return;
-            foreach (var refresh in _refreshNames) refresh();
-            foreach (var cache in _validation) cache.Invalidate();
-            foreach (var section in _sections) section.Refresh();
-            bool ready = _draft.CanCreate(out string reason);
-            _create.SetEnabled(ready);
-            _availability.text = ready ? "Ready: create " + _draft.Assets.Count + " edited assets at the paths shown below." : "Unavailable: " + reason;
-            _availability.messageType = ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+            _refreshScheduled?.Pause(); _refreshScheduled = null;
+            _refreshing = true;
+            try
+            {
+                foreach (var refresh in _refreshNames) refresh();
+                foreach (var cache in _validation) cache.Invalidate();
+                foreach (var section in _sections) section.Refresh();
+                bool ready = _draft.CanCreate(out string reason);
+                _create.SetEnabled(ready);
+                _availability.text = ready ? "Ready: create " + _draft.Assets.Count + " edited assets at the paths shown below." : "Unavailable: " + reason;
+                _availability.messageType = ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+            }
+            finally { _refreshing = false; }
             Changed?.Invoke();
+        }
+
+        private void ScheduleRefresh()
+        {
+            if (_disposed || _refreshing || _refreshScheduled != null) return;
+            _refreshScheduled = schedule.Execute(() => { _refreshScheduled = null; if (!_disposed) Refresh(); });
         }
 
         private void ShowAdmission(string reason)
@@ -135,6 +150,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         {
             if (_disposed) return;
             _disposed = true;
+            _refreshScheduled?.Pause(); _refreshScheduled = null;
             Undo.undoRedoPerformed -= Refresh;
             EditorApplication.projectChanged -= Refresh;
             foreach (var editor in _editors) if (editor) UnityEngine.Object.DestroyImmediate(editor);
