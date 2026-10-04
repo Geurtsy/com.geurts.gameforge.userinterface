@@ -188,7 +188,7 @@ namespace Geurts.GameForge.UserInterface
         private void PauseRequested(InputAction.CallbackContext context)
         {
             if (!_menu || !_menu.EscapeOpensPause || Navigator == null || Navigator.ScreenCount + Navigator.PopupCount != 0 || _changedFrame == Time.frameCount) return;
-            if (QuantumConsole.Instance && QuantumConsole.Instance.IsActive) return;
+            if (DeveloperConsoleActive()) return;
             _pauseRequested = true;
         }
         private void LateUpdate()
@@ -210,13 +210,18 @@ namespace Geurts.GameForge.UserInterface
 
         // uGUI creates a panel's keyboard recipient in its Update, after early document focus can occur.
         // Retry briefly after navigation without taking focus from another UI or the developer console.
+        private static bool DeveloperConsoleActive()
+        {
+            var console = DeveloperConsoleBridge.CurrentConsole;
+            return console && console.IsActive;
+        }
         private void ConnectInitialPanelFocus()
         {
             if (_panelFocusAttempts <= 0) return;
             _panelFocusAttempts--;
             var view = Navigator != null && !Navigator.IsDisposed ? Navigator.CurrentView : null;
             if (view == null || _documentRoot == null || _quitting) { _panelFocusAttempts = 0; return; }
-            if (QuantumConsole.Instance && QuantumConsole.Instance.IsActive) { _panelFocusAttempts = 0; return; }
+            if (DeveloperConsoleActive()) { _panelFocusAttempts = 0; return; }
             var events = EventSystem.current;
             if (!events || !events.isActiveAndEnabled || _documentRoot.panel == null) return;
             if (events.currentSelectedGameObject) { _panelFocusAttempts = 0; return; }
