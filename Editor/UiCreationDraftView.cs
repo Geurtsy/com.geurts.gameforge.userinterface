@@ -32,7 +32,9 @@ namespace Geurts.GameForge.UserInterface.Editor
             _availability = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "draft-availability" };
             _create = new Button(() =>
             {
+                if (!_draft.CanCreate(out string admission)) { ShowAdmission(admission); Refresh(); return; }
                 try { completed(_draft.CreateAssets()); }
+                catch (UiDraftAdmissionException error) { ShowAdmission(error.Message); Refresh(); }
                 catch (Exception error)
                 {
                     _result.text = "Failed: " + error.Message + " Any files already created are retained; existing files were not replaced.";
@@ -97,6 +99,12 @@ namespace Geurts.GameForge.UserInterface.Editor
             _create.SetEnabled(ready);
             _availability.text = ready ? "Ready: create " + _draft.Assets.Count + " edited assets at the paths shown below." : "Unavailable: " + reason;
             _availability.messageType = ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+        }
+
+        private void ShowAdmission(string reason)
+        {
+            _result.text = "Unavailable: " + reason + " Correct the draft and try again. No files were written.";
+            _result.messageType = HelpBoxMessageType.Warning; _result.style.display = DisplayStyle.Flex;
         }
 
         /// <summary>Releases Inspector resources and cancels only unsaved draft objects.</summary>

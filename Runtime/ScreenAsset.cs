@@ -278,6 +278,29 @@ namespace Geurts.GameForge.UserInterface
         private static T RequireType<T>(VisualElement element, UiControlBinding binding) where T : VisualElement
             => element as T ?? throw new InvalidOperationException("Control " + binding.ElementName + " must be a " + typeof(T).Name + ", but the UXML contains " + element.GetType().Name + ".");
 
+        /// <summary>Checks an explicitly created native layout tree without reading channels, subscribing callbacks or constructing runtime navigation. Creating the tree remains an explicit operation.</summary>
+        public IReadOnlyList<string> ValidateLayoutTree(VisualElement view)
+        {
+            if (view == null) throw new ArgumentNullException(nameof(view));
+            var errors = new List<string>(); var actions = view.Q("menu-actions");
+            foreach (var binding in Controls)
+            {
+                if (binding == null || string.IsNullOrWhiteSpace(binding.ElementName)) continue; // Source rules own these failures.
+                VisualElement element = null;
+                try { FindNamed(view, binding.ElementName, ref element); }
+                catch (InvalidOperationException error) { errors.Add(error.Message); continue; }
+                if (element == null)
+                {
+                    if (actions == null) errors.Add("Control not found in " + _id + ": " + binding.ElementName + ". Add it to UXML or provide menu-actions.");
+                    continue;
+                }
+                Type expected = binding.Kind == UI_CONTROL_KIND.BUTTON ? typeof(Button) : binding.Kind == UI_CONTROL_KIND.TOGGLE ? typeof(Toggle) : binding.Kind == UI_CONTROL_KIND.SLIDER ? typeof(Slider) :
+                    binding.Kind == UI_CONTROL_KIND.DROPDOWN ? typeof(DropdownField) : binding.Kind == UI_CONTROL_KIND.HEADING ? typeof(Label) : null;
+                if (expected != null && !expected.IsInstanceOfType(element)) errors.Add("Control " + binding.ElementName + " must be a " + expected.Name + ", but the UXML contains " + element.GetType().Name + ".");
+            }
+            return errors;
+        }
+
         private static void FindNamed(VisualElement root, string name, ref VisualElement result)
         {
             if (root.name == name)

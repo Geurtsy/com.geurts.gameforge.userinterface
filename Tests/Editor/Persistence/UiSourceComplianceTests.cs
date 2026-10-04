@@ -110,5 +110,37 @@ namespace Geurts.GameForge.UserInterface.Tests
             }
             finally { AssetDatabase.DeleteAsset(sourceFolder); if (channel) Object.DestroyImmediate(channel); }
         }
+
+        [Test]
+        public void ExplicitLayoutAdmissionRejectsNativeTypeMismatchBeforeWritingAndWithoutBindingChannels()
+        {
+            string suffix = Guid.NewGuid().ToString("N"); string sourceFolder = "Assets/UiLayoutRules" + suffix;
+            string destination = "Assets/_Project/UI/UiLayoutRules" + suffix;
+            var channel = ScriptableObject.CreateInstance<UiFloatValue>();
+            try
+            {
+                AssetDatabase.CreateFolder("Assets", "UiLayoutRules" + suffix);
+                AssetDatabase.CreateAsset(channel, sourceFolder + "/DATA_UserInterface_Channel.asset");
+                string layoutPath = sourceFolder + "/UXML_UserInterface_WrongControl.uxml";
+                File.WriteAllText(layoutPath, "<ui:UXML xmlns:ui=\"UnityEngine.UIElements\"><ui:Label name=\"volume\" /></ui:UXML>");
+                AssetDatabase.ImportAsset(layoutPath, ImportAssetOptions.ForceSynchronousImport);
+                var layout = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(layoutPath);
+                Assert.That(layout, Is.Not.Null);
+                using (var draft = MenuTemplateUtility.Prepare(destination))
+                {
+                    var screen = ((MenuAsset)draft.Primary).Screens[0];
+                    screen.ConfigureControls(screen.Id, layout, null, null, true, new[] { new UiControlBinding { Kind = UI_CONTROL_KIND.SLIDER, ElementName = "volume", SliderValue = channel } });
+                    Assert.That(draft.CanCreate(out string reason), Is.True, reason);
+                    Assert.That(UiAuthoringRules.OperationEvidence(screen).State, Is.EqualTo(FORGE_AUTHORING_STATE.NOT_CHECKED));
+                    var errors = screen.ValidateLayoutTree(layout.CloneTree());
+                    Assert.That(errors.Single(), Does.Contain("must be a Slider"));
+                    Assert.That(Assert.Catch<InvalidOperationException>(() => draft.CreateAssets()).Message, Does.Contain("must be a Slider"));
+                    Assert.That(Directory.Exists(destination), Is.False);
+                    var state = typeof(UiFloatValue).GetField("_state", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(channel);
+                    Assert.That(state.GetType().GetField("_initialized", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(state), Is.False);
+                }
+            }
+            finally { AssetDatabase.DeleteAsset(sourceFolder); if (channel) Object.DestroyImmediate(channel); }
+        }
     }
 }

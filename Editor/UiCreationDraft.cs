@@ -192,12 +192,16 @@ namespace Geurts.GameForge.UserInterface.Editor
         {
             ValidateMetadata(asset);
             if (!(asset is ScreenAsset screen)) return;
-            using (var navigator = new ScreenNavigator(new UnityEngine.UIElements.VisualElement()))
-            {
-                var definition = screen.ToDefinition(navigator);
-                var view = definition.Create();
-                definition.Release?.Invoke(view);
-            }
+            if (!screen.Layout) return; // The default native generator's source rules were already checked.
+            var view = screen.Layout.CloneTree(); // Explicit Create only; unexpected custom factories retain their normal exception route.
+            var errors = screen.ValidateLayoutTree(view);
+            if (errors.Count > 0) throw new UiDraftAdmissionException(screen.name + ": " + errors[0]);
         }
+    }
+
+    /// <summary>An ordinary source/layout admission finding before any files are written; callers show it inline.</summary>
+    internal sealed class UiDraftAdmissionException : InvalidOperationException
+    {
+        internal UiDraftAdmissionException(string message) : base(message) { }
     }
 }
