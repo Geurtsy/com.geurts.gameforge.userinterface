@@ -112,7 +112,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             string folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(menu)).Replace('\\', '/');
             if (AssetDatabase.IsValidFolder(folder + "/Screens")) folder += "/Screens";
             // Use an existing folder beside the menu; never provision folders or replace an existing file.
-            string path = AssetDatabase.GenerateUniqueAssetPath(folder + "/Screen_" + screenId + ".asset");
+            string path = UiAssetNaming.Unique(folder, "DATA", UiAssetNaming.ScreenDescription(screenId), ".asset");
+            MenuThemeUtility.CheckDestination(path);
             string fullPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", path));
             for (var current = new DirectoryInfo(Path.GetDirectoryName(fullPath)); current != null; current = current.Parent)
                 if (current.Exists && (current.Attributes & FileAttributes.ReparsePoint) != 0)

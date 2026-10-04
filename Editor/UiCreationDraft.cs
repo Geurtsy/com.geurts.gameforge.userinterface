@@ -60,6 +60,22 @@ namespace Geurts.GameForge.UserInterface.Editor
         internal void Configure(Func<string> validate, Action afterCreate = null)
         { _validate = validate; _afterCreate = afterCreate; }
 
+        /// <summary>Checks one draft's real destination and references for its independent closed-section summary.</summary>
+        internal string AssetAdmission(UiDraftAsset entry)
+        {
+            try
+            {
+                if (_disposed || _attempted) return "The draft is closed or creation already started.";
+                if (!entry.Asset || EditorUtility.IsPersistent(entry.Asset)) return "The draft is missing or already saved.";
+                if (!MenuThemeUtility.CanCreateAt(entry.Asset.name, entry.Folder, out _, out string reason)) return reason;
+                if (_assets.Count(other => string.Equals(other.Path, entry.Path, StringComparison.OrdinalIgnoreCase)) > 1)
+                    return "Duplicate destination: " + entry.Path + ". Give each asset a unique name.";
+                ValidateReferences(entry.Asset, new HashSet<Object>(_assets.Select(other => (Object)other.Asset)));
+                return null;
+            }
+            catch (Exception error) { return error.Message; }
+        }
+
         /// <summary>Checks source metadata, references and destinations without creating views, touching session values or writing files. Native layout admission runs only on explicit creation.</summary>
         /// <param name="reason">Reason creation is unavailable, or null when ready.</param>
         /// <returns>Whether all draft assets can currently be created.</returns>

@@ -15,6 +15,104 @@ namespace Geurts.GameForge.UserInterface.Tests
 {
     public sealed class UiSourceComplianceTests
     {
+        private const BindingFlags PrivateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
+        private static object Field(object owner, string name) => owner.GetType().GetField(name, PrivateInstance).GetValue(owner);
+        private static void Invoke(object owner, string name, params object[] arguments) => owner.GetType().GetMethod(name, PrivateInstance).Invoke(owner, arguments);
+
+        [Test]
+        public void WindowRetainsDraftValuesAndPinnedActionsAcrossTabsAndRebuild()
+        {
+            string folder = "Assets/_Project/UI/UiWindowRetention" + Guid.NewGuid().ToString("N");
+            var window = ScriptableObject.CreateInstance<UserInterfaceWindow>();
+            var draft = MenuTemplateUtility.Prepare(folder);
+            var primary = draft.Primary;
+            try
+            {
+                Invoke(window, "CreateGUI"); Invoke(window, "StartDraft", draft);
+                var root = window.rootVisualElement;
+                var view = root.Q("creation-draft"); var commit = root.Q<Button>("commit-draft");
+                var cancel = root.Q<Button>("cancel-draft");
+                Assert.That(commit.GetFirstAncestorOfType<ScrollView>(), Is.Null);
+                Assert.That(cancel.GetFirstAncestorOfType<Foldout>(), Is.Null);
+                primary.name = "DATA_UserInterface_RetainedMenu";
+                Invoke(Field(window, "_draftView"), "Refresh");
+                typeof(UserInterfaceWindow).GetField("_activeTab", PrivateInstance).SetValue(window, 1);
+                Invoke(window, "RefreshTabs");
+                Assert.That(root.Q("ui-authoring-view").style.display.value, Is.EqualTo(DisplayStyle.None));
+                Assert.That(commit.parent.parent.name, Is.EqualTo("ui-pinned-draft-controls"));
+                Assert.That(commit.enabledSelf, Is.True);
+                Invoke(window, "CreateGUI");
+                Assert.That(root.Q("creation-draft"), Is.SameAs(view));
+                Assert.That(root.Q<Button>("commit-draft"), Is.SameAs(commit));
+                Assert.That(primary.name, Is.EqualTo("DATA_UserInterface_RetainedMenu"));
+                Assert.That(Directory.Exists(folder), Is.False);
+            }
+            finally { Object.DestroyImmediate(window); draft.Dispose(); }
+            Assert.That(!primary, Is.True);
+        }
+
+        [Test]
+        public void ClosedDraftFindingsAndInactiveTabReflectOnlyTheInvalidOwner()
+        {
+            string folder = "Assets/_Project/UI/UiClosedFindings" + Guid.NewGuid().ToString("N");
+            var window = ScriptableObject.CreateInstance<UserInterfaceWindow>();
+            var draft = MenuTemplateUtility.Prepare(folder);
+            try
+            {
+                Invoke(window, "CreateGUI"); Invoke(window, "StartDraft", draft);
+                var screen = ((MenuAsset)draft.Primary).Screens.Single(item => item.Id == "controls-example");
+                screen.Controls.Single(item => item.Kind == UI_CONTROL_KIND.SLIDER).SliderMaximum = -1;
+                var view = Field(window, "_draftView"); Invoke(view, "Refresh");
+                var sections = (System.Collections.IEnumerable)Field(view, "_sections");
+                var roots = sections.Cast<ForgeAuthoringSection>().Select(section => section.Root).ToArray();
+                foreach (var foldout in roots) foldout.value = false;
+                Assert.That(roots.Count(foldout => foldout.text.Contains("Error")), Is.EqualTo(1));
+                typeof(UserInterfaceWindow).GetField("_activeTab", PrivateInstance).SetValue(window, 1); Invoke(window, "RefreshTabs");
+                Assert.That(window.rootVisualElement.Q<Button>("ui-workflow-tab-0").text, Does.Contain("Error"));
+                Assert.That(window.rootVisualElement.Q<Button>("commit-draft").enabledSelf, Is.False);
+                screen.Controls.Single(item => item.Kind == UI_CONTROL_KIND.SLIDER).SliderMaximum = 1;
+                Invoke(view, "Refresh");
+                Assert.That(roots.Any(foldout => foldout.text.Contains("Error")), Is.False);
+                Assert.That(roots.All(foldout => !foldout.value), Is.True, "Validation does not reopen sections.");
+                Assert.That(Directory.Exists(folder), Is.False);
+            }
+            finally { Object.DestroyImmediate(window); draft.Dispose(); }
+        }
+
+        [Test]
+        public void EmbeddedWindowSuppressionSurvivesRebuildAndLateGuiDoesNotReacquire()
+        {
+            var window = ScriptableObject.CreateInstance<UserInterfaceWindow>();
+            try
+            {
+                window.hideFlags = HideFlags.HideAndDontSave;
+                Invoke(window, "CreateGUI");
+                Assert.That(window.rootVisualElement.Query<VisualElement>(className: "forge-package-management").ToList(), Is.Empty);
+                Invoke(window, "CreateGUI");
+                Assert.That(window.rootVisualElement.Query<VisualElement>(className: "forge-package-management").ToList(), Is.Empty);
+                Invoke(window, "ReleaseResources"); Invoke(window, "CreateGUI");
+                Assert.That(((System.Collections.IDictionary)Field(window, "_validation")).Count, Is.Zero);
+                Assert.That(Field(window, "_draftView"), Is.Null);
+            }
+            finally { Object.DestroyImmediate(window); }
+        }
+
+        [Test]
+        public void TemplateGeneratedNamesMatchRegisteredKindsAndStableNavigationIds()
+        {
+            string folder = "Assets/_Project/UI/UiNaming" + Guid.NewGuid().ToString("N");
+            using (var draft = MenuTemplateUtility.Prepare(folder))
+            {
+                foreach (var entry in draft.Assets)
+                    Assert.That(entry.Asset.name, Does.Match(@"^(DATA|PANEL)_UserInterface_[A-Z][A-Za-z0-9]*$"));
+                var menu = (MenuAsset)draft.Primary;
+                Assert.That(menu.InitialScreenId, Is.EqualTo("main"));
+                Assert.That(menu.Screens.Select(item => item.Id), Does.Contain("controls-example"));
+                Assert.That(draft.CanCreate(out string reason), Is.True, reason);
+                Assert.That(Directory.Exists(folder), Is.False);
+            }
+        }
+
         [Test]
         public void SourceControlFailuresMatchActualRuntimeAdmissionAndRetainValues()
         {

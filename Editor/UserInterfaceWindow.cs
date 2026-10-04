@@ -1,4 +1,7 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Geurts.GameForge.God;
 using Geurts.GameForge.God.Editor;
 using UnityEditor;
@@ -12,14 +15,23 @@ namespace Geurts.GameForge.UserInterface.Editor
     public sealed class UserInterfaceWindow : EditorWindow
     {
         private Label _status;
+        private readonly List<ForgeAuthoringSection> _sections = new List<ForgeAuthoringSection>();
+        private readonly Dictionary<string, ForgeAuthoringValidation> _validation = new Dictionary<string, ForgeAuthoringValidation>();
+        private readonly Dictionary<string, bool> _guidance = new Dictionary<string, bool>();
+        private readonly Button[] _tabs = new Button[2];
+        private readonly Image[] _tabIcons = new Image[2];
+        private VisualElement _authoringView, _guidanceView, _draftControls, _results;
+        private bool _lifetimeEnded;
+        private IVisualElementScheduledItem _tabRefresh;
+        [SerializeField] private int _activeTab;
         private BrickRegistry _registry;
         private UiCreationDraftView _draftView;
         private VisualElement _draftArea;
         private VisualElement _creationForms;
         [SerializeField, Tooltip("File name for a new shared Theme asset.")]
-        private string _themeName = "My Theme";
+        private string _themeName = "DATA_UserInterface_SharedTheme";
         [SerializeField, Tooltip("File name for a new Menu asset.")]
-        private string _menuName = "My Menu";
+        private string _menuName = "DATA_UserInterface_Menu";
         [SerializeField, Tooltip("Saved Theme to reference from the new Menu.")]
         private UiTheme _menuTheme;
         private Button _createTheme;
@@ -32,7 +44,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         [SerializeField, Tooltip("Heading for the next screen.")]
         private string _screenTitle = "New screen";
         [SerializeField, Tooltip("Unique navigation id within the selected menu.")]
-        private string _screenId = "new-screen";
+        private string _screenId = "custom_screen";
         [SerializeField, Tooltip("Include an editable Back button in the new screen's ordered controls.")]
         private bool _screenBack = true;
         private Button _createScreen;
@@ -50,8 +62,11 @@ namespace Geurts.GameForge.UserInterface.Editor
 
         private void CreateGUI()
         {
+            if (_lifetimeEnded) return;
+            ReleaseView();
             var root = rootVisualElement;
             _draftView?.RemoveFromHierarchy();
+            _draftView?.CriticalControls.RemoveFromHierarchy();
             root.Clear();
             ForgeEditorTheme.ApplyToolkit(root);
             var scroll = new ScrollView();
@@ -61,18 +76,31 @@ namespace Geurts.GameForge.UserInterface.Editor
             header.AddToClassList("forge-header");
             AddLabel(header, "UI Foundations", "forge-title");
             AddLabel(header, "Version " + UserInterfaceBrick.PackageVersion + " · UI Toolkit menus and dialogs", "forge-secondary");
-            scroll.Add(header);
-            var status = Card(scroll, "Current state");
+            root.Insert(0, header);
+            var status = new VisualElement(); status.AddToClassList("forge-card"); root.Insert(1, status);
             _status = AddLabel(status, "Not checked", null);
             status.Add(new Button(RefreshState) { text = "Refresh status" });
+            var navigation = new VisualElement { name = "ui-workflow-tabs" }; navigation.style.flexDirection = FlexDirection.Row; navigation.style.flexWrap = Wrap.Wrap; root.Insert(2, navigation);
+            for (int index = 0; index < 2; index++)
+            {
+                int selected = index;
+                var button = new Button(() => { _activeTab = selected; RefreshTabs(); }) { name = "ui-workflow-tab-" + index };
+                button.style.flexGrow = 1; button.style.minWidth = 120; button.style.whiteSpace = WhiteSpace.Normal;
+                var icon = new Image(); icon.style.width = 20; icon.style.height = 20; button.Add(icon);
+                _tabs[index] = button; _tabIcons[index] = icon; navigation.Add(button);
+            }
+            _draftControls = new VisualElement { name = "ui-pinned-draft-controls" }; root.Insert(3, _draftControls);
+            _results = new VisualElement { name = "ui-pinned-results" }; root.Insert(4, _results);
+            _authoringView = new VisualElement { name = "ui-authoring-view" }; scroll.Add(_authoringView);
+            _guidanceView = new VisualElement { name = "ui-guidance-view" }; scroll.Add(_guidanceView);
             _draftArea = new VisualElement();
-            scroll.Add(_draftArea);
-            if (_draftView != null) _draftArea.Add(_draftView);
+            _authoringView.Add(_draftArea);
+            if (_draftView != null) { _draftArea.Add(_draftView); _draftControls.Add(_draftView.CriticalControls); }
             _creationForms = new VisualElement();
             _creationForms.SetEnabled(_draftView == null);
-            scroll.Add(_creationForms);
+            _authoringView.Add(_creationForms);
             var setup = Card(_creationForms, "Set up a host");
-            AddLabel(setup, "Prepare and edit the template drafts, click Create assets, then drag MenuHost.prefab into your test scene. Mouse and keyboard use the Input System UI actions.", null);
+            AddLabel(setup, "Prepare and edit the template drafts, click Create assets, then drag UI_UserInterface_MenuHost.prefab into your test scene. Mouse and keyboard use the Input System UI actions.", null);
             AddLabel(setup, "Edit a Screen's Ordered controls list to add buttons, toggles, sliders, dropdowns and headings. Set captions, defaults, choices and slider ranges, then optionally assign Action or Bool/Float/String Value assets. Use scene listeners' typed UnityEvents to connect existing game behavior. Advanced layouts use Unity UI Builder.", null);
             AddLabel(setup, "Select Theme to set shared color/font roles and exactly which options players may choose. Source asset edits during Play save automatically; player Appearance choices save separately. The game owns pause behavior.", null);
             var create = new Button(CreateTemplates) { text = "Prepare editable menu templates" };
@@ -91,19 +119,20 @@ namespace Geurts.GameForge.UserInterface.Editor
             AddLabel(adoption, EditorApplication.isPlayingOrWillChangePlaymode ? "Unavailable during Play. Stop Play to create a new Settings asset." :
                 !AssetDatabase.IsValidFolder("Assets/_Project/UI") ? "Prepare editable menu templates, then Create assets to establish the project UI folder." :
                 "The new Settings demo uses view-local values and Reset Demo. Nothing is saved as a player preference or applied to real game settings.", "forge-secondary");
-            var sample = Card(scroll, "Main menu and pause menu sample");
+            var sample = Card(_guidanceView, "Main menu and pause menu sample");
             AddLabel(sample, "The templates include Main, Pause, an ordered Settings demo, a reusable Controls example, return and Quit confirmations, plus shared Appearance. Controls example uses shared value channels and an unconnected button hook; it changes no real settings. Settings rows and defaults are editable in its Screen asset; demo values remain local to the open view. Legacy Settings UXML remains supported. Start, Continue and Restart require game callbacks; Quit exits built players and is ignored in the Editor. No Audio, Settings, Save/Load, Scene Loading or Diagnostics brick is required.", null);
-            sample.Add(new Button(() => UnityEditor.PackageManager.UI.Window.Open(UserInterfaceBrick.PackageId)) { text = "Open package and Samples" });
-            var settings = Card(scroll, "Lifecycle and preferences");
+            AddPackageAction(sample, "Open package and Samples", () => UnityEditor.PackageManager.UI.Window.Open(UserInterfaceBrick.PackageId));
+            var settings = Card(_guidanceView, "Lifecycle and preferences");
             AddLabel(settings, "God is the only required Geurts brick. Use Game Forge God for Enable/Disable, maximum navigation depth and optional navigation logging. Diagnostics can capture logs through God when available.", null);
-            settings.Add(new Button(BrickManagerWindow.Open) { text = "Open Game Forge God" });
+            AddPackageAction(settings, "Open Game Forge God", BrickManagerWindow.Open);
             RefreshState();
+            RefreshTabs();
         }
 
         private void CreateAssetSection(VisualElement parent)
         {
             var section = Card(parent, "Create a Menu and Theme");
-            AddLabel(section, "Name and prepare a shared Theme, then prepare a Menu using that saved Theme or an existing one. Edit each draft before creating files. Names become filenames; spaces are supported. Only the necessary project UI folders are created when missing.", null);
+            AddLabel(section, "Name and prepare a shared Theme, then prepare a Menu using that saved Theme or an existing one. Edit each draft before creating files. Suggested names use DATA_UserInterface_Description. Existing custom API names and authored assets remain supported. Only the necessary project UI folders are created when missing.", null);
             var themeName = new TextField("Theme name") { name = "theme-name", value = _themeName };
             themeName.RegisterValueChangedCallback(evt => { _themeName = evt.newValue; RefreshAssetCreation(); });
             section.Add(themeName);
@@ -125,7 +154,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             section.Add(_createMenu);
             _assetResult = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "asset-result" };
             _assetResult.style.display = DisplayStyle.None;
-            section.Add(_assetResult);
+            _results.Add(_assetResult);
             AddLabel(section, "New Menus start empty. Add screens below, then set Initial Screen Id in the Menu Inspector to the first screen's id. Assign the Menu to your UI host. For a complete working example, use Prepare editable menu templates above.", "forge-secondary");
             RefreshAssetCreation();
         }
@@ -140,17 +169,19 @@ namespace Geurts.GameForge.UserInterface.Editor
             bool menuReady = MenuThemeUtility.CanCreateMenu(_menuName, _menuTheme, out string menuPath, out string menuReason);
             _createMenu.SetEnabled(menuReady);
             _menuAvailability.text = menuReady ? "Create in: " + menuPath : "Unavailable: " + menuReason;
-            _menuAvailability.messageType = menuReady ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+            _menuAvailability.messageType = menuReady ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning; Invalidate();
         }
 
         private void CreateNamedTheme()
         {
+            if (!MenuThemeUtility.CanCreateTheme(_themeName, out _, out string reason)) { ShowAdmission(reason); return; }
             try { StartDraft(MenuThemeUtility.PrepareTheme(_themeName)); }
             catch (System.Exception error) { ShowAssetError(error); }
         }
 
         private void CreateNamedMenu()
         {
+            if (!MenuThemeUtility.CanCreateMenu(_menuName, _menuTheme, out _, out string reason)) { ShowAdmission(reason); return; }
             try { StartDraft(MenuThemeUtility.PrepareMenu(_menuName, _menuTheme)); }
             catch (System.Exception error) { ShowAssetError(error); }
         }
@@ -160,7 +191,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             if (_draftView != null) { draft.Dispose(); throw new System.InvalidOperationException("Create or cancel the current draft first."); }
             try { _draftView = new UiCreationDraftView(draft, CompleteDraft, CancelDraft); }
             catch { draft.Dispose(); throw; }
-            _draftArea.Add(_draftView);
+            _draftView.Changed += DraftChanged; _draftArea.Add(_draftView); _draftControls.Add(_draftView.CriticalControls); _activeTab = 0; Invalidate();
+            RefreshTabs();
             _creationForms.SetEnabled(false);
             _status.text = "Draft ready: expand assets to edit them, then Create assets or Cancel draft. No files have been created.";
             rootVisualElement.Q<ScrollView>().scrollOffset = Vector2.zero;
@@ -193,9 +225,9 @@ namespace Geurts.GameForge.UserInterface.Editor
 
         private void CloseDraft()
         {
-            _draftView?.Dispose();
+            if (_draftView != null) { _draftView.Changed -= DraftChanged; _draftView.Dispose(); }
             _draftView = null;
-            _creationForms?.SetEnabled(true);
+            _creationForms?.SetEnabled(true); Invalidate();
         }
         private void ShowCreatedAsset(UiAuthoringAsset asset, string nextStep)
         {
@@ -204,6 +236,12 @@ namespace Geurts.GameForge.UserInterface.Editor
             _assetResult.text = "Complete: created " + AssetDatabase.GetAssetPath(asset) + ". " + nextStep;
             _assetResult.messageType = HelpBoxMessageType.Info;
             _assetResult.style.display = DisplayStyle.Flex;
+        }
+
+        private void ShowAdmission(string reason)
+        {
+            _assetResult.text = "Unavailable: " + reason; _assetResult.messageType = HelpBoxMessageType.Warning;
+            _assetResult.style.display = DisplayStyle.Flex; Invalidate();
         }
 
         private void ShowAssetError(System.Exception error)
@@ -237,7 +275,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             section.Add(_createScreen);
             _screenResult = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "screen-result" };
             _screenResult.style.display = DisplayStyle.None;
-            section.Add(_screenResult);
+            _results.Add(_screenResult);
             AddLabel(section, "To open the new screen, add a button on a caller screen with Open Screen or Open Popup and set Target Screen to its id. Creation does not add navigation buttons or change the initial/pause screen. Undo removes the new menu entry and keeps the screen asset.", "forge-secondary");
             RefreshScreenCreation();
         }
@@ -248,11 +286,12 @@ namespace Geurts.GameForge.UserInterface.Editor
             bool available = MenuScreenUtility.CanCreate(_screenMenu, _screenId, _screenTitle, out string reason);
             _createScreen.SetEnabled(available);
             _screenAvailability.text = available ? "Ready. Saves only the selected menu and the new screen, beside the menu in its existing Screens folder when available." : "Unavailable: " + reason;
-            _screenAvailability.messageType = available ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+            _screenAvailability.messageType = available ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning; Invalidate();
         }
 
         private void CreateAdditionalScreen()
         {
+            if (!MenuScreenUtility.CanCreate(_screenMenu, _screenId, _screenTitle, out string reason)) { ShowAdmission(reason); return; }
             try { StartDraft(MenuScreenUtility.Prepare(_screenMenu, _screenId, _screenTitle, _screenBack)); }
             catch (System.Exception error) { ShowAssetError(error); }
         }
@@ -265,17 +304,80 @@ namespace Geurts.GameForge.UserInterface.Editor
 
         private void CreateOrderedSettings()
         {
-            try { StartDraft(SettingsTemplateUtility.Prepare(AssetDatabase.GenerateUniqueAssetPath("Assets/_Project/UI/SettingsDemoOrdered.asset"))); }
+            try { StartDraft(SettingsTemplateUtility.Prepare(UiAssetNaming.Unique("Assets/_Project/UI", "DATA", "SettingsDemoOrderedScreen", ".asset"))); }
             catch (System.Exception error) { ShowAssetError(error); }
         }
-        private static VisualElement Card(VisualElement parent, string title)
+        private void AddPackageAction(VisualElement parent, string title, Action action)
         {
-            var card = new VisualElement();
-            card.AddToClassList("forge-card");
-            var label = AddLabel(card, title, null);
-            label.style.unityFontStyleAndWeight = FontStyle.Bold;
-            parent.Add(card);
-            return card;
+            if ((hideFlags & HideFlags.HideAndDontSave) == HideFlags.HideAndDontSave) return;
+            var button = new Button(action) { text = title }; button.AddToClassList("forge-package-management"); parent.Add(button);
+        }
+        private IEnumerable<ForgeAuthoringObjectResult> EvaluateSection(string title)
+        {
+            if (title == "Create a Menu and Theme")
+            {
+                bool theme = MenuThemeUtility.CanCreateTheme(_themeName, out _, out string themeReason);
+                yield return Admission("Theme destination", theme, themeReason);
+                bool menu = MenuThemeUtility.CanCreateMenu(_menuName, _menuTheme, out _, out string menuReason);
+                yield return Admission("Menu destination", menu, menuReason); yield break;
+            }
+            if (title == "Add screens to a menu")
+            {
+                bool ready = MenuScreenUtility.CanCreate(_screenMenu, _screenId, _screenTitle, out string reason);
+                yield return Admission("Selected menu / screen destination", ready, reason); yield break;
+            }
+            yield return new ForgeAuthoringObjectResult(title, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Guidance only. Native host, callback, input and player behavior require separate operation acceptance.");
+        }
+        private static ForgeAuthoringObjectResult Admission(string owner, bool ready, string reason)
+        {
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode)
+                return new ForgeAuthoringObjectResult(owner, FORGE_AUTHORING_STATE.UNAVAILABLE, detail: reason ?? "Create in Edit Mode after compilation/import completes.");
+            return new ForgeAuthoringObjectResult(owner, FORGE_AUTHORING_STATE.CHECKED, ready ? Array.Empty<ForgeAuthoringFinding>() : new[] { new ForgeAuthoringFinding("", "Creation", reason) });
+        }
+        private void DraftChanged() { Invalidate(); }
+        private void ScheduleTabs()
+        {
+            if (_lifetimeEnded || _tabRefresh != null) return;
+            _tabRefresh = rootVisualElement.schedule.Execute(() => { _tabRefresh = null; if (!_lifetimeEnded) RefreshTabs(); });
+        }
+        private void Invalidate()
+        {
+            if (_lifetimeEnded) return;
+            foreach (var cache in _validation.Values) cache.Invalidate();
+            foreach (var section in _sections) section.Refresh();
+            RefreshTabs();
+        }
+        private void RefreshTabs()
+        {
+            if (_lifetimeEnded || _tabs[0] == null || _authoringView == null) return;
+            for (int index = 0; index < 2; index++)
+            {
+                var results = _validation.Where(entry => _guidance[entry.Key] == (index == 1)).SelectMany(entry => entry.Value.Results).ToList();
+                if (index == 0 && _draftView != null) results.AddRange(_draftView.Results);
+                using (var summary = new ForgeAuthoringValidation(() => results))
+                {
+                    var status = summary.Summary(); _tabs[index].text = (index == 0 ? "Authoring" : "Guidance") + " — " + status.Text;
+                    _tabIcons[index].image = ForgeAuthoringPresentation.Icon(status.Severity);
+                }
+            }
+            _activeTab = Mathf.Clamp(_activeTab, 0, 1);
+            _authoringView.style.display = _activeTab == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            _guidanceView.style.display = _activeTab == 1 ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+        private void ReleaseView()
+        {
+            _tabRefresh?.Pause(); _tabRefresh = null;
+            foreach (var section in _sections) section.Dispose(); _sections.Clear();
+            foreach (var cache in _validation.Values) cache.Dispose(); _validation.Clear(); _guidance.Clear();
+        }
+        private void ReleaseResources() { _lifetimeEnded = true; CloseDraft(); ReleaseView(); }
+        private VisualElement Card(VisualElement parent, string title)
+        {
+            var cache = new ForgeAuthoringValidation(() => EvaluateSection(title)); _validation[title] = cache;
+            cache.Invalidated += ScheduleTabs;
+            _guidance[title] = parent == _guidanceView;
+            var section = new ForgeAuthoringSection(title, "", cache, false, "Geurts.UserInterface." + title); _sections.Add(section);
+            parent.Add(section.Root); return section.Controls;
         }
 
         private static Label AddLabel(VisualElement parent, string text, string className)
@@ -292,10 +394,13 @@ namespace Geurts.GameForge.UserInterface.Editor
         {
             if (!_screenMenu && Selection.activeObject is MenuAsset selected) _screenMenu = selected;
             if (!_menuTheme && Selection.activeObject is UiTheme selectedTheme) _menuTheme = selectedTheme;
+            _lifetimeEnded = false;
+            AssemblyReloadEvents.beforeAssemblyReload += ReleaseResources; EditorApplication.quitting += ReleaseResources;
             EditorApplication.playModeStateChanged += PlayModeChanged;
             EditorApplication.projectChanged += RefreshScreenCreation;
             EditorApplication.projectChanged += RefreshAssetCreation;
             Undo.undoRedoPerformed += RefreshScreenCreation;
+            Undo.undoRedoPerformed += RefreshAssetCreation;
         }
         private void PlayModeChanged(PlayModeStateChange state) { CloseDraft(); CreateGUI(); }
 
@@ -315,11 +420,13 @@ namespace Geurts.GameForge.UserInterface.Editor
 
         private void OnDisable()
         {
-            CloseDraft();
+            ReleaseResources();
+            AssemblyReloadEvents.beforeAssemblyReload -= ReleaseResources; EditorApplication.quitting -= ReleaseResources;
             EditorApplication.playModeStateChanged -= PlayModeChanged;
             EditorApplication.projectChanged -= RefreshScreenCreation;
             EditorApplication.projectChanged -= RefreshAssetCreation;
             Undo.undoRedoPerformed -= RefreshScreenCreation;
+            Undo.undoRedoPerformed -= RefreshAssetCreation;
             if (_registry != null) _registry.Changed -= RefreshState;
             _registry = null;
         }

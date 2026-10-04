@@ -30,7 +30,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         [Test]
         public void GeneratedHostUsesPanelRendererWithTheAuthoredMenuAndPanel()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(_folder + "/MenuHost.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(_folder + "/UI_UserInterface_MenuHost.prefab");
             Assert.That(prefab.GetComponent<UIDocument>(), Is.Null);
             Assert.That(prefab.GetComponent<PanelRenderer>().panelSettings, Is.Not.Null);
             Assert.That(prefab.GetComponent<UserInterfaceHost>().Menu, Is.SameAs(_menu));
@@ -53,7 +53,7 @@ namespace Geurts.GameForge.UserInterface.Tests
 
             var added = MenuScreenUtility.CreateAndAdd(_menu, "credits", "Credits");
             string path = AssetDatabase.GetAssetPath(added);
-            Assert.That(path, Is.EqualTo(_folder + "/Screens/Screen_credits.asset"));
+            Assert.That(path, Is.EqualTo(_folder + "/Screens/DATA_UserInterface_CreditsScreen.asset"));
             Assert.That(_menu.Screens.Take(existing.Length), Is.EqualTo(existing));
             Assert.That(_menu.Screens.Last(), Is.SameAs(added));
             Assert.That(_menu.Theme, Is.SameAs(theme));
@@ -115,7 +115,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         [Test]
         public void AdditionalScreenUsesAUniquePathWithoutReplacingExistingAssets()
         {
-            string occupied = _folder + "/Screens/Screen_credits.asset";
+            string occupied = _folder + "/Screens/DATA_UserInterface_CreditsScreen.asset";
             Assert.That(AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(_menu.Screens[0]), occupied), Is.True);
             byte[] before = File.ReadAllBytes(occupied);
             var screen = MenuScreenUtility.CreateAndAdd(_menu, "credits", "Credits");
@@ -133,7 +133,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             AssetDatabase.CreateAsset(menu, _folder + "/OtherMenu/Menu.asset");
             int originalCount = _menu.Screens.Length;
             var added = MenuScreenUtility.CreateAndAdd(menu, "help", "Help");
-            Assert.That(AssetDatabase.GetAssetPath(added), Is.EqualTo(_folder + "/OtherMenu/Screen_help.asset"));
+            Assert.That(AssetDatabase.GetAssetPath(added), Is.EqualTo(_folder + "/OtherMenu/DATA_UserInterface_HelpScreen.asset"));
             Assert.That(menu.Screens.Single(), Is.SameAs(added));
             Assert.That(_menu.Screens.Length, Is.EqualTo(originalCount));
             Assert.That(AssetDatabase.IsValidFolder(_folder + "/OtherMenu/Screens"), Is.False);
@@ -197,7 +197,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(toggle.DefaultValue, Is.True);
             Assert.That(slider.DefaultValue, Is.EqualTo(0.65f));
             Assert.That(AssetDatabase.GetAssetPath(toggle), Is.EqualTo(_folder + "/Actions/ExampleToggleValue.asset"));
-            Assert.That(AssetDatabase.GetAssetPath(slider), Is.EqualTo(_folder + "/Actions/ExampleSliderValue.asset"));
+            Assert.That(AssetDatabase.GetAssetPath(slider), Is.EqualTo(_folder + "/Actions/DATA_UserInterface_ExampleSliderValue.asset"));
             Assert.That(controls.Single(control => control.ElementName == "example-action").GameAction, Is.Not.Null);
             Assert.That(screen.ToDefinition().InitialFocus, Is.EqualTo("example-toggle"));
             AssertAction("controls-example", "back", UI_BUTTON_ACTION.BACK);

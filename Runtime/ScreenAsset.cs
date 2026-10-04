@@ -23,7 +23,7 @@ namespace Geurts.GameForge.UserInterface
     public sealed class UiButtonBinding : UiControlBinding { }
 
     /// <summary>Persistent ordered menu controls and optional UXML layout. Game callbacks and setting persistence are explicitly wired.</summary>
-    [CreateAssetMenu(fileName = "UI_Screen", menuName = "Geurts Game Forge/UI Foundations/Screen")]
+    [CreateAssetMenu(fileName = "DATA_UserInterface_Screen", menuName = "Geurts Game Forge/UI Foundations/Screen")]
     public sealed class ScreenAsset : UiAuthoringAsset
     {
         [SerializeField, ForgeSection("Identity"), BoxGroup("Identity/Values", false), Required, Tooltip("Unique screen id within a host. The appearance id is reserved.")]

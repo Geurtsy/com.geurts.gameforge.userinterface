@@ -8,7 +8,7 @@ using UnityEngine.Events;
 namespace Geurts.GameForge.UserInterface
 {
     /// <summary>Shared session-only string value; consumers own choice validation, game behavior and persistence.</summary>
-    [CreateAssetMenu(fileName = "UI_StringValue", menuName = "Geurts Game Forge/UI Foundations/String Value")]
+    [CreateAssetMenu(fileName = "DATA_UserInterface_StringValue", menuName = "Geurts Game Forge/UI Foundations/String Value")]
     public sealed class UiStringValue : UiAuthoringAsset
     {
         [SerializeField, ForgeSection("Default"), BoxGroup("Default/Values", false), Tooltip("Initial string for each player launch or Play session. Runtime changes never overwrite this default.")]

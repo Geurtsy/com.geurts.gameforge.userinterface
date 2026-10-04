@@ -8,7 +8,7 @@ using UnityEngine.Events;
 namespace Geurts.GameForge.UserInterface
 {
     /// <summary>Game-owned action channel with Inspector asset callbacks and optional scene listeners.</summary>
-    [CreateAssetMenu(fileName = "UI_Action", menuName = "Geurts Game Forge/UI Foundations/Action")]
+    [CreateAssetMenu(fileName = "DATA_UserInterface_Action", menuName = "Geurts Game Forge/UI Foundations/Action")]
     public sealed class UiAction : UiAuthoringAsset
     {
         [SerializeField, ForgeSection("Game callbacks"), BoxGroup("Game callbacks/Values", false), Tooltip("Persistent callbacks to project assets. Use a UiActionListener for scene callbacks, which cannot be saved in an asset.")]

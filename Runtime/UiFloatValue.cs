@@ -8,7 +8,7 @@ using UnityEngine.Events;
 namespace Geurts.GameForge.UserInterface
 {
     /// <summary>Shared session-only finite float value; the game owns its units, actual setting behavior and persistence.</summary>
-    [CreateAssetMenu(fileName = "UI_FloatValue", menuName = "Geurts Game Forge/UI Foundations/Float Value")]
+    [CreateAssetMenu(fileName = "DATA_UserInterface_FloatValue", menuName = "Geurts Game Forge/UI Foundations/Float Value")]
     public sealed class UiFloatValue : UiAuthoringAsset
     {
         [SerializeField, ForgeSection("Default"), BoxGroup("Default/Values", false), ValidateInput(nameof(IsFinite), "Choose a finite default."), Tooltip("Initial finite value for each player launch or Play session. Runtime changes never overwrite it.")]

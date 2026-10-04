@@ -15,6 +15,14 @@ namespace Geurts.GameForge.UserInterface.Editor
         private readonly UiCreationDraft _draft;
         private readonly List<UnityEditor.Editor> _editors = new List<UnityEditor.Editor>();
         private readonly List<Action> _refreshNames = new List<Action>();
+        private readonly List<ForgeAuthoringSection> _sections = new List<ForgeAuthoringSection>();
+        private readonly List<ForgeAuthoringValidation> _validation = new List<ForgeAuthoringValidation>();
+        internal VisualElement CriticalControls { get; } = new VisualElement { name = "draft-critical-controls" };
+        internal event Action Changed;
+        internal IEnumerable<ForgeAuthoringObjectResult> Results
+        {
+            get { foreach (var cache in _validation) foreach (var result in cache.Results) yield return result; }
+        }
         private readonly Button _create;
         private readonly HelpBox _availability;
         private readonly HelpBox _result;
@@ -45,15 +53,19 @@ namespace Geurts.GameForge.UserInterface.Editor
                 }
             }) { text = "Create assets", name = "commit-draft" };
             _create.AddToClassList("forge-primary");
-            Add(_availability);
-            Add(_create);
-            Add(new Button(cancelled) { text = "Cancel draft", name = "cancel-draft" });
+            CriticalControls.Add(_availability);
+            CriticalControls.Add(_create);
+            CriticalControls.Add(new Button(cancelled) { text = "Cancel draft", name = "cancel-draft" });
             _result = new HelpBox(string.Empty, HelpBoxMessageType.Info) { name = "draft-result" };
             _result.style.display = DisplayStyle.None;
-            Add(_result);
+            CriticalControls.Add(_result);
+            Add(CriticalControls);
             foreach (var entry in draft.Assets)
             {
-                var foldout = new Foldout { text = entry.Asset.GetType().Name + " · " + entry.Asset.name, value = entry.Asset == draft.Primary };
+                var cache = new ForgeAuthoringValidation(() => Evaluate(entry)); _validation.Add(cache);
+                var section = new ForgeAuthoringSection(entry.Asset.GetType().Name, "", cache, entry.Asset == draft.Primary, "Geurts.UI.Draft." + entry.Path);
+                _sections.Add(section);
+                var foldout = section.Controls;
                 var filename = new TextField("File name") { value = entry.Asset.name };
                 var destination = new Label(entry.Path);
                 destination.style.whiteSpace = WhiteSpace.Normal;
@@ -62,14 +74,12 @@ namespace Geurts.GameForge.UserInterface.Editor
                     if (!entry.Asset) return;
                     filename.SetValueWithoutNotify(entry.Asset.name);
                     destination.text = entry.Path;
-                    foldout.text = entry.Asset.GetType().Name + " · " + entry.Asset.name;
                 });
                 filename.RegisterValueChangedCallback(evt =>
                 {
                     Undo.RecordObject(entry.Asset, "Rename UI draft");
                     entry.Asset.name = evt.newValue;
                     destination.text = entry.Path;
-                    foldout.text = entry.Asset.GetType().Name + " · " + entry.Asset.name;
                     Refresh();
                 });
                 foldout.Add(filename);
@@ -84,21 +94,34 @@ namespace Geurts.GameForge.UserInterface.Editor
                     editor.OnInspectorGUI();
                     if (EditorGUI.EndChangeCheck()) Refresh();
                 }));
-                Add(foldout);
+                Add(section.Root);
             }
             Undo.undoRedoPerformed += Refresh;
             EditorApplication.projectChanged += Refresh;
             Refresh();
         }
 
+        private IEnumerable<ForgeAuthoringObjectResult> Evaluate(UiDraftAsset entry)
+        {
+            yield return UiAuthoringRules.Source(entry.Asset);
+            string issue = _draft.AssetAdmission(entry);
+            bool busy = EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode;
+            yield return new ForgeAuthoringObjectResult(entry.Asset ? entry.Asset.name + " / destination" : "Missing draft", busy ? FORGE_AUTHORING_STATE.UNAVAILABLE : FORGE_AUTHORING_STATE.CHECKED,
+                issue == null || busy ? Array.Empty<ForgeAuthoringFinding>() : new[] { new ForgeAuthoringFinding("", "File name / references", issue) }, busy ? "Create in Edit Mode after compiling/importing." : entry.Path);
+            yield return UiAuthoringRules.OperationEvidence(entry.Asset);
+        }
+
         private void Refresh()
         {
             if (_disposed) return;
             foreach (var refresh in _refreshNames) refresh();
+            foreach (var cache in _validation) cache.Invalidate();
+            foreach (var section in _sections) section.Refresh();
             bool ready = _draft.CanCreate(out string reason);
             _create.SetEnabled(ready);
             _availability.text = ready ? "Ready: create " + _draft.Assets.Count + " edited assets at the paths shown below." : "Unavailable: " + reason;
             _availability.messageType = ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+            Changed?.Invoke();
         }
 
         private void ShowAdmission(string reason)
@@ -116,8 +139,11 @@ namespace Geurts.GameForge.UserInterface.Editor
             EditorApplication.projectChanged -= Refresh;
             foreach (var editor in _editors) if (editor) UnityEngine.Object.DestroyImmediate(editor);
             _editors.Clear();
+            foreach (var section in _sections) section.Dispose(); _sections.Clear();
+            foreach (var cache in _validation) cache.Dispose(); _validation.Clear(); Changed = null;
             _refreshNames.Clear();
             _draft.Dispose();
+            CriticalControls.RemoveFromHierarchy();
             RemoveFromHierarchy();
         }
     }

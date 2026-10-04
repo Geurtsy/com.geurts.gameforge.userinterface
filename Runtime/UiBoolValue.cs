@@ -8,7 +8,7 @@ using UnityEngine.Events;
 namespace Geurts.GameForge.UserInterface
 {
     /// <summary>Shared session-only boolean value; the game owns actual setting behavior and persistence.</summary>
-    [CreateAssetMenu(fileName = "UI_BoolValue", menuName = "Geurts Game Forge/UI Foundations/Boolean Value")]
+    [CreateAssetMenu(fileName = "DATA_UserInterface_BoolValue", menuName = "Geurts Game Forge/UI Foundations/Boolean Value")]
     public sealed class UiBoolValue : UiAuthoringAsset
     {
         [SerializeField, ForgeSection("Default"), BoxGroup("Default/Values", false), Tooltip("Initial value for each player launch or Play session. Runtime changes never overwrite this default.")]

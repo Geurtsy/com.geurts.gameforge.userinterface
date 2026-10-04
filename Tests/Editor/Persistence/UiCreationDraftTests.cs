@@ -70,11 +70,11 @@ namespace Geurts.GameForge.UserInterface.Tests
                 Assert.That(saved.Theme.ThemeId, Is.EqualTo(themeId));
                 Assert.That(AssetDatabase.GetAssetPath(saved.Theme), Is.EqualTo(_folder + "/Edited Theme.asset"));
                 Assert.That(saved.Screens.Single(screen => screen.Id == "main").Title, Is.EqualTo("My title"));
-                Assert.That(AssetDatabase.GetAssetPath(saved.Screens[0].Layout), Is.EqualTo(_folder + "/Layouts/MainMenu.uxml"));
-                Assert.That(AssetDatabase.GetAssetPath(panel.themeStyleSheet), Is.EqualTo(_folder + "/Layouts/RuntimeTheme.tss"));
+                Assert.That(AssetDatabase.GetAssetPath(saved.Screens[0].Layout), Is.EqualTo(_folder + "/Layouts/UXML_UserInterface_MainMenu.uxml"));
+                Assert.That(AssetDatabase.GetAssetPath(panel.themeStyleSheet), Is.EqualTo(_folder + "/Layouts/TSS_UserInterface_RuntimeTheme.tss"));
                 Assert.That(panel.referenceResolution, Is.EqualTo(new Vector2Int(1600, 900)));
                 Assert.That(channel.DefaultValue, Is.EqualTo(0.25f));
-                var host = AssetDatabase.LoadAssetAtPath<GameObject>(_folder + "/MenuHost.prefab");
+                var host = AssetDatabase.LoadAssetAtPath<GameObject>(_folder + "/UI_UserInterface_MenuHost.prefab");
                 using (var serialized = new SerializedObject(host.GetComponent<UserInterfaceHost>()))
                     Assert.That(serialized.FindProperty("_menu").objectReferenceValue, Is.SameAs(saved));
                 Assert.That(draft.CanCreate(out _), Is.False);
@@ -130,12 +130,12 @@ namespace Geurts.GameForge.UserInterface.Tests
             {
                 AssetDatabase.CreateFolder("Assets/_Project/UI", Path.GetFileName(_folder));
                 var existing = ScriptableObject.CreateInstance<UiTheme>();
-                AssetDatabase.CreateAsset(existing, _folder + "/Theme.asset");
-                byte[] before = File.ReadAllBytes(_folder + "/Theme.asset");
+                AssetDatabase.CreateAsset(existing, _folder + "/DATA_UserInterface_SharedTheme.asset");
+                byte[] before = File.ReadAllBytes(_folder + "/DATA_UserInterface_SharedTheme.asset");
                 Assert.That(draft.CanCreate(out _), Is.False);
                 Assert.Throws<InvalidOperationException>(() => draft.CreateAssets());
-                Assert.That(File.ReadAllBytes(_folder + "/Theme.asset"), Is.EqualTo(before));
-                Assert.That(File.Exists(_folder + "/Menu.asset"), Is.False);
+                Assert.That(File.ReadAllBytes(_folder + "/DATA_UserInterface_SharedTheme.asset"), Is.EqualTo(before));
+                Assert.That(File.Exists(_folder + "/DATA_UserInterface_Menu.asset"), Is.False);
             }
         }
 

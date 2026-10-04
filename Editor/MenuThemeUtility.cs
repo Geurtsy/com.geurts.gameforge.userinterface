@@ -107,6 +107,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         internal static void CheckDestination(string path)
         {
             string fullPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", path));
+            if (fullPath.Length + 5 > 259) throw new IOException("Choose a shorter UI destination; the full asset and metadata paths must fit within 259 characters.");
             for (var current = new DirectoryInfo(Path.GetDirectoryName(fullPath)); current != null; current = current.Parent)
             {
                 if (File.Exists(current.FullName)) throw new IOException("A file blocks the UI folder: " + current.Name + ".");

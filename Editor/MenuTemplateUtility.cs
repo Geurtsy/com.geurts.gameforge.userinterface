@@ -31,7 +31,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             try
             {
                 foreach (string name in new[] { "MainMenu.uxml", "PauseMenu.uxml", "Dialog.uxml", "RuntimeTheme.tss" })
-                    draft.CopyOnCreate(AssetDatabase.LoadMainAssetAtPath(Templates + name), folder + "/Layouts/" + name);
+                    draft.CopyOnCreate(AssetDatabase.LoadMainAssetAtPath(Templates + name), folder + "/Layouts/" + (name.EndsWith(".tss", StringComparison.Ordinal) ? "TSS" : "UXML") + "_UserInterface_" + name);
                 var theme = ScriptableObject.CreateInstance<UiTheme>();
                 var colors = theme.Colors.ToArray();
                 int accent = Array.FindIndex(colors, role => role.Role == UI_COLOR_ROLE.ACCENT);
@@ -44,7 +44,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                 for (int index = 0; index < fonts.Length; index++)
                     fonts[index] = new UiFontRole(fonts[index].Role, null, true, new UiFontChoice("classic", "Classic", classic));
                 theme.Configure(Guid.NewGuid().ToString("N"), colors, fonts);
-                draft.Add(theme, folder + "/Theme.asset");
+                draft.Add(theme, folder + "/DATA_UserInterface_SharedTheme.asset");
                 var start = NewAction(draft, folder, "StartRequested");
                 var continuing = NewAction(draft, folder, "ContinueRequested");
                 var restart = NewAction(draft, folder, "RestartRequested");
@@ -54,10 +54,10 @@ namespace Geurts.GameForge.UserInterface.Editor
                 var exampleAction = NewAction(draft, folder, "ExampleActionRequested");
                 var exampleToggle = ScriptableObject.CreateInstance<UiBoolValue>();
                 exampleToggle.ConfigureDefault(true);
-                draft.Add(exampleToggle, folder + "/Actions/ExampleToggleValue.asset");
+                draft.Add(exampleToggle, folder + "/Actions/DATA_UserInterface_ExampleToggleValue.asset");
                 var exampleSlider = ScriptableObject.CreateInstance<UiFloatValue>();
                 exampleSlider.ConfigureDefault(0.65f);
-                draft.Add(exampleSlider, folder + "/Actions/ExampleSliderValue.asset");
+                draft.Add(exampleSlider, folder + "/Actions/DATA_UserInterface_ExampleSliderValue.asset");
                 var main = NewScreen(draft, folder, "MainMenu", "main", "Main menu", "Editable menu template. Start and Continue are game hooks: connect their Action assets before using them. Unconnected hooks keep this menu open.", "MainMenu.uxml", false,
                     new UiButtonBinding { ElementName = "start", Caption = "Start (game hook)", Primary = true, Action = UI_BUTTON_ACTION.INVOKE_ACTION, GameAction = start },
                     new UiButtonBinding { ElementName = "continue", Caption = "Continue (game hook)", Action = UI_BUTTON_ACTION.INVOKE_ACTION, GameAction = continuing },
@@ -73,7 +73,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                     new UiButtonBinding { ElementName = "controls-example", Caption = "Controls example", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "controls-example" },
                     new UiButtonBinding { ElementName = "return", Caption = "Main menu", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-return" },
                     new UiButtonBinding { ElementName = "quit", Caption = "Quit", Action = UI_BUTTON_ACTION.OPEN_POPUP, TargetScreen = "confirm-quit" });
-                var settings = draft.Add(SettingsTemplateUtility.NewScreen(), folder + "/Screens/SettingsDemo.asset");
+                var settings = draft.Add(SettingsTemplateUtility.NewScreen(), folder + "/Screens/DATA_UserInterface_SettingsDemoScreen.asset");
                 var controls = ScriptableObject.CreateInstance<ScreenAsset>();
                 controls.ConfigureControls("controls-example", null, null, "example-toggle", true, new[]
                 {
@@ -85,7 +85,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                     new UiControlBinding { ElementName = "back", Caption = "Back", Primary = true, Action = UI_BUTTON_ACTION.BACK }
                 });
                 controls.ConfigurePresentation("Reusable controls", "Add and reorder controls in this Screen asset. These value channels are session-only examples. The button is an unconnected hook; no real settings change.", 580);
-                draft.Add(controls, folder + "/Screens/ControlsExample.asset");
+                draft.Add(controls, folder + "/Screens/DATA_UserInterface_ControlsExampleScreen.asset");
                 var dialog = NewScreen(draft, folder, "ConfirmReturn", "confirm-return", "Return to main menu?", "Returns to the menu and requests ReturnRequested. Connect that Action asset to your game's leave-session behavior; the template does not load scenes.", "Dialog.uxml", true,
                     new UiButtonBinding { ElementName = "cancel", Caption = "Keep playing", Action = UI_BUTTON_ACTION.CLOSE },
                     new UiButtonBinding { ElementName = "confirm", Caption = "Return to main menu", Primary = true, Action = UI_BUTTON_ACTION.RETURN_TO_MAIN, GameAction = returning });
@@ -98,13 +98,13 @@ namespace Geurts.GameForge.UserInterface.Editor
                 var menu = ScriptableObject.CreateInstance<MenuAsset>();
                 menu.Configure(theme, new[] { main, pause, settings, controls, dialog, restartDialog, quit }, "main");
                 menu.ConfigurePauseActions(pauseOpened, pauseClosed);
-                draft.Add(menu, folder + "/Menu.asset");
+                draft.Add(menu, folder + "/DATA_UserInterface_Menu.asset");
                 var panel = ScriptableObject.CreateInstance<PanelSettings>();
                 panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(Templates + "RuntimeTheme.tss");
                 panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
                 panel.referenceResolution = new Vector2Int(1280, 720);
                 panel.match = 0.5f;
-                draft.Add(panel, folder + "/PanelSettings.asset");
+                draft.Add(panel, folder + "/PANEL_UserInterface_MenuPanelSettings.asset");
                 draft.Primary = menu;
                 draft.Configure(() => { ValidateFolder(folder); return null; }, afterCreate: () => CreateHost(folder, menu, panel));
                 return draft;
@@ -113,14 +113,14 @@ namespace Geurts.GameForge.UserInterface.Editor
         }
         private static UiAction NewAction(UiCreationDraft draft, string folder, string name)
         {
-            var action = ScriptableObject.CreateInstance<UiAction>(); draft.Add(action, folder + "/Actions/" + name + ".asset"); return action;
+            var action = ScriptableObject.CreateInstance<UiAction>(); draft.Add(action, folder + "/Actions/DATA_UserInterface_" + name + ".asset"); return action;
         }
         private static ScreenAsset NewScreen(UiCreationDraft draft, string folder, string file, string id, string title, string description, string layout, bool dismissible, params UiButtonBinding[] buttons)
         {
             var screen = ScriptableObject.CreateInstance<ScreenAsset>();
             screen.Configure(id, AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(Templates + layout), null, buttons[0].ElementName, dismissible, buttons);
             screen.ConfigurePresentation(title, description);
-            draft.Add(screen, folder + "/Screens/" + file + ".asset"); return screen;
+            draft.Add(screen, folder + "/Screens/DATA_UserInterface_" + file + "Screen.asset"); return screen;
         }
         private static void ValidateFolder(string folder)
         {
@@ -137,14 +137,14 @@ namespace Geurts.GameForge.UserInterface.Editor
 
         private static void CreateHost(string folder, MenuAsset menu, PanelSettings panel)
         {
-            var root = new GameObject("UI Foundations Menus");
+            var root = new GameObject("UI_UserInterface_MenuHost");
             try
             {
                 root.SetActive(false);
                 root.AddComponent<PanelRenderer>().panelSettings = panel;
                 root.AddComponent<UserInterfaceHost>().Configure(menu);
                 root.SetActive(true);
-                PrefabUtility.SaveAsPrefabAsset(root, folder + "/MenuHost.prefab", out bool saved);
+                PrefabUtility.SaveAsPrefabAsset(root, folder + "/UI_UserInterface_MenuHost.prefab", out bool saved);
                 if (!saved) throw new IOException("Could not create the menu host prefab.");
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Geurts.GameForge.UserInterface
 {
     /// <summary>Persistent authoring entry point for screens sharing one appearance policy.</summary>
-    [CreateAssetMenu(fileName = "UI_Menu", menuName = "Geurts Game Forge/UI Foundations/Menu")]
+    [CreateAssetMenu(fileName = "DATA_UserInterface_Menu", menuName = "Geurts Game Forge/UI Foundations/Menu")]
     public sealed class MenuAsset : UiAuthoringAsset
     {
         [SerializeField, Required, ForgeSection("Shared appearance"), BoxGroup("Shared appearance/Values", false), Tooltip("Shared colors, font roles and exact player-approved choices.")]

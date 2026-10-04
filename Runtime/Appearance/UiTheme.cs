@@ -94,7 +94,7 @@ namespace Geurts.GameForge.UserInterface
     }
 
     /// <summary>Shared developer-authored appearance. Runtime player choices never mutate this asset.</summary>
-    [CreateAssetMenu(menuName = "Geurts Game Forge/User Interface/Theme", fileName = "UiTheme")]
+    [CreateAssetMenu(menuName = "Geurts Game Forge/User Interface/Theme", fileName = "DATA_UserInterface_SharedTheme")]
     public sealed class UiTheme : UiAuthoringAsset
     {
         [ForgeSection("Identity"), BoxGroup("Identity/Values", false), SerializeField, Required, Tooltip("Stable preference scope. Use a unique id per theme; changing it intentionally starts fresh player choices.")]
