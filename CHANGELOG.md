@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.1
+
+- Skip diagnostic message formatting in repeated callbacks while Diagnostics capture is unavailable.
+- Require God 0.34.0 for the shared capture-only logging contract.
+
+
 ## 0.12.0 (Preview)
 
 - Adopt shared God 0.33.1 authoring sections, cached independent source/component findings and typed preference validation, with severity text and icons before opening groups and on inactive workflow tabs.

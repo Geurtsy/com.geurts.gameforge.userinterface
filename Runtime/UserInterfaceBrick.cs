@@ -28,7 +28,7 @@ namespace Geurts.GameForge.UserInterface
     public sealed class UserInterfaceBrick : IBrick, IBrickSettingsEditor
     {
         public const string PackageId = "com.geurts.gameforge.userinterface";
-        public const string PackageVersion = "0.12.0";
+        public const string PackageVersion = "0.12.1";
         private BrickContext _context;
         private UserInterfaceService _service;
         public string Id => PackageId;
@@ -117,7 +117,7 @@ namespace Geurts.GameForge.UserInterface
             var navigator = new ScreenNavigator(container, _preferences.MaximumDepth);
             Action changed = () =>
             {
-                if (_preferences.LogNavigation)
+                if (_preferences.LogNavigation && ForgeLog.CaptureAvailable)
                     ForgeLog.Info("UI navigation: screen=" + (navigator.CurrentId ?? "none") + "; screens=" + navigator.ScreenCount + "; popups=" + navigator.PopupCount,
                         FORGE_AUDIENCE.DEVELOPER, null, "UserInterface");
             };
