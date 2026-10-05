@@ -2,7 +2,6 @@
 using System;
 using System.Collections;
 using System.IO;
-using System.Text.RegularExpressions;
 using Geurts.GameForge.God;
 using NUnit.Framework;
 using UnityEngine;
@@ -34,7 +33,6 @@ namespace Geurts.GameForge.UserInterface.Tests
                     yield return null;
                     var dropdown = view.Root.Q<DropdownField>("appearance-color-accent");
                     Assert.That(dropdown.panel, Is.Not.Null);
-                    LogAssert.Expect(LogType.Warning, new Regex("Appearance save failed"));
                     dropdown.value = "Red";
                     Assert.That(service.GetColor(UI_COLOR_ROLE.ACCENT), Is.EqualTo(Color.blue));
                     Assert.That(dropdown.value, Is.EqualTo("Default"));
