@@ -17,7 +17,13 @@ namespace Geurts.GameForge.UserInterface.Editor
         public override IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
         {
             foreach (var value in ForgeAutomationUtility.Targets<UiAuthoringAsset>(targets)) { yield return Owned(UiAuthoringRules.Source(value)); yield return Owned(UiAuthoringRules.OperationEvidence(value)); }
-            foreach (var value in ForgeAutomationUtility.Targets<UserInterfaceHost>(targets)) yield return Owned(UiAuthoringRules.Component(value));
+            var components = ForgeAutomationUtility.Targets<UserInterfaceHost>(targets).Cast<Object>()
+                .Concat(ForgeAutomationUtility.Targets<UiActionListener>(targets))
+                .Concat(ForgeAutomationUtility.Targets<UiBoolValueListener>(targets))
+                .Concat(ForgeAutomationUtility.Targets<UiFloatValueListener>(targets))
+                .Concat(ForgeAutomationUtility.Targets<UiStringValueListener>(targets));
+            foreach (var value in components) { yield return Owned(UiAuthoringRules.Component(value)); yield return Owned(UiAuthoringRules.OperationEvidence(value)); }
+            if (targets == null) yield return Owned(UiAuthoringRules.Preferences((BrickHost.Current?.Find(OwnerPackageId)?.Brick as UserInterfaceBrick)?.Preferences));
         }
         protected override IEnumerable<ForgeOperation> Actions()
         {
