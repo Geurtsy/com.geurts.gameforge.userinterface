@@ -9,8 +9,10 @@ using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.UserInterface.Tests
 {
+    /// <summary>Checks that UI automation covers listener source references while keeping native presentation and component state unchanged.</summary>
     public sealed class UiAutomationTests
     {
+        /// <summary>Verifies listener Inspection Keeps Exact Source Targets Without Creating Views Or Changing Components.</summary>
         [Test]
         public void ListenerInspectionKeepsExactSourceTargetsWithoutCreatingViewsOrChangingComponents()
         {

@@ -14,6 +14,7 @@ namespace Geurts.GameForge.UserInterface.Editor
     /// <summary>Read-only actual source rules. Native views, callback wiring and device/input acceptance are never inferred from these metadata checks.</summary>
     public static class UiAuthoringRules
     {
+        /// <summary>Reads the selected authored source and returns owner findings without creating native views or runtime services.</summary>
         public static ForgeAuthoringObjectResult Source(Object value)
         {
             if (!value) return new ForgeAuthoringObjectResult("Missing source", FORGE_AUTHORING_STATE.UNAVAILABLE);
@@ -34,6 +35,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                 : value is MenuAsset ? "Host, navigation, callback and input behavior require native operation acceptance."
                 : "Listening, physical input, callback wiring and runtime presentation are not certified by source metadata.");
 
+        /// <summary>Reads the supplied preference values and returns owner rules; unavailable preferences remain explicit.</summary>
         public static ForgeAuthoringObjectResult Preferences(UserInterfacePreferences value)
         {
             if (value == null) return new ForgeAuthoringObjectResult("UI preferences", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "Enable UI Foundations in God to make its preferences available.");
@@ -42,6 +44,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             return new ForgeAuthoringObjectResult("UI preferences", FORGE_AUTHORING_STATE.CHECKED, findings, "Player appearance choices and physical navigation remain separate runtime evidence.");
         }
 
+        /// <summary>Checks authored component references without instantiating views, channels or runtime callbacks.</summary>
         public static ForgeAuthoringObjectResult Component(Object value)
         {
             if (!value) return new ForgeAuthoringObjectResult("Missing component", FORGE_AUTHORING_STATE.UNAVAILABLE);
