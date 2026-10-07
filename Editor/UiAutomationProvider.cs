@@ -17,7 +17,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         public override IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
         {
             foreach (var value in ForgeAutomationUtility.Targets<UiAuthoringAsset>(targets)) { yield return Owned(UiAuthoringRules.Source(value)); yield return Owned(UiAuthoringRules.OperationEvidence(value)); }
-            foreach (var value in ForgeAutomationUtility.Targets<MenuHost>(targets)) yield return Owned(UiAuthoringRules.Component(value));
+            foreach (var value in ForgeAutomationUtility.Targets<UserInterfaceHost>(targets)) yield return Owned(UiAuthoringRules.Component(value));
         }
         protected override IEnumerable<ForgeOperation> Actions()
         {
