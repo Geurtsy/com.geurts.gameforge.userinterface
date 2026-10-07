@@ -7,13 +7,13 @@
     "Documentation~/AIUsability.md",
     "Documentation~/Authoring.md",
     "Documentation~/AutoSettingsMenu.md",
-    "Documentation~/IntegratedSetup.md",
     "Documentation~/Integration.md",
     "README.md"
   ],
   "historicalDocuments": [
     "Documentation~/AuthoringValidation.md",
-    "Documentation~/Validation.md"
+    "Documentation~/Validation.md",
+    "Documentation~/IntegratedSetup.md"
   ],
   "examples": [
     {

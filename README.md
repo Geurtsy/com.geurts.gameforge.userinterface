@@ -1,5 +1,9 @@
 # Geurts Game Forge User Interface Foundations
 
+See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
+
+This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
+
 Version **0.12.0 preview**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.6.3f1**. Initial input scope is mouse and keyboard.
 
 New menu hosts use Unity's **Panel Renderer**. For an existing host with Unity's UI Document migration warning, select its **User Interface Host** component and choose **Upgrade to Panel Renderer** in Edit Mode. Open prefab assets in Prefab Mode first. The explicit operation retains Menu/Theme references and the old component's panel, UXML, ordering, enabled state and world-space configuration; it supports Undo and does not save unrelated scene changes. Legacy hosts continue to work until upgraded. Nested document hierarchies, incompatible sorting values and scripts depending on the old component require manual integration first.
@@ -60,7 +64,7 @@ The `UserInterface` log topic and `UserInterface.Lifecycle` health check work th
 
 ## Installation
 
-The 0.8.1 update adds optional real Settings integration through God 0.20.0. Add `UiSettingsConnection` to an existing host and wire an explicit action to `OpenSettings`. Generated views and Inspector-authored **Setting** rows share the same staged proposal. Manual rows accept a neutral definition reference or stable ID; connect Apply/Cancel to the connection's matching methods and use `RequestQuit` for a Settings-aware exit decision. `UiSettingsRenderer` assets in Resources supply required custom structured controls. `UiSettingsEmergencyInput` optionally opens Settings with an independent F10 action. Existing demos and Appearance keep their separate local/immediate contracts. Settings is still an optional peer.
+Historical API introduction: the 0.8.1 update added optional real Settings integration through God 0.20.0. Add `UiSettingsConnection` to an existing host and wire an explicit action to `OpenSettings`. Generated views and Inspector-authored **Setting** rows share the same staged proposal. Manual rows accept a neutral definition reference or stable ID; connect Apply/Cancel to the connection's matching methods and use `RequestQuit` for a Settings-aware exit decision. `UiSettingsRenderer` assets in Resources supply required custom structured controls. `UiSettingsEmergencyInput` optionally opens Settings with an independent F10 action. Existing demos and Appearance keep their separate local/immediate contracts. Settings is still an optional peer.
 
 This package is maintained independently in [Geurtsy/com.geurts.gameforge.userinterface](https://github.com/Geurtsy/com.geurts.gameforge.userinterface). After installing God and the licensed prerequisites, refresh God's catalogue and install **User Interface Foundations**. God installs the catalogue's immutable commit; future catalogue releases can then be checked and applied through God. A manual branch or tag selection remains a user-selected source rather than following catalogue releases.
 
