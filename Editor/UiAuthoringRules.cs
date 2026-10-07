@@ -19,14 +19,14 @@ namespace Geurts.GameForge.UserInterface.Editor
             if (!value) return new ForgeAuthoringObjectResult("Missing source", FORGE_AUTHORING_STATE.UNAVAILABLE);
             var findings = new List<ForgeAuthoringFinding>();
             if (value is UiTheme theme)
-                foreach (string error in theme.ValidateConfiguration()) findings.Add(new ForgeAuthoringFinding(error.Contains("Theme Id") ? "Identity" : error.Contains("font") || error.Contains("Font") ? "Fonts" : "Colors", "Configuration", error));
+                foreach (string error in theme.ValidateConfiguration()) findings.Add(ForgeAuthoringFinding.Detailed(error.Contains("Theme Id") ? "Identity" : error.Contains("font") || error.Contains("Font") ? "Fonts" : "Colors", "Configuration", error, ruleId: "theme_configuration", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             else if (value is MenuAsset menu) findings.AddRange(UiSourceRules.Menu(menu).Select(Adapt));
             else if (value is ScreenAsset screen) findings.AddRange(UiSourceRules.Screen(screen).Select(Adapt));
-            else if (value is UiFloatValue number && !UiFloatValue.IsFinite(number.DefaultValue)) findings.Add(new ForgeAuthoringFinding("Default", "Default Value", "Choose a finite default."));
+            else if (value is UiFloatValue number && !UiFloatValue.IsFinite(number.DefaultValue)) findings.Add(ForgeAuthoringFinding.Detailed("Default", "Default Value", "Choose a finite default.", ruleId: "finite_default", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             else if (!(value is UiAuthoringAsset)) return new ForgeAuthoringObjectResult(value.name, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "No shared source rule applies to this object.");
-            return ForgeAuthoringObjectResult.Checked(value, findings.ToArray());
+            return ForgeAuthoringObjectResult.Checked(value, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(value, finding.Field == "Menu" ? "_menu" : finding.Field == "Default Value" ? "_defaultValue" : finding.Field) : finding).ToArray());
         }
-        private static ForgeAuthoringFinding Adapt(UiSourceRules.Finding finding) => new ForgeAuthoringFinding(finding.Section, finding.Field, finding.Message);
+        private static ForgeAuthoringFinding Adapt(UiSourceRules.Finding finding) => ForgeAuthoringFinding.Detailed(finding.Section, finding.Field, finding.Message, ruleId: "source_configuration", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.");
 
         /// <summary>Separately reports operation evidence so clean metadata cannot certify layout factories or callback behavior.</summary>
         public static ForgeAuthoringObjectResult OperationEvidence(Object value) => new ForgeAuthoringObjectResult(value ? value.name : "Missing source", value ? FORGE_AUTHORING_STATE.NOT_CHECKED : FORGE_AUTHORING_STATE.UNAVAILABLE,
@@ -38,7 +38,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         {
             if (value == null) return new ForgeAuthoringObjectResult("UI preferences", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "Enable UI Foundations in God to make its preferences available.");
             var findings = new List<ForgeAuthoringFinding>();
-            if (UiSourceRules.NormalizeMaximumDepth(value.MaximumDepth) != value.MaximumDepth) findings.Add(new ForgeAuthoringFinding("Navigation", "MaximumDepth", "Choose a maximum navigation depth from 1 to 128. Runtime normalization is unchanged; inspection does not change this value."));
+            if (UiSourceRules.NormalizeMaximumDepth(value.MaximumDepth) != value.MaximumDepth) findings.Add(ForgeAuthoringFinding.Detailed("Navigation", "MaximumDepth", "Choose a maximum navigation depth from 1 to 128. Runtime normalization is unchanged; inspection does not change this value.", ruleId: "navigation_depth", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
             return new ForgeAuthoringObjectResult("UI preferences", FORGE_AUTHORING_STATE.CHECKED, findings, "Player appearance choices and physical navigation remain separate runtime evidence.");
         }
 
@@ -50,27 +50,27 @@ namespace Geurts.GameForge.UserInterface.Editor
             {
                 if (value is UserInterfaceHost host)
                 {
-                    if (!host.Menu || !host.Menu.Theme) findings.Add(new ForgeAuthoringFinding("Authoring source", "Menu", "Assign a Menu asset with a shared Theme."));
-                    else foreach (var issue in UiSourceRules.Menu(host.Menu)) findings.Add(new ForgeAuthoringFinding("Authoring source", issue.Field, host.Menu.name + ": " + issue.Message));
+                    if (!host.Menu || !host.Menu.Theme) findings.Add(ForgeAuthoringFinding.Detailed("Authoring source", "Menu", "Assign a Menu asset with a shared Theme.", ruleId: "menu_reference", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
+                    else foreach (var issue in UiSourceRules.Menu(host.Menu)) findings.Add(ForgeAuthoringFinding.Detailed("Authoring source", issue.Field, host.Menu.name + ": " + issue.Message, ruleId: "menu_configuration", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
                     var renderer = host.GetComponent<PanelRenderer>(); var document = renderer ? null : host.GetComponent<UIDocument>();
-                    if (renderer ? !renderer.panelSettings : !document || !document.panelSettings) findings.Add(new ForgeAuthoringFinding("Authoring source", "Panel Settings", "Assign Panel Settings to the existing Panel Renderer or supported UI Document. Inspection does not migrate or create a component."));
+                    if (renderer ? !renderer.panelSettings : !document || !document.panelSettings) findings.Add(ForgeAuthoringFinding.Detailed("Authoring source", "Panel Settings", "Assign Panel Settings to the existing Panel Renderer or supported UI Document. Inspection does not migrate or create a component.", ruleId: "panel_settings_reference", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
                     var actions = data.FindProperty("_gameplayActions").objectReferenceValue as UnityEngine.InputSystem.InputActionAsset;
                     var maps = data.FindProperty("_gameplayMaps");
                     if (actions) for (int index = 0; index < maps.arraySize; index++)
                     {
                         string map = maps.GetArrayElementAtIndex(index).stringValue;
-                        if (string.Equals(map, "UI", StringComparison.OrdinalIgnoreCase)) findings.Add(new ForgeAuthoringFinding("Optional gameplay input", "Map " + index, "Keep the UI action map enabled."));
-                        else if (string.IsNullOrWhiteSpace(map) || actions.FindActionMap(map) == null) findings.Add(new ForgeAuthoringFinding("Optional gameplay input", "Map " + index, "Gameplay map not found: " + map));
+                        if (string.Equals(map, "UI", StringComparison.OrdinalIgnoreCase)) findings.Add(ForgeAuthoringFinding.Detailed("Optional gameplay input", "Map " + index, "Keep the UI action map enabled.", ruleId: "ui_input_map", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
+                        else if (string.IsNullOrWhiteSpace(map) || actions.FindActionMap(map) == null) findings.Add(ForgeAuthoringFinding.Detailed("Optional gameplay input", "Map " + index, "Gameplay map not found: " + map, ruleId: "gameplay_input_map", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
                     }
                 }
                 else
                 {
                     var source = data.FindProperty(value is UiActionListener ? "_action" : "_value");
                     if (source == null) return new ForgeAuthoringObjectResult(value.name, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "No component source rule registered.");
-                    if (!source.objectReferenceValue) findings.Add(new ForgeAuthoringFinding("Source", source.displayName, "Assign the existing action or typed value source. Inspection creates nothing."));
+                    if (!source.objectReferenceValue) findings.Add(ForgeAuthoringFinding.Detailed("Source", source.displayName, "Assign the existing action or typed value source. Inspection creates nothing.", target: ForgeTarget.Capture(value, source.propertyPath), ruleId: "value_source_reference", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing."));
                 }
             }
-            return ForgeAuthoringObjectResult.Checked(value, findings.ToArray());
+            return ForgeAuthoringObjectResult.Checked(value, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(value, finding.Field == "Menu" ? "_menu" : finding.Field == "Default Value" ? "_defaultValue" : finding.Field) : finding).ToArray());
         }
     }
 

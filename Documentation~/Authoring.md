@@ -1,5 +1,4 @@
-# Menu authoring — 0.12.0
-
+# Menu authoring — 0.13.0
 `MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` remains the immediate Editor automation API. The window now prepares the same objects as editable drafts first, then creates project-owned assets and a prefab only after **Create assets**. The destination must be a new folder.
 
 ## Edit before creation
@@ -141,3 +140,18 @@ Package assets, imported/vendor assets, linked directories, subassets, read-only
 Clean validation does not save. Entering Play does not automatically save unrelated pre-existing dirty assets. Source edits save while Play runs and flush when leaving Play, reloading assemblies or quitting. A save failure leaves a visible failed status and retry action. Player appearance reports save failure and retains the previous active selection.
 
 Source changes refresh a host's preview. Runtime focus, current screens, popups and input leases remain transient and never become authoring data.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.userinterface",
+  "packageVersion": "0.13.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.inputsystem": "1.20.0",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

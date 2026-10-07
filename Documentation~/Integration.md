@@ -1,5 +1,4 @@
-# Integration and Codex workflow — 0.7.0
-
+# Integration and Codex workflow — 0.13.0
 ## Ownership
 
 `UserInterfaceBrick` follows God's `IBrick` lifecycle and declares only God as a Geurts dependency. `UserInterfaceService` owns navigators and per-theme appearance services. `UserInterfaceHost` binds a game-owned Panel Renderer and Menu asset to the running brick; disabling/destroying a host releases its callbacks, navigation and input lease. Stopping the brick releases all owned UI. The package does not bootstrap other bricks, load scenes, alter time scale or write a second settings format.
@@ -76,3 +75,18 @@ Read this README and the project's current validated Geurts documentation first.
 For Editor automation, use Unity APIs or SerializedObject to author assets. `ApplyModifiedProperties` marks serialized changes; for direct method/property mutation, use `Undo.RecordObject`, `EditorUtility.SetDirty`, then `UiAuthoringPersistence.MarkChanged` if immediate automatic source-save status is needed. Do not edit Unity YAML or call global `AssetDatabase.SaveAssets` to force this package's persistence. Runtime player preference APIs do not require Editor code.
 
 Before installing into a live project, validate in a separate God+UI fixture with licensed dependencies supplied locally. Run the EditMode/PlayMode suites using the namespace filter `Geurts.GameForge.UserInterface`. Reproduce native runtime input, restart and stripping gates as described in [Validation](Validation.md). Keep generated validation tools, screenshots and licensed assets out of the distributable package.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.userinterface",
+  "packageVersion": "0.13.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.inputsystem": "1.20.0",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

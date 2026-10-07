@@ -11,3 +11,18 @@ Commit rechecks installed eligibility, references, serialized values and saved f
 Preview uses `UiSettingsScreen` and its normal row bindings with a caller-owned memory session. `UiAppearanceService.CreatePreview` neither loads nor saves preferences. Each view owns its tree/presenter and can be disposed without applying or discarding the other view's draft. File, import/export, quit and real-effect actions are unavailable. Native rendered readability, focus, scaling and physical input remain unverified.
 
 See the [coordinated acceptance report](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/v0.5.0/Documentation~/SettingsUXValidation.md) for exact Git sources, Editor/PlayMode results, optional combinations and actual Mono/IL2CPP Medium/High player assertions. These published packages are not installed into existing consumers automatically.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.userinterface",
+  "packageVersion": "0.13.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.inputsystem": "1.20.0",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.userinterface",
+  "packageVersion": "0.13.0",
+  "maturity": "pre_release",
+  "prerequisites": [
+    {
+      "id": "com.geurts.gameforge.god",
+      "kind": "package",
+      "minimumVersion": "0.35.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.inputsystem",
+      "kind": "package",
+      "minimumVersion": "1.20.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.ugui",
+      "kind": "package",
+      "minimumVersion": "2.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.uielements",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "odin_inspector",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Odin Inspector through its supported distribution; declaration does not prove vendor readiness."
+    },
+    {
+      "id": "quantum_console",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Quantum Console through its supported distribution; declaration does not prove vendor readiness."
+    }
+  ],
+  "features": [
+    {
+      "id": "ui_authoring",
+      "description": "Theme, Menu, Screen and explicit draft/save authoring.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "inspect_sources",
+        "create_theme",
+        "create_menu",
+        "create_screen",
+        "create_draft",
+        "save_asset"
+      ],
+      "validation": [
+        "editor_source_and_contracts"
+      ]
+    },
+    {
+      "id": "ui_navigation",
+      "description": "UI Toolkit menus, navigation and typed action/value sources.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "existing_runtime_contracts_not_feature_execution"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "inspect_sources",
+      "description": "Read-only supported owner source rules. No deep/runtime checks.",
+      "source": "Editor/UiAutomationProvider.cs",
+      "symbol": "UiAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "create_theme",
+      "description": "Create a named Theme through the existing reviewed draft backend.",
+      "source": "Editor/UiAutomationProvider.cs",
+      "symbol": "UiAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "create_menu",
+      "description": "Create a named empty Menu referencing exactly one saved Theme.",
+      "source": "Editor/UiAutomationProvider.cs",
+      "symbol": "UiAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "create_screen",
+      "description": "Create and add a screen to exactly one selected Menu through its supported authoring backend.",
+      "source": "Editor/UiAutomationProvider.cs",
+      "symbol": "UiAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "create_draft",
+      "description": "Commit an explicit UiCreationDraft using the same backend as the Editor.",
+      "source": "Editor/UiAutomationProvider.cs",
+      "symbol": "UiAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "save_asset",
+      "description": "Save only one selected authoring asset through UI Foundations' existing persistence rules.",
+      "source": "Editor/UiAutomationProvider.cs",
+      "symbol": "UiAutomationProvider",
+      "confirmationRequired": false
+    }
+  ],
+  "validation": {
+    "unityVersion": "6000.6.3f1",
+    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "unverified": [
+      "Interactive desktop and physical input acceptance.",
+      "Declared runtime features have not been exercised by merely capturing a report."
+    ]
+  }
+}

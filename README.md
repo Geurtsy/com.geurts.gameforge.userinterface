@@ -8,7 +8,7 @@ Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a s
 
 **Initial preview:** available from its own Git repository through the God catalogue. Native input and visual acceptance remain pending. See the current [authoring acceptance record](Documentation~/AuthoringValidation.md) and historical [validation checkpoints](Documentation~/Validation.md) for completed checks and remaining gates.
 
-God **0.34.0** is the only required Geurts brick; its neutral contracts support optional Settings integration. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
+God **0.35.0** is the only required Geurts brick; its neutral contracts support optional Settings integration. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
 
 ## Optional real Settings integration
 
@@ -67,3 +67,18 @@ This package is maintained independently in [Geurtsy/com.geurts.gameforge.userin
 Install only a verified immutable Git source. Source checkouts are authoring workspaces: push candidate commits for isolated validation and keep the consuming project on its previous published Git version until a newer release is on remote main and in the catalogue. Neither the package nor the sample redistributes licensed vendor assets.
 
 See [integrated setup and current validation](Documentation~/IntegratedSetup.md) for the compatible cohort and manual update route.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.userinterface",
+  "packageVersion": "0.13.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.inputsystem": "1.20.0",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->
