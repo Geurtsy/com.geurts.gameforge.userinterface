@@ -16,7 +16,7 @@ See the [coordinated acceptance report](https://github.com/Geurtsy/com.geurts.ga
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.0",
+  "packageVersion": "0.13.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.inputsystem": "1.20.0",

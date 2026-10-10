@@ -76,7 +76,7 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.0",
+  "packageVersion": "0.13.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.inputsystem": "1.20.0",
@@ -86,3 +86,5 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 }
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
+
+Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.
