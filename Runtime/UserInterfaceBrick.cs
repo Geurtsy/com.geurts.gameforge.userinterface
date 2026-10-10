@@ -36,7 +36,7 @@ namespace Geurts.GameForge.UserInterface
         public void ValidateSettingsJson(string json) => BrickSettingsStore.ValidateJson<UserInterfacePreferences>(json);
 
         public const string PackageId = "com.geurts.gameforge.userinterface";
-        public const string PackageVersion = "0.13.0";
+        public const string PackageVersion = "0.13.1";
         private BrickContext _context;
         private UserInterfaceService _service;
         public string Id => PackageId;
