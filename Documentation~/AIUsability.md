@@ -76,6 +76,8 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 
 This release supports God's legacy `{id, enabled, json}` envelope and optional integer `formatVersion: 1` markers in the envelope or object payload. Malformed JSON, wrong identities, unsupported versions and incompatible known field types/values block configuration-dependent use or writes with the exact file and reason. No automatic migration/reset occurs. Supported unknown members are retained; edits to collections containing unknown element fields are blocked when safe identity retention cannot be established. Older packages may discard newer fields, so use the owning newer package for those files.
 
-Supported payload: UserInterfacePreferences: MaximumDepth (1–128), LogNavigation and Appearance. Appearance contains theme, colour and font selections by stable identity and supported enum role; assets are resolved separately by the appearance service.
+Supported payload: UserInterfacePreferences: MaximumDepth (1â€“128), LogNavigation and Appearance. Appearance contains theme, colour and font selections by stable identity and supported enum role; assets are resolved separately by the appearance service.
 
 The Editor file is `ProjectSettings/GeurtsGameForge/com.geurts.gameforge.userinterface.json`; distributed-player overrides stay in their separate persistent-data directory. For manual repair, stop the affected module and close Unity, inspect only this owner's file and the fields above, optionally preserve your own copy outside the managed directory, then repair supported values or deliberately remove that exact file to request defaults. Removing it loses only this module's configuration. Reopen Unity and verify the module before enabling/saving. Other module files and gameplay saves are unaffected.
+
+Continue to the [checked practical integration](GameIntegration.md) when implementing game behavior; source inspection alone is not a successful integration.

@@ -8,7 +8,8 @@
     "Documentation~/Authoring.md",
     "Documentation~/AutoSettingsMenu.md",
     "Documentation~/Integration.md",
-    "README.md"
+    "README.md",
+    "Documentation~/GameIntegration.md"
   ],
   "historicalDocuments": [
     "Documentation~/AuthoringValidation.md",
@@ -19,6 +20,19 @@
     {
       "source": "Tools~/Examples/AutomationExample.cs",
       "symbol": "GeurtsGameForgeUserInterfaceFoundationsAutomationExample"
+    },
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "symbol": "GameMenuConnection"
+    }
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "tests": [
+        "Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews"
+      ]
     }
   ]
 }
