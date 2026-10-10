@@ -1,4 +1,4 @@
-# Menu authoring — 0.13.1
+# Menu authoring — 0.13.2
 `MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` remains the immediate Editor automation API. The window now prepares the same objects as editable drafts first, then creates project-owned assets and a prefab only after **Create assets**. The destination must be a new folder.
 
 ## Edit before creation
@@ -145,9 +145,9 @@ Source changes refresh a host's preview. Runtime focus, current screens, popups 
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.1",
+  "packageVersion": "0.13.2",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.2",
+    "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.uielements": "1.0.0"

@@ -1,6 +1,6 @@
 # Auto Settings Menu — UI Foundations 0.12.0 (Preview)
 
-With compatible Settings and God 0.38.2 installed and enabled, open the **Settings System** panel. Create/connect settings, then choose **Auto Settings Menu**. Select its runtime catalogue, existing UI host and menu entry, choose appearance, refresh the preview, review the connection and select **Connect to My Menu**. Save the edited scene or prefab. Apply and Cancel use the same Settings draft as manually placed settings controls.
+With compatible Settings and God 0.38.3 installed and enabled, open the **Settings System** panel. Create/connect settings, then choose **Auto Settings Menu**. Select its runtime catalogue, existing UI host and menu entry, choose appearance, refresh the preview, review the connection and select **Connect to My Menu**. Save the edited scene or prefab. Apply and Cancel use the same Settings draft as manually placed settings controls.
 
 The selected catalogue determines visible rows; hidden settings still participate in global validation and dependencies. Existing connections without a catalogue retain their all-settings behavior. The separate Settings Demo remains available. Both Panel Renderer and retained UI Document hosts are supported.
 
@@ -16,9 +16,9 @@ See the [coordinated acceptance report](https://github.com/Geurtsy/com.geurts.ga
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.1",
+  "packageVersion": "0.13.2",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.2",
+    "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.uielements": "1.0.0"
