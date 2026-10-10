@@ -10,6 +10,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface.Tests
 {
+    /// <summary>Exercises Navigator Play Mode behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class NavigatorPlayModeTests
     {
         private GameObject _owner;
@@ -18,6 +19,8 @@ namespace Geurts.GameForge.UserInterface.Tests
         private ScreenNavigator _navigator;
         private float _timeScale;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnitySetUp]
         public IEnumerator SetUp()
         {
@@ -35,6 +38,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             _navigator = new ScreenNavigator(_document.rootVisualElement);
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -45,6 +50,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             yield return null;
         }
 
+        /// <summary>Asserts paused Popup Cycles Tab And Restores Screen Focus On Cancel using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator PausedPopupCyclesTabAndRestoresScreenFocusOnCancel()
         {
@@ -73,6 +80,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(Time.timeScale, Is.Zero);
         }
 
+        /// <summary>Asserts disposing Restores Outside Focus And Released Bindings Cannot Run using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator DisposingRestoresOutsideFocusAndReleasedBindingsCannotRun()
         {
@@ -99,6 +108,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(callbacks, Is.EqualTo(1));
         }
 
+        /// <summary>Asserts toggle And Slider Bindings Stop Independently When Disposed using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ToggleAndSliderBindingsStopIndependentlyWhenDisposed()
         {
@@ -128,6 +139,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Modal Tab includes native numeric inputs and traverses each composite leaf in both directions.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator PopupTabTraversesCompositeSlidersAndKeepsNumericInputEditable()
         {
@@ -187,6 +199,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>The native ring honours positive tab order and excludes headings, hidden and disabled controls.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator PopupTabHonoursExplicitOrderAndSkipsUnavailableControls()
         {
@@ -215,6 +228,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Pending layout focus work yields to independent UI and is released on disposal.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator InitialFocusRetryDoesNotReclaimOutsideFocusAfterAUserChoiceOrDisposal()
         {
@@ -233,6 +247,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(outside.focusController.focusedElement, Is.SameAs(outside));
         }
         /// <summary>A deferred focus callback can choose another UI without the next retry reclaiming it.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator DeferredFocusCallbackCanYieldToIndependentUi()
         {
@@ -255,6 +270,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>An older retry cannot cancel the initial focus work of a popup opened by its callback.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator DeferredFocusCallbackCanOpenAnotherPopupWithoutLosingItsFocusWork()
         {
@@ -278,6 +294,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(expected.focusController.focusedElement, Is.SameAs(expected));
         }
         /// <summary>The immediate initial-focus callback can retain the previously focused independent control.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator InitialFocusCallbackCanReturnToTheOriginalIndependentControl()
         {

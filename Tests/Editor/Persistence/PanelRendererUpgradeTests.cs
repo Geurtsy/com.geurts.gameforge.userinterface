@@ -8,6 +8,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface.Tests
 {
+    /// <summary>Exercises Panel Renderer Upgrade behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class PanelRendererUpgradeTests
     {
         private GameObject _owner;
@@ -15,6 +16,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         private MenuAsset _menu;
         private UserInterfaceHost _host;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -26,6 +28,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             _host.Configure(_menu);
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown]
         public void TearDown()
         {
@@ -34,6 +37,7 @@ namespace Geurts.GameForge.UserInterface.Tests
                 if (value) UnityEngine.Object.DestroyImmediate(value);
         }
 
+        /// <summary>Asserts conversion Preserves Configuration And Supports Undo Redo using isolated fixture state.</summary>
         [Test]
         public void ConversionPreservesConfigurationAndSupportsUndoRedo()
         {
@@ -65,6 +69,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_host.Menu, Is.SameAs(_menu));
         }
 
+        /// <summary>Asserts fractional Sorting And Nested Documents Remain Untouched using isolated fixture state.</summary>
         [Test]
         public void FractionalSortingAndNestedDocumentsRemainUntouched()
         {
@@ -82,6 +87,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_owner.GetComponent<UIDocument>(), Is.SameAs(document));
         }
 
+        /// <summary>Asserts new Host Uses Panel Renderer And Existing Document Is Not Silently Replaced using isolated fixture state.</summary>
         [Test]
         public void NewHostUsesPanelRendererAndExistingDocumentIsNotSilentlyReplaced()
         {

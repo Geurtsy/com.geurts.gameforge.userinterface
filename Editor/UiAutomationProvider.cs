@@ -14,6 +14,8 @@ namespace Geurts.GameForge.UserInterface.Editor
     {
         public override string OwnerPackageId => UserInterfaceBrick.PackageId;
         /// <summary>Reads source rules without creating views or reading runtime value channels.</summary>
+        /// <param name="targets">Caller-supplied IEnumerable&lt;Object&gt; input selecting the targets for this operation.</param>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public override IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
         {
             foreach (var value in ForgeAutomationUtility.Targets<UiAuthoringAsset>(targets)) { yield return Owned(UiAuthoringRules.Source(value)); yield return Owned(UiAuthoringRules.OperationEvidence(value)); }

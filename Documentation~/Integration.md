@@ -1,4 +1,4 @@
-# Integration and Codex workflow — 0.13.0
+# Integration and Codex workflow — 0.13.1
 ## Ownership
 
 `UserInterfaceBrick` follows God's `IBrick` lifecycle and declares only God as a Geurts dependency. `UserInterfaceService` owns navigators and per-theme appearance services. `UserInterfaceHost` binds a game-owned Panel Renderer and Menu asset to the running brick; disabling/destroying a host releases its callbacks, navigation and input lease. Stopping the brick releases all owned UI. The package does not bootstrap other bricks, load scenes, alter time scale or write a second settings format.
@@ -80,9 +80,9 @@ Before installing into a live project, validate in a separate God+UI fixture wit
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.0",
+  "packageVersion": "0.13.1",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.35.0",
+    "com.geurts.gameforge.god": "0.38.2",
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.uielements": "1.0.0"

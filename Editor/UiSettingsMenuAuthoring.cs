@@ -25,11 +25,23 @@ namespace Geurts.GameForge.UserInterface.Editor
         public Type HostType => typeof(UserInterfaceHost);
         public Type MenuType => typeof(MenuAsset);
         public Type AppearanceType => typeof(UiTheme);
+        /// <summary>Returns the authored menu associated with the selected UI host without changing the host.</summary>
+        /// <param name="host">Caller-supplied Component input selecting the host for this operation.</param>
+        /// <returns>The ScriptableObject result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ScriptableObject MenuFor(Component host) => (host as UserInterfaceHost)?.Menu;
+        /// <summary>Returns the authored appearance referenced by the selected menu without changing the asset.</summary>
+        /// <param name="menu">Caller-supplied ScriptableObject input selecting the menu for this operation.</param>
+        /// <returns>The ScriptableObject result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ScriptableObject AppearanceFor(ScriptableObject menu) => (menu as MenuAsset)?.Theme;
+        /// <summary>Lists the existing authored menu controls eligible for a Settings connection without adding or rewiring controls.</summary>
+        /// <param name="menu">Caller-supplied ScriptableObject input selecting the menu for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;ForgeSettingsMenuControl&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IReadOnlyList<ForgeSettingsMenuControl> Controls(ScriptableObject menu) => menu is MenuAsset asset ? asset.Screens.Where(screen => screen != null)
             .SelectMany(screen => screen.Controls.Where(control => control != null && control.Kind == UI_CONTROL_KIND.BUTTON).Select(control => new ForgeSettingsMenuControl { Screen = screen, Name = control.ElementName, Label = screen.Title + " → " + (string.IsNullOrWhiteSpace(control.Caption) ? control.ElementName : control.Caption) })).ToArray() : Array.Empty<ForgeSettingsMenuControl>();
 
+        /// <summary>Inspects the supplied configuration through the owner&apos;s shared rules without committing authoring changes.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <returns>The ForgeSettingsMenuReview result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeSettingsMenuReview Inspect(ForgeSettingsMenuRequest request)
         {
             var review = new ForgeSettingsMenuReview();
@@ -47,7 +59,8 @@ namespace Geurts.GameForge.UserInterface.Editor
                 else { var definitions = catalogue.DescribeSettings(); if (definitions.Select(definition => definition.Id).Distinct().Count() != definitions.Count) Issue("catalogue_duplicate", "This catalogue repeats a definition.", "Remove the repeated reference.", request.Catalogue); }
                 if (request.Catalogue != null && !AssetDatabase.GetAssetPath(request.Catalogue).Contains("/Resources/", StringComparison.Ordinal)) Issue("catalogue_not_included", "This catalogue isn't included by the runtime Settings loader.", "Choose a saved catalogue in a Resources folder.", request.Catalogue);
                 if (request.Appearance != null && !(request.Appearance is UiTheme)) Issue("appearance_incompatible", "Choose a UI Foundations theme.", "Select a compatible appearance asset.");
-                if (!Regex.IsMatch(request.ScreenId ?? "", "^[a-z][a-z0-9_]*$") || request.ScreenId == "appearance") Issue("menu_id_invalid", "Use a distinct lowercase menu ID with underscores.", "Keep Settings Demo separate from the Auto Settings Menu.");
+                bool retainedIdentity = host != null && host.GetComponent<UiSettingsConnection>()?.ScreenId == request.ScreenId;
+                if ((!retainedIdentity && !Regex.IsMatch(request.ScreenId ?? "", "^[a-z0-9]+(?:_[a-z0-9]+)*$")) || string.IsNullOrWhiteSpace(request.ScreenId) || request.ScreenId == "appearance") Issue("menu_id_invalid", "Use a distinct lower_snake_case menu ID without doubled or trailing underscores.", "Keep Settings Demo separate from the Auto Settings Menu; retain existing saved IDs unchanged when reusing a connection.");
                 if (menu != null && menu.Screens.Any(screen => screen != null && screen.Id == request.ScreenId)) Issue("menu_id_collision", "An authored screen already uses " + request.ScreenId + ".", "Choose a new Auto Settings Menu ID.", menu);
                 if (host != null && host.GetComponents<UiSettingsConnection>().Length > 1) Issue("connection_duplicate", "This host has several Settings connections.", "Keep one real Settings connection before continuing.", host);
                 var connection = host != null ? host.GetComponent<UiSettingsConnection>() : null;
@@ -91,6 +104,10 @@ namespace Geurts.GameForge.UserInterface.Editor
             catch (Exception error) { Issue("menu_invalid", error.Message, "Refresh the selected menu and review again."); }
             return review;
         }
+        /// <summary>Revalidates the supplied review and applies only its explicitly selected authoring changes through the shared Undo boundary.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <param name="review">Previously inspected changes and fingerprint, checked again before any commit.</param>
+        /// <returns>The ForgeAuthoringResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ForgeAuthoringResult Commit(ForgeSettingsMenuRequest request, ForgeSettingsMenuReview review)
         {
             var result = new ForgeAuthoringResult(); var fresh = Inspect(request); result.Issues.AddRange(fresh.Issues);
@@ -181,6 +198,11 @@ namespace Geurts.GameForge.UserInterface.Editor
         }
         private static void Record(Component component)
         { EditorUtility.SetDirty(component); if (PrefabUtility.IsPartOfPrefabInstance(component)) PrefabUtility.RecordPrefabInstancePropertyModifications(component); EditorSceneManager.MarkSceneDirty(component.gameObject.scene); }
+        /// <summary>Creates an isolated Settings presentation using the supplied service, selection and appearance; the caller disposes its owned view.</summary>
+        /// <param name="service">Existing registered service used by this view; creating the view does not enable its owner.</param>
+        /// <param name="selection">Caller-supplied IReadOnlyList&lt;string&gt; input selecting the selection for this operation.</param>
+        /// <param name="appearance">Caller-supplied ScriptableObject input selecting the appearance for this operation.</param>
+        /// <returns>The IForgeSettingsPreviewView result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IForgeSettingsPreviewView CreatePreview(IForgeSettingsService service, IReadOnlyList<string> selection, ScriptableObject appearance)
         {
             var eligibility = ForgeSettingsAuthoring.MenuEligibility(out _); if (eligibility != null) throw new InvalidOperationException(eligibility.ToString());

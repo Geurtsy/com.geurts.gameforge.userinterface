@@ -19,6 +19,8 @@ namespace Geurts.GameForge.UserInterface.Tests
         private ScreenNavigator _navigator;
         private float _timeScale;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnitySetUp]
         public IEnumerator SetUp()
         {
@@ -34,6 +36,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             _navigator = new ScreenNavigator(_root);
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -46,6 +50,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             yield return null;
         }
 
+        /// <summary>Asserts existing Serialized Button Operations Retain Their Meaning using isolated fixture state.</summary>
         [Test]
         public void ExistingSerializedButtonOperationsRetainTheirMeaning()
         {
@@ -63,6 +68,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             }
         }
 
+        /// <summary>Asserts settings Appearance And Resume Retain Underlying Caller While Paused using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator SettingsAppearanceAndResumeRetainUnderlyingCallerWhilePaused()
         {
@@ -104,6 +111,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(Time.timeScale, Is.Zero);
         }
 
+        /// <summary>Asserts return To Main Requires Its Target And Replaces The Whole Menu Stack using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ReturnToMainRequiresItsTargetAndReplacesTheWholeMenuStack()
         {
@@ -128,6 +137,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(returned, Is.EqualTo(1));
         }
 
+        /// <summary>Asserts quit Needs Confirmation And Retired Bindings Cannot Request Exit using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator QuitNeedsConfirmationAndRetiredBindingsCannotRequestExit()
         {
@@ -163,6 +174,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             CollectionAssert.AreEqual(new[] { "hook", "quit" }, calls);
         }
 
+        /// <summary>Asserts quit Hook That Stops Its Owner Does Not Leave An Exit Callback Running using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator QuitHookThatStopsItsOwnerDoesNotLeaveAnExitCallbackRunning()
         {

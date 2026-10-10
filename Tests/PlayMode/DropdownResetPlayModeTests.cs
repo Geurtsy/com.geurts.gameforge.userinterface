@@ -22,6 +22,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         private UiAppearanceService _appearance;
 
         /// <summary>Creates an owned runtime panel and navigator without opening an Editor window.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnitySetUp]
         public IEnumerator SetUp()
         {
@@ -35,6 +36,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Releases the owned view callbacks, theme service and Unity objects.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -45,6 +47,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Reordering changes real generated children while dropdowns remain focusable.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ReorderedChildrenAndDropdownFocusFollowAuthoredConfiguration()
         {
@@ -62,6 +65,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Reset remains silent and view-local after detach and source-authoring changes.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ResetUsesCapturedLocalDefaultsAndLeavesOtherViewsChannelsAndHooksUntouched()
         {
@@ -98,6 +102,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Dropdowns share valid user values while invalid external hydration never mutates the channel.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator SharedDropdownHydrationAndUserChangesSynchronizeOnceWithoutChangingUnknownValues()
         {
@@ -124,6 +129,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Reattaching a released tree cannot revive either control bindings or Reset.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ReleasedViewCannotSubmitDropdownChangesOrResetWhenReattached()
         {
@@ -142,6 +148,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Theme changes reach native text without replacing the view's values or focus.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator SharedThemeRefreshUpdatesTextRolesWithoutChangingLocalValuesOrFocus()
         {

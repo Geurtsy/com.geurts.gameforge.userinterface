@@ -23,7 +23,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         private VisualElement _authoringView, _guidanceView, _draftControls, _results;
         private bool _lifetimeEnded;
         private IVisualElementScheduledItem _tabRefresh;
-        [SerializeField] private int _activeTab;
+        [Tooltip("Serialized active tab used by User Interface Window. Retain existing authored identities when changing related settings.")] [SerializeField] private int _activeTab;
         private BrickRegistry _registry;
         private UiCreationDraftView _draftView;
         private VisualElement _draftArea;

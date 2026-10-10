@@ -18,6 +18,7 @@ namespace Geurts.GameForge.UserInterface
         private Action<float> _callback;
         private uint _subscriptionVersion;
         /// <summary>Connects a channel, replacing only this component's previous subscription. Editor callers own scene/prefab persistence.</summary>
+        /// <param name="value">The UiFloatValue value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
         public void Configure(UiFloatValue value) { Unsubscribe(); _value = value; if (isActiveAndEnabled) Subscribe(); }
         private void OnEnable() { Subscribe(); }
         private void OnDisable() { Unsubscribe(); }

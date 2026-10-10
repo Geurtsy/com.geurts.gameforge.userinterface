@@ -8,6 +8,7 @@ namespace Geurts.GameForge.UserInterface
     /// <summary>Read-only source predicates. Never constructs a view, reads a session channel, invokes callbacks or changes authored data.</summary>
     public static class UiSourceRules
     {
+        /// <summary>A structured, owner-scoped UI authoring diagnosis associated with its exact inspected target.</summary>
         public sealed class Finding
         {
             public string Section { get; }
@@ -17,6 +18,8 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Collects actual menu/draft source admission failures without opening navigation or appearance.</summary>
+        /// <param name="menu">Caller-supplied MenuAsset input selecting the menu for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;Finding&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<Finding> Menu(MenuAsset menu)
         {
             if (!menu) throw new ArgumentNullException(nameof(menu));
@@ -32,6 +35,8 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Collects source-only control failures. UXML element compatibility and live navigation require explicit native operation checks.</summary>
+        /// <param name="screen">Caller-supplied ScreenAsset input selecting the screen for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;Finding&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static IReadOnlyList<Finding> Screen(ScreenAsset screen)
         {
             if (!screen) throw new ArgumentNullException(nameof(screen));
@@ -67,6 +72,8 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Retains existing preference normalization without modifying the inspected input.</summary>
+        /// <param name="value">The int value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The int result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static int NormalizeMaximumDepth(int value) => UnityEngine.Mathf.Clamp(value, 1, 128);
     }
 }

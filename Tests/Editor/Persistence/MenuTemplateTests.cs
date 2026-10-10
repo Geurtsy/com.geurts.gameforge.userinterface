@@ -27,6 +27,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         [TearDown]
         public void TearDown() { if (!string.IsNullOrEmpty(_folder)) AssetDatabase.DeleteAsset(_folder); }
 
+        /// <summary>Asserts generated Host Uses Panel Renderer With The Authored Menu And Panel using isolated fixture state.</summary>
         [Test]
         public void GeneratedHostUsesPanelRendererWithTheAuthoredMenuAndPanel()
         {
@@ -93,6 +94,8 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Invalid requests neither create assets nor rewrite the selected menu.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <param name="title">Caller-supplied string input selecting the title for this operation.</param>
         [TestCase("main", "Another main")]
         [TestCase("appearance", "Reserved")]
         [TestCase("../escape", "Invalid path")]

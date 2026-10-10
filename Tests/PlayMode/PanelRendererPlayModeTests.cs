@@ -9,6 +9,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface.Tests
 {
+    /// <summary>Exercises Panel Renderer Play Mode behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class PanelRendererPlayModeTests
     {
         private GameObject _owner;
@@ -23,6 +24,8 @@ namespace Geurts.GameForge.UserInterface.Tests
         private VisualTreeAsset _replacement;
         private int _openCalls, _closeCalls;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnitySetUp]
         public IEnumerator SetUp()
         {
@@ -50,6 +53,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_host.Navigator.CurrentView.panel, Is.Not.Null);
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -60,6 +65,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             yield return null;
         }
 
+        /// <summary>Asserts native Reload Preserves Navigation And Does Not Repeat Pause Actions using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator NativeReloadPreservesNavigationAndDoesNotRepeatPauseActions()
         {
@@ -80,6 +87,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_closeCalls, Is.EqualTo(1));
         }
 
+        /// <summary>Asserts disabling Host Removes Owned Ui And Reload Subscription using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator DisablingHostRemovesOwnedUiAndReloadSubscription()
         {
@@ -101,6 +110,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_host.Navigator.CurrentView.panel, Is.Not.Null);
         }
 
+        /// <summary>Asserts repeated Binding Does Not Duplicate Callbacks Or Owned Views using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator RepeatedBindingDoesNotDuplicateCallbacksOrOwnedViews()
         {

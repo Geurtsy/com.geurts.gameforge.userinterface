@@ -124,6 +124,8 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Returns the unique authored color role, or null when missing/ambiguous.</summary>
+        /// <param name="role">Caller-supplied UI_COLOR_ROLE input selecting the role for this operation.</param>
+        /// <returns>The UiColorRole result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public UiColorRole FindColor(UI_COLOR_ROLE role)
         {
             UiColorRole match = null;
@@ -132,6 +134,8 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Returns the unique authored font role, or null when missing/ambiguous.</summary>
+        /// <param name="role">Caller-supplied UI_FONT_ROLE input selecting the role for this operation.</param>
+        /// <returns>The UiFontRole result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public UiFontRole FindFont(UI_FONT_ROLE role)
         {
             UiFontRole match = null;
@@ -140,6 +144,7 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Reports actionable configuration problems without changing authored data.</summary>
+        /// <returns>The IReadOnlyList&lt;string&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IReadOnlyList<string> ValidateConfiguration()
         {
             var errors = new List<string>();

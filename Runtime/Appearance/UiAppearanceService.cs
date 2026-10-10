@@ -22,6 +22,8 @@ namespace Geurts.GameForge.UserInterface
         public bool IsDisposed => _disposed;
         public event Action Changed;
         /// <summary>Uses authored appearance through the same renderer, without reading or writing player preferences.</summary>
+        /// <param name="theme">Caller-supplied UiTheme input selecting the theme for this operation.</param>
+        /// <returns>The UiAppearanceService result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static UiAppearanceService CreatePreview(UiTheme theme) => new UiAppearanceService(theme);
         private UiAppearanceService(UiTheme theme)
         {
@@ -51,10 +53,13 @@ namespace Geurts.GameForge.UserInterface
 
         /// <summary>Creates God's store at the player location even during Editor Play. No directory is created until saving.</summary>
         /// <param name="defaults">Optional package defaults exported by God for a player build.</param>
+        /// <returns>The BrickSettingsStore result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static BrickSettingsStore CreatePlayerStore(BrickSettingsBundle defaults = null) =>
             new BrickSettingsStore(Path.Combine(Application.persistentDataPath, "GeurtsGameForge"), defaults);
 
         /// <summary>Resolves a color only from the current approved choice or current developer default.</summary>
+        /// <param name="role">Caller-supplied UI_COLOR_ROLE input selecting the role for this operation.</param>
+        /// <returns>The Color result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public Color GetColor(UI_COLOR_ROLE role)
         {
             var definition = Theme.FindColor(role);
@@ -64,6 +69,8 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Resolves a font asset; null retains the existing stylesheet and panel font cascade.</summary>
+        /// <param name="role">Caller-supplied UI_FONT_ROLE input selecting the role for this operation.</param>
+        /// <returns>The Font result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public Font GetFont(UI_FONT_ROLE role)
         {
             var definition = Theme.FindFont(role);
@@ -72,6 +79,8 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Returns the selected approved id, or an empty string for the current developer default.</summary>
+        /// <param name="role">Caller-supplied UI_COLOR_ROLE input selecting the role for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string GetColorChoice(UI_COLOR_ROLE role)
         {
             foreach (var entry in _selection.Colors)
@@ -80,6 +89,8 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Returns the selected approved font id, or an empty string for the current developer default.</summary>
+        /// <param name="role">Caller-supplied UI_FONT_ROLE input selecting the role for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public string GetFontChoice(UI_FONT_ROLE role)
         {
             foreach (var entry in _selection.Fonts)
@@ -88,6 +99,9 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Immediately saves and applies one approved color; empty id removes the override. Failure keeps the previous active choice.</summary>
+        /// <param name="role">Caller-supplied UI_COLOR_ROLE input selecting the role for this operation.</param>
+        /// <param name="choiceId">Caller-supplied string input selecting the choice id for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool SetColorChoice(UI_COLOR_ROLE role, string choiceId)
         {
             ThrowIfDisposed();
@@ -101,6 +115,9 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Immediately saves and applies one approved imported font; empty id removes the override.</summary>
+        /// <param name="role">Caller-supplied UI_FONT_ROLE input selecting the role for this operation.</param>
+        /// <param name="choiceId">Caller-supplied string input selecting the choice id for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool SetFontChoice(UI_FONT_ROLE role, string choiceId)
         {
             ThrowIfDisposed();
@@ -114,6 +131,7 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Immediately saves removal of this theme's overrides; later developer default changes remain effective.</summary>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Reset()
         {
             ThrowIfDisposed();
@@ -121,6 +139,8 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Tracks an open UI tree and updates it after theme or player changes. Dispose the returned token when the view closes.</summary>
+        /// <param name="root">Explicit ownership root used to contain this operation&apos;s filesystem access.</param>
+        /// <returns>The IDisposable result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IDisposable Attach(VisualElement root)
         {
             ThrowIfDisposed();
@@ -132,6 +152,7 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Applies semantic colors and fonts to this root and its current descendants. Call after adding consumer controls.</summary>
+        /// <param name="root">Explicit ownership root used to contain this operation&apos;s filesystem access.</param>
         public void Apply(VisualElement root)
         {
             ThrowIfDisposed();

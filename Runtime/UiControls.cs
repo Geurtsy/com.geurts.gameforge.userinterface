@@ -11,6 +11,7 @@ namespace Geurts.GameForge.UserInterface
         /// <param name="field">Consumer-owned control.</param>
         /// <param name="action">Explicit user edit callback.</param>
         /// <returns>Owned idempotent subscription.</returns>
+        /// <typeparam name="T">Type of the owned value or target required by this operation.</typeparam>
         public static IDisposable BindValue<T>(BaseField<T> field, Action<T> action)
         {
             if (field == null) throw new ArgumentNullException(nameof(field));

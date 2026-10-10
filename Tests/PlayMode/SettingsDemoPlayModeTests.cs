@@ -31,6 +31,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         private int _quality;
 
         /// <summary>Clones the shipped editable UXML and records global and authored state before interaction.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnitySetUp]
         public IEnumerator SetUp()
         {
@@ -62,6 +63,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Releases only owned panel, theme and temporary test preferences.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -80,6 +82,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Every native control updates a visible demo value without changing real settings or preferences.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator EveryControlUpdatesVisibleLocalValuesOnly()
         {
@@ -107,6 +110,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>The real Reset button restores captured authored defaults and leaves another clone independent.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ResetRestoresAuthoredDefaultsAndOnlyItsOwnDemo()
         {
@@ -140,6 +144,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Detaching removes callbacks; repeated initialization and reattachment never recapture edited values as defaults.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator DetachedDemoStopsCallbacksAndReattachmentKeepsOriginalDefaults()
         {
@@ -166,6 +171,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Shared appearance refreshes the existing demo while retaining its local control values.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator SharedThemeRefreshPreservesEditedDemoValues()
         {

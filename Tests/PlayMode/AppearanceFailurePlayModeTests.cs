@@ -14,6 +14,7 @@ namespace Geurts.GameForge.UserInterface.Tests
     public sealed class AppearanceFailurePlayModeTests
     {
         /// <summary>A failed save restores the previous choice and visible dropdown value on an attached runtime panel.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator SaveFailureKeepsPreviousActiveChoiceAndDropdownValue()
         {

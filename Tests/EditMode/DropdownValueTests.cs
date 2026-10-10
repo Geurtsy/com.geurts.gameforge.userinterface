@@ -7,9 +7,11 @@ using UnityEngine.Events;
 
 namespace Geurts.GameForge.UserInterface.Tests
 {
+    /// <summary>Exercises Dropdown Value behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class DropdownValueTests
     {
         /// <summary>Invalid authoring fails before an incomplete dropdown view can be used.</summary>
+        /// <param name="kind">Caller-supplied int input selecting the kind for this operation.</param>
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]
@@ -55,6 +57,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Failed construction and native-object destruction release the owned managed subscription.</summary>
+        /// <param name="destroyChannel">Caller-supplied bool input selecting the destroy channel for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void FactoryFailureAndDestroyedChannelReleaseOwnedSubscriptions(bool destroyChannel)

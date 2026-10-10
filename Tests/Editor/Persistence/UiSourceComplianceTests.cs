@@ -15,12 +15,15 @@ using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.UserInterface.Tests
 {
+    /// <summary>Exercises Ui Source Compliance behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class UiSourceComplianceTests
     {
         private const BindingFlags PrivateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
         private static object Field(object owner, string name) => owner.GetType().GetField(name, PrivateInstance).GetValue(owner);
         private static void Invoke(object owner, string name, params object[] arguments) => owner.GetType().GetMethod(name, PrivateInstance).Invoke(owner, arguments);
 
+        /// <summary>Asserts native Object Change Refreshes Hidden Draft Actions And Inactive Tab Without Polling using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator NativeObjectChangeRefreshesHiddenDraftActionsAndInactiveTabWithoutPolling()
         {
@@ -66,6 +69,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { window.Close(); draft.Dispose(); }
         }
 
+        /// <summary>Asserts window Retains Draft Values And Pinned Actions Across Tabs And Rebuild using isolated fixture state.</summary>
         [Test]
         public void WindowRetainsDraftValuesAndPinnedActionsAcrossTabsAndRebuild()
         {
@@ -98,6 +102,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(!primary, Is.True);
         }
 
+        /// <summary>Asserts closed Draft Findings And Inactive Tab Reflect Only The Invalid Owner using isolated fixture state.</summary>
         [Test]
         public void ClosedDraftFindingsAndInactiveTabReflectOnlyTheInvalidOwner()
         {
@@ -126,6 +131,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { Object.DestroyImmediate(window); draft.Dispose(); }
         }
 
+        /// <summary>Asserts embedded Window Suppression Survives Rebuild And Late Gui Does Not Reacquire using isolated fixture state.</summary>
         [Test]
         public void EmbeddedWindowSuppressionSurvivesRebuildAndLateGuiDoesNotReacquire()
         {
@@ -144,6 +150,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { Object.DestroyImmediate(window); }
         }
 
+        /// <summary>Asserts template Generated Names Match Registered Kinds And Stable Navigation Ids using isolated fixture state.</summary>
         [Test]
         public void TemplateGeneratedNamesMatchRegisteredKindsAndStableNavigationIds()
         {
@@ -160,6 +167,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             }
         }
 
+        /// <summary>Asserts source Control Failures Match Actual Runtime Admission And Retain Values using isolated fixture state.</summary>
         [Test]
         public void SourceControlFailuresMatchActualRuntimeAdmissionAndRetainValues()
         {
@@ -190,6 +198,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { Object.DestroyImmediate(screen); }
         }
 
+        /// <summary>Asserts collapsed Selection Cache Includes Independent Sources And Explicit Operation Evidence using isolated fixture state.</summary>
         [Test]
         public void CollapsedSelectionCacheIncludesIndependentSourcesAndExplicitOperationEvidence()
         {
@@ -214,6 +223,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { Object.DestroyImmediate(first); Object.DestroyImmediate(second); }
         }
 
+        /// <summary>Asserts actual God Preference Provider Finds Invalid Depth Without Normalizing Inspection using isolated fixture state.</summary>
         [Test]
         public void ActualGodPreferenceProviderFindsInvalidDepthWithoutNormalizingInspection()
         {
@@ -226,6 +236,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(ForgeSettingsValidationRegistry.Evaluate(preferences, "UI preferences").Findings, Is.Empty);
         }
 
+        /// <summary>Asserts draft Preflight Does Not Initialize Referenced Live Channel Or Create Files using isolated fixture state.</summary>
         [Test]
         public void DraftPreflightDoesNotInitializeReferencedLiveChannelOrCreateFiles()
         {
@@ -256,6 +267,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { AssetDatabase.DeleteAsset(sourceFolder); if (channel) Object.DestroyImmediate(channel); }
         }
 
+        /// <summary>Asserts explicit Layout Admission Rejects Native Type Mismatch Before Writing And Without Binding Channels using isolated fixture state.</summary>
         [Test]
         public void ExplicitLayoutAdmissionRejectsNativeTypeMismatchBeforeWritingAndWithoutBindingChannels()
         {

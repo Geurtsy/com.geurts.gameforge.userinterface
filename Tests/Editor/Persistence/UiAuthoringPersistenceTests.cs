@@ -164,6 +164,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Confirms exact-asset saving leaves ordinary Unity Undo and Redo functional.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator UndoAndRedoRemainAvailableAfterExactAssetSave()
         {
@@ -182,10 +183,12 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>An Undo must not persist pre-existing dirty data in a different inspected authoring source.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator UndoLeavesPreviouslyDirtyInspectedSourceUntouched() => UndoPreservesOtherInspectedSources(false);
 
         /// <summary>Unrelated dirty data remains untouched even when written after the Inspector begins tracking it.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator UndoLeavesSourceDirtiedAfterInspectorTrackingUntouched() => UndoPreservesOtherInspectedSources(true);
 

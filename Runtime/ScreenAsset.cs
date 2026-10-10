@@ -56,10 +56,21 @@ namespace Geurts.GameForge.UserInterface
         public UiControlBinding[] Controls => _buttons == null ? Array.Empty<UiControlBinding>() : (UiControlBinding[])_buttons.Clone();
 
         /// <summary>Changes the shared authoring layout. Editor callers own Undo and persistence.</summary>
+        /// <param name="title">Caller-supplied string input selecting the title for this operation.</param>
+        /// <param name="description">Caller-supplied string input selecting the description for this operation.</param>
+        /// <param name="width">Caller-supplied float input selecting the width for this operation.</param>
+        /// <param name="alignment">Caller-supplied UI_MENU_ALIGNMENT input selecting the alignment for this operation.</param>
+        /// <param name="horizontalButtons">Caller-supplied bool input selecting the horizontal buttons for this operation.</param>
         public void ConfigurePresentation(string title, string description, float width = 460, UI_MENU_ALIGNMENT alignment = UI_MENU_ALIGNMENT.CENTER, bool horizontalButtons = false)
         { _title = title; _description = description; _width = width; _alignment = alignment; _horizontalButtons = horizontalButtons; }
 
         /// <summary>Configures a new asset. Editor callers own Undo and asset persistence.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <param name="layout">Caller-supplied VisualTreeAsset input selecting the layout for this operation.</param>
+        /// <param name="style">Caller-supplied StyleSheet input selecting the style for this operation.</param>
+        /// <param name="initialFocus">Caller-supplied string input selecting the initial focus for this operation.</param>
+        /// <param name="dismissible">Caller-supplied bool input selecting the dismissible for this operation.</param>
+        /// <param name="buttons">Caller-supplied UiButtonBinding[] input selecting the buttons for this operation.</param>
         public void Configure(string id, VisualTreeAsset layout, StyleSheet style, string initialFocus, bool dismissible, UiButtonBinding[] buttons)
             => ConfigureControls(id, layout, style, initialFocus, dismissible, buttons);
 
@@ -79,6 +90,9 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Creates a definition with no-code bindings and per-view cleanup.</summary>
+        /// <param name="navigator">Caller-supplied ScreenNavigator input selecting the navigator for this operation.</param>
+        /// <param name="appearance">Caller-supplied UiAppearanceService input selecting the appearance for this operation.</param>
+        /// <returns>The ScreenDefinition result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public ScreenDefinition ToDefinition(ScreenNavigator navigator = null, UiAppearanceService appearance = null)
             => ToDefinition(navigator, appearance, Application.Quit);
 
@@ -279,6 +293,8 @@ namespace Geurts.GameForge.UserInterface
             => element as T ?? throw new InvalidOperationException("Control " + binding.ElementName + " must be a " + typeof(T).Name + ", but the UXML contains " + element.GetType().Name + ".");
 
         /// <summary>Checks an explicitly created native layout tree without reading channels, subscribing callbacks or constructing runtime navigation. Creating the tree remains an explicit operation.</summary>
+        /// <param name="view">Caller-supplied VisualElement input selecting the view for this operation.</param>
+        /// <returns>The IReadOnlyList&lt;string&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public IReadOnlyList<string> ValidateLayoutTree(VisualElement view)
         {
             if (view == null) throw new ArgumentNullException(nameof(view));

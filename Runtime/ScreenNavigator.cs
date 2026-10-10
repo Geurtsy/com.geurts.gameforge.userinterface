@@ -44,6 +44,8 @@ namespace Geurts.GameForge.UserInterface
         public int PopupCount => _popups.Count;
 
         /// <summary>Whether a screen or popup identity is present, including hidden history.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Contains(string id)
         {
             foreach (var entry in _screens) if (entry.Definition.Id == id) return true;

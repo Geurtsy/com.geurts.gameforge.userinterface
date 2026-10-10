@@ -6,11 +6,13 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface.Tests
 {
+    /// <summary>Exercises Navigator behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class NavigatorTests
     {
         private VisualElement _container;
         private ScreenNavigator _navigator;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -18,9 +20,11 @@ namespace Geurts.GameForge.UserInterface.Tests
             _navigator = new ScreenNavigator(_container, 3);
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown]
         public void TearDown() { _navigator.Dispose(); }
 
+        /// <summary>Asserts native Tree Release Still Releases Every Consumer Binding Exactly Once using isolated fixture state.</summary>
         [Test]
         public void NativeTreeReleaseStillReleasesEveryConsumerBindingExactlyOnce()
         {
@@ -38,6 +42,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_navigator.ScreenCount + _navigator.PopupCount, Is.Zero);
         }
 
+        /// <summary>Asserts screens Preserve History And Popup Keeps Underlying View Visible using isolated fixture state.</summary>
         [Test]
         public void ScreensPreserveHistoryAndPopupKeepsUnderlyingViewVisible()
         {
@@ -61,6 +66,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(main.parent.style.display.value, Is.EqualTo(DisplayStyle.Flex));
         }
 
+        /// <summary>Asserts nondismissible Popup Blocks Back But Programmatic Close Works using isolated fixture state.</summary>
         [Test]
         public void NondismissiblePopupBlocksBackButProgrammaticCloseWorks()
         {
@@ -78,6 +84,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_navigator.Close(), Is.False);
         }
 
+        /// <summary>Asserts depth And Unknown Identity Do Not Invoke Factory Or Change State using isolated fixture state.</summary>
         [Test]
         public void DepthAndUnknownIdentityDoNotInvokeFactoryOrChangeState()
         {
@@ -94,6 +101,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_navigator.PopupCount, Is.EqualTo(2));
         }
 
+        /// <summary>Asserts factory Failure And Invalid Trees Leave Current View Intact using isolated fixture state.</summary>
         [Test]
         public void FactoryFailureAndInvalidTreesLeaveCurrentViewIntact()
         {
@@ -117,6 +125,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(externalChild.parent, Is.SameAs(external));
         }
 
+        /// <summary>Asserts reentrant Factory Is Rejected Before Any Stack Change using isolated fixture state.</summary>
         [Test]
         public void ReentrantFactoryIsRejectedBeforeAnyStackChange()
         {
@@ -128,6 +137,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_navigator.ScreenCount, Is.EqualTo(1));
         }
 
+        /// <summary>Asserts changed Failure Leaves Committed State And Does Not Skip Other Subscribers using isolated fixture state.</summary>
         [Test]
         public void ChangedFailureLeavesCommittedStateAndDoesNotSkipOtherSubscribers()
         {
@@ -144,6 +154,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_navigator.Close(), Is.True);
         }
 
+        /// <summary>Asserts clear Releases Every View Once Even When One Release Throws using isolated fixture state.</summary>
         [Test]
         public void ClearReleasesEveryViewOnceEvenWhenOneReleaseThrows()
         {
@@ -165,6 +176,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(released.Count, Is.EqualTo(3));
         }
 
+        /// <summary>Asserts close Releases Bindings Before Next Opening using isolated fixture state.</summary>
         [Test]
         public void CloseReleasesBindingsBeforeNextOpening()
         {
@@ -178,6 +190,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(releases, Is.EqualTo(2));
         }
 
+        /// <summary>Asserts dispose From Changed Stops Later Callbacks And Removes Only Owned Tree using isolated fixture state.</summary>
         [Test]
         public void DisposeFromChangedStopsLaterCallbacksAndRemovesOnlyOwnedTree()
         {
@@ -198,6 +211,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             _navigator.Dispose();
         }
 
+        /// <summary>Asserts dispose Still Removes Owned Tree When Release Fails using isolated fixture state.</summary>
         [Test]
         public void DisposeStillRemovesOwnedTreeWhenReleaseFails()
         {
@@ -209,6 +223,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             _navigator.Dispose();
         }
 
+        /// <summary>Asserts registration Requires Unused Unique Identity And Clear Retains Definitions using isolated fixture state.</summary>
         [Test]
         public void RegistrationRequiresUnusedUniqueIdentityAndClearRetainsDefinitions()
         {
@@ -225,6 +240,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_navigator.Open("view"), Is.False);
         }
 
+        /// <summary>Asserts binding Errors Name Missing Controls Without Changing Tree using isolated fixture state.</summary>
         [Test]
         public void BindingErrorsNameMissingControlsWithoutChangingTree()
         {
@@ -236,6 +252,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(button.parent, Is.SameAs(_container));
         }
 
+        /// <summary>Asserts replace Failure Preserves Screen History Popup And Bindings using isolated fixture state.</summary>
         [Test]
         public void ReplaceFailurePreservesScreenHistoryPopupAndBindings()
         {
@@ -256,6 +273,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(releases, Is.Zero);
         }
 
+        /// <summary>Asserts replace At Depth Limit Commits New View And Releases Retired Views Once using isolated fixture state.</summary>
         [Test]
         public void ReplaceAtDepthLimitCommitsNewViewAndReleasesRetiredViewsOnce()
         {
@@ -277,6 +295,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(releases.Count, Is.EqualTo(3));
         }
 
+        /// <summary>Asserts replace Release Failure Keeps New View Usable And Cleans Other Views using isolated fixture state.</summary>
         [Test]
         public void ReplaceReleaseFailureKeepsNewViewUsableAndCleansOtherViews()
         {

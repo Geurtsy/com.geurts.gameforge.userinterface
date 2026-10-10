@@ -17,6 +17,7 @@ namespace Geurts.GameForge.UserInterface
         public UiAction Action => _action;
         public UnityEvent OnInvoke => _onInvoke;
         /// <summary>Assigns the explicit action while preserving persistent callbacks; Editor callers own Undo.</summary>
+        /// <param name="action">Caller-supplied UiAction input selecting the action for this operation.</param>
         public void Configure(UiAction action)
         { if (Application.isPlaying) throw new System.InvalidOperationException("Configure menu actions in Edit Mode."); _action = action; }
         private void OnEnable() { _subscribed = _action; if (_subscribed) _subscribed.Invoked += Invoke; }

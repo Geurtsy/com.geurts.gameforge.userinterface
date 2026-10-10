@@ -27,6 +27,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         private string _directory;
 
         /// <summary>Creates an owned runtime panel and a conflicting inherited font definition.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnitySetUp]
         public IEnumerator SetUp()
         {
@@ -54,6 +55,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Releases only test-owned assets, subscriptions, panel and temporary preferences.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -66,6 +68,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Each role must replace the inherited font definition and change actual text measurement immediately.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator FontChoicesOverrideInheritedDefinitionForEveryRole()
         {
@@ -88,6 +91,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Native nested text inherits its semantic role even when that child already defines a font.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator FontChoicesReachNestedNativeTextAndRespectRoleBoundaries()
         {
@@ -118,6 +122,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>A Body-only choice must leave null Heading and Button defaults on the panel font.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator BodyChoiceDoesNotReplaceNullHeadingOrButtonDefaults()
         {
@@ -135,6 +140,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Default selection and Reset restore current developer fonts, including null roles beside a non-null Body.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator DefaultAndResetRestoreCurrentDeveloperFontDefinitions()
         {
@@ -190,6 +196,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         private static float Measure(TextElement element) => element.MeasureTextSize(SampleText, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
     }
 
+    /// <summary>Exercises Host Refresh Play Mode behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class HostRefreshPlayModeTests
     {
         private GameObject _owner;
@@ -205,6 +212,8 @@ namespace Geurts.GameForge.UserInterface.Tests
         private EventSystem _previousEvents;
         private readonly List<EventSystem> _suspendedEvents = new List<EventSystem>();
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnitySetUp]
         public IEnumerator SetUp()
         {
@@ -244,6 +253,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_host.Navigator, Is.Not.Null, _host.Status);
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -260,6 +271,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             if (_previousEvents) EventSystem.current = _previousEvents;
         }
 
+        /// <summary>Asserts initial Focus Connects When Native Panel Handler Appears Later using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator InitialFocusConnectsWhenNativePanelHandlerAppearsLater()
         {
@@ -286,6 +299,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(events.currentSelectedGameObject, Is.SameAs(matching.gameObject));
         }
 
+        /// <summary>Asserts deferred Panel Hookup Does Not Take Existing Selection Or Survive Release using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator DeferredPanelHookupDoesNotTakeExistingSelectionOrSurviveRelease()
         {
@@ -323,6 +338,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             return null;
         }
 
+        /// <summary>Asserts source Refresh Preserves History Pause Popup And Empty Navigation using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator SourceRefreshPreservesHistoryPausePopupAndEmptyNavigation()
         {
@@ -358,6 +375,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_closeCalls, Is.EqualTo(1));
         }
 
+        /// <summary>Asserts removing Paused Source Balances Its Original Close Action Once using isolated fixture state.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator RemovingPausedSourceBalancesItsOriginalCloseActionOnce()
         {

@@ -13,7 +13,7 @@ namespace Geurts.GameForge.UserInterface
 {
     /// <summary>Brick-owned options persisted only through God's per-brick settings store.</summary>
     [Serializable]
-    public sealed class UserInterfacePreferences
+    public sealed class UserInterfacePreferences : IValidatedBrickSettings
     {
         [ForgeSection("Navigation"), BoxGroup("Navigation/Values", false), Range(1, 128), Tooltip("Maximum combined screen and popup depth per host. Applies to newly attached hosts.")]
         public int MaximumDepth = 32;
@@ -21,6 +21,10 @@ namespace Geurts.GameForge.UserInterface
         public bool LogNavigation;
         [HideInInspector, Tooltip("Player appearance overrides by stable theme identity. Runtime appearance never edits theme assets.")]
         public UiAppearancePreferences Appearance = new UiAppearancePreferences();
+        /// <summary>Checks saved navigation limits and appearance collection shape without resolving assets or repairing preferences.</summary>
+        /// <returns>An unsupported preference reason, or null for supported saved values.</returns>
+        public string ValidateSettings() => MaximumDepth < 1 || MaximumDepth > 128 ? "MaximumDepth must be from 1 to 128." :
+            Appearance?.Themes == null ? "Appearance must contain a nonnull Themes collection." : null;
     }
 
     /// <summary>God starts and stops this independently installable UI brick. Never starts another brick.</summary>
@@ -40,6 +44,7 @@ namespace Geurts.GameForge.UserInterface
         public object Settings => Preferences;
 
         /// <summary>Acquires settings and registers read-only diagnostic facts; creates no scene objects or project assets.</summary>
+        /// <param name="context">Owning lifecycle or contextual evidence supplied by the caller; unrelated ownership is preserved.</param>
         public void Start(BrickContext context)
         {
             if (_service != null) throw new InvalidOperationException("UI Foundations is already running.");
@@ -96,6 +101,8 @@ namespace Geurts.GameForge.UserInterface
         internal UserInterfaceService(UserInterfacePreferences preferences) { _preferences = preferences; }
 
         /// <summary>Gets shared appearance for this theme. Editor Play preferences remain separate from project defaults.</summary>
+        /// <param name="theme">Caller-supplied UiTheme input selecting the theme for this operation.</param>
+        /// <returns>The UiAppearanceService result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public UiAppearanceService GetAppearance(UiTheme theme)
         {
             if (IsDisposed) throw new ObjectDisposedException(nameof(UserInterfaceService));
@@ -127,6 +134,7 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Closes one owned navigator and removes its diagnostic callback. Repeated release is harmless.</summary>
+        /// <param name="navigator">Caller-supplied ScreenNavigator input selecting the navigator for this operation.</param>
         public void Release(ScreenNavigator navigator)
         {
             if (navigator == null || !_hosts.TryGetValue(navigator, out var changed)) return;
@@ -159,6 +167,7 @@ namespace Geurts.GameForge.UserInterface
     public static class UserInterfaceCommands
     {
         /// <summary>Returns read-only lifecycle information for the active God registry.</summary>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         [Command("GeurtsGameForge.UserInterface.Status", "Reports UI Foundations lifecycle and attached host count without changing game state.")]
         [ForgeCommand(FORGE_AUDIENCE.DEVELOPER), Preserve]
         public static string Status()

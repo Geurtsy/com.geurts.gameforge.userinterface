@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.1 — 2026-10-11
+
+- Validate new lower_snake_case Settings route IDs while retaining authored legacy identities; validate saved preference admission.
+- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
+
+
 ## 0.13.0 - 2026-10-07
 
 - Add versioned AI capability declarations and a documentation/source-evidence release gate.

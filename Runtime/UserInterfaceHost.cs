@@ -46,6 +46,7 @@ namespace Geurts.GameForge.UserInterface
         public event Action Released;
 
         /// <summary>Assigns a source menu before enabling a host; never writes asset or scene files.</summary>
+        /// <param name="menu">Caller-supplied MenuAsset input selecting the menu for this operation.</param>
         public void Configure(MenuAsset menu) { _menu = menu; if (Application.isPlaying && isActiveAndEnabled) RefreshMenu(); }
 
         private void OnEnable()
@@ -307,12 +308,18 @@ namespace Geurts.GameForge.UserInterface
             try { action.Invoke(); } catch (Exception error) { ForgeLog.Exception(error, this, "UserInterface"); }
         }
         /// <summary>Opens a registered screen when running.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Open(string id) => Navigator != null && Navigator.Open(id);
         /// <summary>Opens a modal popup when running.</summary>
+        /// <param name="id">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool OpenPopup(string id) => Navigator != null && Navigator.OpenPopup(id);
         /// <summary>Dismisses the top dismissible view.</summary>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Back() => Navigator != null && Navigator.Back();
         /// <summary>Closes the top view including nondismissible views.</summary>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public bool Close() => Navigator != null && Navigator.Close();
         /// <summary>Opens the authored settings popup while retaining its main or pause caller.</summary>
         /// <returns>Whether the registered settings view opened.</returns>

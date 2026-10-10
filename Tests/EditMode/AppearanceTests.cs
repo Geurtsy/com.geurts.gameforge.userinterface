@@ -9,6 +9,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface.Tests
 {
+    /// <summary>Exercises Appearance behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class AppearanceTests
     {
         private string _directory;
@@ -16,6 +17,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         private UiTheme _theme;
         private UiAppearanceService _service;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -26,6 +28,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             _service = new UiAppearanceService(_theme, _store);
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
         [TearDown]
         public void TearDown()
         {
@@ -35,6 +38,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             else if (File.Exists(_directory)) File.Delete(_directory);
         }
 
+        /// <summary>Asserts choice Saves Immediately And Preserves Envelope And Developer Asset using isolated fixture state.</summary>
         [Test]
         public void ChoiceSavesImmediatelyAndPreservesEnvelopeAndDeveloperAsset()
         {
@@ -56,6 +60,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(JsonUtility.ToJson(_theme), Is.EqualTo(themeBefore));
         }
 
+        /// <summary>Asserts reset Saves Removal And Future Developer Defaults Apply using isolated fixture state.</summary>
         [Test]
         public void ResetSavesRemovalAndFutureDeveloperDefaultsApply()
         {
@@ -69,6 +74,7 @@ namespace Geurts.GameForge.UserInterface.Tests
                 Assert.That(restored.GetColor(UI_COLOR_ROLE.ACCENT), Is.EqualTo(Color.green));
         }
 
+        /// <summary>Asserts no Override Tracks Developer Changes Across Attached And New Trees using isolated fixture state.</summary>
         [Test]
         public void NoOverrideTracksDeveloperChangesAcrossAttachedAndNewTrees()
         {
@@ -86,6 +92,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(Directory.Exists(_directory), Is.False, "Developer changes must not silently write player preferences.");
         }
 
+        /// <summary>Asserts restore Rejects Removed Unknown Duplicate And Disabled Role Choices using isolated fixture state.</summary>
         [Test]
         public void RestoreRejectsRemovedUnknownDuplicateAndDisabledRoleChoices()
         {
@@ -116,6 +123,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             using (var restored = new UiAppearanceService(_theme, _store)) Assert.That(restored.GetColorChoice(UI_COLOR_ROLE.ACCENT), Is.Empty);
         }
 
+        /// <summary>Asserts revoking Permission Or Removing Option Immediately Falls Back Without Asset Mutation using isolated fixture state.</summary>
         [Test]
         public void RevokingPermissionOrRemovingOptionImmediatelyFallsBackWithoutAssetMutation()
         {
@@ -128,6 +136,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             using (var restored = new UiAppearanceService(_theme, _store)) Assert.That(restored.GetColor(UI_COLOR_ROLE.ACCENT), Is.EqualTo(Color.green));
         }
 
+        /// <summary>Asserts approved Font Saves Only Its Id And Removed Asset Falls Back using isolated fixture state.</summary>
         [Test]
         public void ApprovedFontSavesOnlyItsIdAndRemovedAssetFallsBack()
         {
@@ -142,6 +151,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_service.GetFont(UI_FONT_ROLE.HEADING), Is.Null);
         }
 
+        /// <summary>Asserts player Store Uses Persistent Data Rather Than Editor Project Settings using isolated fixture state.</summary>
         [Test]
         public void PlayerStoreUsesPersistentDataRatherThanEditorProjectSettings()
         {
@@ -149,6 +159,7 @@ namespace Geurts.GameForge.UserInterface.Tests
                 Is.EqualTo(Path.GetFullPath(Path.Combine(Application.persistentDataPath, "GeurtsGameForge"))));
         }
 
+        /// <summary>Asserts appearance Only Offers Approved Unique Labels And No Apply Action using isolated fixture state.</summary>
         [Test]
         public void AppearanceOnlyOffersApprovedUniqueLabelsAndNoApplyAction()
         {
@@ -161,6 +172,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             }
         }
 
+        /// <summary>Asserts duplicate Display Labels Cannot Select An Ambiguous Choice using isolated fixture state.</summary>
         [Test]
         public void DuplicateDisplayLabelsCannotSelectAnAmbiguousChoice()
         {
@@ -172,6 +184,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_service.GetColor(UI_COLOR_ROLE.ACCENT), Is.EqualTo(Color.blue));
         }
 
+        /// <summary>Asserts native Dropdown Surface And Glyphs Track Theme Without Overriding Item States using isolated fixture state.</summary>
         [Test]
         public void NativeDropdownSurfaceAndGlyphsTrackThemeWithoutOverridingItemStates()
         {

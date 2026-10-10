@@ -84,6 +84,7 @@ namespace Geurts.GameForge.UserInterface.Tests
 #endif
         }
         /// <summary>Closing a display popup returns conservative cancellation and releases its registration.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task DisplayDismissalNeverMeansKeep()
         {
             var window = ScriptableObject.CreateInstance<SettingsBindingTestWindow>(); window.Show();
@@ -101,6 +102,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { window.Close(); }
         }
         /// <summary>A detached UI tree cannot authorize a real display change or consume a presentation request.</summary>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         [Test] public async Task DetachedPresenterIsNotReady()
         {
             using (var navigator = new ScreenNavigator(new VisualElement()))

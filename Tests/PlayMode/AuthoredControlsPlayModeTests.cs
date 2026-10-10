@@ -23,6 +23,8 @@ namespace Geurts.GameForge.UserInterface.Tests
         private UiBoolValue _toggleValue;
         private UiFloatValue _sliderValue;
 
+        /// <summary>Creates isolated fixture inputs and captures state needed for restoration after this test.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnitySetUp]
         public IEnumerator SetUp()
         {
@@ -37,6 +39,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             _sliderValue = Asset<UiFloatValue>(); _sliderValue.ConfigureDefault(.65f);
         }
 
+        /// <summary>Restores retained fixture state and removes only resources created by this test.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -49,6 +53,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Headings share the ordered list but never become keyboard controls or invoke actions.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator MixedRowsKeepOrderAndHeadingsStayNoninteractive()
         {
@@ -72,6 +77,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Opening and external hydration update visible values without applying settings or emitting user changes.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator HydrationAndReopeningReadCurrentValuesWithoutSubmitting()
         {
@@ -94,6 +100,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Two simultaneously bound views synchronize through one channel and submit only once per user change.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator UserChangesSynchronizeOtherViewsAndDeliverTypedValuesOnce()
         {
@@ -114,6 +121,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Range limits constrain presentation without changing external state merely because a menu opens.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator OutOfRangeExternalValueClampsDisplayWithoutChangingChannel()
         {
@@ -131,6 +139,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Retired views release both directions of binding even if their tree is later attached elsewhere.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator ClosedViewCannotSubmitOrReceiveChannelUpdates()
         {
@@ -147,6 +156,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Scene connections receive dynamic payloads, ignore hydration and unsubscribe across disable/enable.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest]
         public IEnumerator SceneListenersUseTypedUnityEventsWithoutDuplicateSubscriptions()
         {

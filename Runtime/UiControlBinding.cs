@@ -68,6 +68,8 @@ namespace Geurts.GameForge.UserInterface
         private bool ValidChoices(string[] values) => !IsDropdown || HasValidDropdownChoices(values);
         private bool ValidDropdownDefault(string value) => !UsesDropdownDefault || HasValidDropdownDefault(value, DropdownChoices);
         /// <summary>Pure shared choice validation; never reads session values or installs bindings.</summary>
+        /// <param name="values">Caller-supplied string[] input selecting the values for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool HasValidDropdownChoices(string[] values)
         {
             if (values == null || values.Length == 0) return false;
@@ -76,10 +78,20 @@ namespace Geurts.GameForge.UserInterface
             return true;
         }
         /// <summary>Pure shared finite-limit admission used by runtime construction and authoring.</summary>
+        /// <param name="minimum">Caller-supplied float input selecting the minimum for this operation.</param>
+        /// <param name="maximum">Caller-supplied float input selecting the maximum for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool HasValidSliderLimits(float minimum, float maximum) => UiFloatValue.IsFinite(minimum) && UiFloatValue.IsFinite(maximum) && minimum < maximum;
         /// <summary>Pure shared view-local slider default admission.</summary>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <param name="minimum">Caller-supplied float input selecting the minimum for this operation.</param>
+        /// <param name="maximum">Caller-supplied float input selecting the maximum for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool HasValidSliderDefault(float value, float minimum, float maximum) => UiFloatValue.IsFinite(value) && value >= minimum && value <= maximum;
         /// <summary>Pure shared view-local dropdown default admission.</summary>
+        /// <param name="value">The string value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <param name="choices">Caller-supplied string[] input selecting the choices for this operation.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool HasValidDropdownDefault(string value, string[] choices) => choices != null && Array.IndexOf(choices, value) >= 0;
     }
 }

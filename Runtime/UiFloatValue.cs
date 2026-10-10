@@ -44,6 +44,8 @@ namespace Geurts.GameForge.UserInterface
         /// <summary>Restores the finite authored default and synchronizes controls without user-change callbacks.</summary>
         public void ResetValue() { Ensure(); _state.Set(_defaultValue, false); }
         /// <summary>Pure finite-value predicate used by authoring and the existing runtime contract.</summary>
+        /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         private static void RequireFinite(float value)
         { if (!IsFinite(value)) throw new ArgumentOutOfRangeException(nameof(value), "UI float values must be finite."); }

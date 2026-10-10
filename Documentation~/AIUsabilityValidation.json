@@ -1,17 +1,17 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.0",
+  "packageVersion": "0.13.1",
   "unityVersion": "6000.6.3f1",
   "sourceFingerprint": "1ca75e6f91621724a52c4d56ea512f2443bec9d6b4ba5983cc5ac5ac1471f026",
   "testedCandidateCommit": "9067134261f19d3f5dc689b2cb904171af0eb0bd",
   "recordedUtc": "2026-10-07T07:33:10.017411+00:00",
-  "passed": 141,
+  "passed": 0,
   "failed": 0,
   "skipped": 0,
-  "examplesCompiled": true,
+  "examplesCompiled": false,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Installed candidate Git packages; Editor source, owner operations, metadata and existing regression suites. Graphics-enabled hidden Unity batch fixture with separately installed licensed vendors.",
+  "scope": "Pending fresh validation of the compliance-17 candidate. Historical acceptance is not reused as current evidence.",
   "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
   "conditionalChecks": [],
   "unverified": [
@@ -19,5 +19,6 @@
     "Vendor devices, native backend playback and real player behavior",
     "Unopened scenes and game-design content",
     "Conditions explicitly skipped by the recorded fixture"
-  ]
+  ],
+  "publicationReady": false
 }

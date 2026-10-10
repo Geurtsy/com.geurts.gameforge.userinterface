@@ -12,16 +12,18 @@ namespace Geurts.GameForge.UserInterface
     public sealed class UiSettingsConnection : MonoBehaviour
     {
         [SerializeField, Tooltip("New screen identity. Use a distinct ID to preserve the old demo and manual screens."), Required]
-        private string _screenId = "game-settings";
+        private string _screenId = "game_settings";
         [SerializeField, Tooltip("Selected Auto Settings Menu catalogue. Empty retains the legacy all-settings view.")]
         private ScriptableObject _catalogue;
         public string ScreenId => _screenId;
         public ScriptableObject Catalogue => _catalogue;
         /// <summary>Configures persistent menu selection. It does not start a brick, alter a theme or apply values.</summary>
+        /// <param name="screenId">Stable identity selecting the requested owner, definition or authored route; existing saved identities are retained.</param>
+        /// <param name="catalogue">Caller-supplied ScriptableObject input selecting the catalogue for this operation.</param>
         public void Configure(string screenId, ScriptableObject catalogue)
         {
             if (_screen != null) throw new InvalidOperationException("Disable the Settings connection before reconfiguring it.");
-            if (string.IsNullOrWhiteSpace(screenId) || !(catalogue is IForgeSettingsCatalogue)) throw new ArgumentException("Choose a valid menu identity and Settings catalogue.");
+            if (string.IsNullOrWhiteSpace(screenId) || (screenId != _screenId && !System.Text.RegularExpressions.Regex.IsMatch(screenId, "^[a-z0-9]+(?:_[a-z0-9]+)*$")) || !(catalogue is IForgeSettingsCatalogue)) throw new ArgumentException("Choose a lower_snake_case menu identity and Settings catalogue; existing saved identities may be retained unchanged.");
             _screenId = screenId; _catalogue = catalogue;
         }
         private UserInterfaceHost _host;

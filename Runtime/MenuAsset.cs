@@ -34,6 +34,10 @@ namespace Geurts.GameForge.UserInterface
         public UiAction PauseClosed => _pauseClosed;
 
         /// <summary>Configures a new menu. Editor callers own Undo and asset persistence.</summary>
+        /// <param name="theme">Caller-supplied UiTheme input selecting the theme for this operation.</param>
+        /// <param name="screens">Caller-supplied ScreenAsset[] input selecting the screens for this operation.</param>
+        /// <param name="initialScreenId">Caller-supplied string input selecting the initial screen id for this operation.</param>
+        /// <param name="pauseScreenId">Caller-supplied string input selecting the pause screen id for this operation.</param>
         public void Configure(UiTheme theme, ScreenAsset[] screens, string initialScreenId, string pauseScreenId = "pause")
         {
             _theme = theme;
@@ -42,8 +46,11 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Assigns game-owned pause notifications without selecting a simulation policy.</summary>
+        /// <param name="opened">Caller-supplied UiAction input selecting the opened for this operation.</param>
+        /// <param name="closed">Caller-supplied UiAction input selecting the closed for this operation.</param>
         public void ConfigurePauseActions(UiAction opened, UiAction closed) { _pauseOpened = opened; _pauseClosed = closed; }
         /// <summary>Changes only this menu's selected existing theme. Editor callers own explicit review, Undo and saving.</summary>
+        /// <param name="theme">Caller-supplied UiTheme input selecting the theme for this operation.</param>
         public void ConfigureTheme(UiTheme theme) { _theme = theme; }
     }
 }

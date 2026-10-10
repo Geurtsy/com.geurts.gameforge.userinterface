@@ -7,8 +7,11 @@ using UnityEngine.Events;
 
 namespace Geurts.GameForge.UserInterface.Tests
 {
+    /// <summary>Exercises Control Value behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class ControlValueTests
     {
+        /// <summary>Asserts non Finite Channel Values Fail Without Changing Runtime Or Default using isolated fixture state.</summary>
+        /// <param name="invalid">Caller-supplied float input selecting the invalid for this operation.</param>
         [TestCase(float.NaN)]
         [TestCase(float.PositiveInfinity)]
         [TestCase(float.NegativeInfinity)]
@@ -28,6 +31,10 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { UnityEngine.Object.DestroyImmediate(value); }
         }
 
+        /// <summary>Asserts invalid Authored Slider Rejects View using isolated fixture state.</summary>
+        /// <param name="minimum">Caller-supplied float input selecting the minimum for this operation.</param>
+        /// <param name="maximum">Caller-supplied float input selecting the maximum for this operation.</param>
+        /// <param name="initial">Caller-supplied float input selecting the initial for this operation.</param>
         [TestCase(float.NaN, 1, 0)]
         [TestCase(0, float.PositiveInfinity, 0)]
         [TestCase(1, 1, 1)]
@@ -47,6 +54,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { UnityEngine.Object.DestroyImmediate(screen); }
         }
 
+        /// <summary>Asserts existing Wrong Type Is Rejected Instead Of Generating Duplicate Name using isolated fixture state.</summary>
         [Test]
         public void ExistingWrongTypeIsRejectedInsteadOfGeneratingDuplicateName()
         {
@@ -61,6 +69,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { UnityEngine.Object.DestroyImmediate(screen); }
         }
 
+        /// <summary>Asserts failed View Creation Removes Only Its Own Channel Subscription using isolated fixture state.</summary>
+        /// <param name="duplicate">Caller-supplied bool input selecting the duplicate for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void FailedViewCreationRemovesOnlyItsOwnChannelSubscription(bool duplicate)
@@ -86,6 +96,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { UnityEngine.Object.DestroyImmediate(screen); UnityEngine.Object.DestroyImmediate(value); }
         }
 
+        /// <summary>Asserts authored Defaults Refresh Only Values Not Explicitly Set By The Game using isolated fixture state.</summary>
         [Test]
         public void AuthoredDefaultsRefreshOnlyValuesNotExplicitlySetByTheGame()
         {
@@ -105,6 +116,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { UnityEngine.Object.DestroyImmediate(value); }
         }
 
+        /// <summary>Asserts view Release Unsubscribes After The Channel Unity Object Was Destroyed using isolated fixture state.</summary>
         [Test]
         public void ViewReleaseUnsubscribesAfterTheChannelUnityObjectWasDestroyed()
         {
@@ -126,6 +138,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { UnityEngine.Object.DestroyImmediate(screen); if (value) UnityEngine.Object.DestroyImmediate(value); }
         }
 
+        /// <summary>Asserts new Play Generation Resets Retained State Before Registering New Listeners using isolated fixture state.</summary>
         [Test]
         public void NewPlayGenerationResetsRetainedStateBeforeRegisteringNewListeners()
         {
@@ -148,6 +161,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { UnityEngine.Object.DestroyImmediate(boolean); UnityEngine.Object.DestroyImmediate(number); }
         }
 
+        /// <summary>Asserts rebinding Typed Listeners During Dispatch Rejects Retired Callbacks using isolated fixture state.</summary>
+        /// <param name="sameChannel">Caller-supplied bool input selecting the same channel for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void RebindingTypedListenersDuringDispatchRejectsRetiredCallbacks(bool sameChannel)

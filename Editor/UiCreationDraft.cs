@@ -26,7 +26,7 @@ namespace Geurts.GameForge.UserInterface.Editor
     /// <summary>Owns editable temporary ScriptableObjects until explicit creation or disposal. Existing referenced assets are never owned or saved.</summary>
     public sealed class UiCreationDraft : IDisposable
     {
-        private static readonly HashSet<Object> DraftObjects = new HashSet<Object>();
+        private static readonly HashSet<Object> _draftObjects = new HashSet<Object>();
         private readonly List<UiDraftAsset> _assets = new List<UiDraftAsset>();
         private readonly Dictionary<Object, string> _copies = new Dictionary<Object, string>();
         private Func<string> _validate;
@@ -41,13 +41,13 @@ namespace Geurts.GameForge.UserInterface.Editor
         /// <summary>Identifies owned temporary assets so Inspectors show draft feedback instead of automatic-save status.</summary>
         /// <param name="asset">Object being inspected.</param>
         /// <returns>True while the object belongs to an uncreated draft.</returns>
-        public static bool IsDraft(Object asset) => asset && DraftObjects.Contains(asset) && !EditorUtility.IsPersistent(asset);
+        public static bool IsDraft(Object asset) => asset && _draftObjects.Contains(asset) && !EditorUtility.IsPersistent(asset);
 
         internal T Add<T>(T asset, string path) where T : ScriptableObject
         {
             asset.hideFlags = HideFlags.DontSave;
             _assets.Add(new UiDraftAsset(asset, path));
-            DraftObjects.Add(asset);
+            _draftObjects.Add(asset);
             return asset;
         }
 
@@ -141,7 +141,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                 EditorUtility.SetDirty(entry.Asset);
                 AssetDatabase.SaveAssetIfDirty(entry.Asset);
                 if (EditorUtility.IsDirty(entry.Asset)) throw new IOException("Could not save " + entry.Path);
-                DraftObjects.Remove(entry.Asset);
+                _draftObjects.Remove(entry.Asset);
             }
             _afterCreate?.Invoke();
             Created = true;
@@ -155,7 +155,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             _disposed = true;
             foreach (var entry in _assets)
             {
-                DraftObjects.Remove(entry.Asset);
+                _draftObjects.Remove(entry.Asset);
                 if (entry.Asset && !EditorUtility.IsPersistent(entry.Asset)) Object.DestroyImmediate(entry.Asset);
             }
         }

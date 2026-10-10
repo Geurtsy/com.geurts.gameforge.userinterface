@@ -15,6 +15,8 @@ namespace Geurts.GameForge.UserInterface.Editor
     public static class UiAuthoringRules
     {
         /// <summary>Reads the selected authored source and returns owner findings without creating native views or runtime services.</summary>
+        /// <param name="value">The Object value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult Source(Object value)
         {
             if (!value) return new ForgeAuthoringObjectResult("Missing source", FORGE_AUTHORING_STATE.UNAVAILABLE);
@@ -30,12 +32,16 @@ namespace Geurts.GameForge.UserInterface.Editor
         private static ForgeAuthoringFinding Adapt(UiSourceRules.Finding finding) => ForgeAuthoringFinding.Detailed(finding.Section, finding.Field, finding.Message, ruleId: "source_configuration", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.");
 
         /// <summary>Separately reports operation evidence so clean metadata cannot certify layout factories or callback behavior.</summary>
+        /// <param name="value">The Object value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult OperationEvidence(Object value) => new ForgeAuthoringObjectResult(value ? value.name : "Missing source", value ? FORGE_AUTHORING_STATE.NOT_CHECKED : FORGE_AUTHORING_STATE.UNAVAILABLE,
             detail: value is ScreenAsset ? "Native UXML binding, navigation and callbacks require an explicit creation/preview/player check. Metadata evaluation never builds a view or reads live channels."
                 : value is MenuAsset ? "Host, navigation, callback and input behavior require native operation acceptance."
                 : "Listening, physical input, callback wiring and runtime presentation are not certified by source metadata.");
 
         /// <summary>Reads the supplied preference values and returns owner rules; unavailable preferences remain explicit.</summary>
+        /// <param name="value">The UserInterfacePreferences value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult Preferences(UserInterfacePreferences value)
         {
             if (value == null) return new ForgeAuthoringObjectResult("UI preferences", FORGE_AUTHORING_STATE.UNAVAILABLE, detail: "Enable UI Foundations in God to make its preferences available.");
@@ -45,6 +51,8 @@ namespace Geurts.GameForge.UserInterface.Editor
         }
 
         /// <summary>Checks authored component references without instantiating views, channels or runtime callbacks.</summary>
+        /// <param name="value">The Object value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
+        /// <returns>The ForgeAuthoringObjectResult result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static ForgeAuthoringObjectResult Component(Object value)
         {
             if (!value) return new ForgeAuthoringObjectResult("Missing component", FORGE_AUTHORING_STATE.UNAVAILABLE);
@@ -80,18 +88,18 @@ namespace Geurts.GameForge.UserInterface.Editor
     [InitializeOnLoad]
     internal static class UiPreferencesValidation
     {
-        private static IDisposable registration;
-        private static UserInterfacePreferences observed;
-        private static int depth;
-        private static bool logging;
+        private static IDisposable _registration;
+        private static UserInterfacePreferences _observed;
+        private static int _depth;
+        private static bool _logging;
         static UiPreferencesValidation() { Register(); EditorApplication.update += Observe; AssemblyReloadEvents.beforeAssemblyReload += Dispose; EditorApplication.quitting += Dispose; }
-        private static void Register() { var previous = registration; registration = ForgeSettingsValidationRegistry.Register<UserInterfacePreferences>(UiAuthoringRules.Preferences); previous?.Dispose(); }
+        private static void Register() { var previous = _registration; _registration = ForgeSettingsValidationRegistry.Register<UserInterfacePreferences>(UiAuthoringRules.Preferences); previous?.Dispose(); }
         private static void Observe()
         {
             var current = (BrickHost.Current?.Find(UserInterfaceBrick.PackageId)?.Brick as UserInterfaceBrick)?.Preferences;
-            if (ReferenceEquals(current, observed) && (current == null || current.MaximumDepth == depth && current.LogNavigation == logging)) return;
-            observed = current; depth = current?.MaximumDepth ?? 0; logging = current?.LogNavigation ?? false; Register();
+            if (ReferenceEquals(current, _observed) && (current == null || current.MaximumDepth == _depth && current.LogNavigation == _logging)) return;
+            _observed = current; _depth = current?.MaximumDepth ?? 0; _logging = current?.LogNavigation ?? false; Register();
         }
-        private static void Dispose() { EditorApplication.update -= Observe; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; registration?.Dispose(); registration = null; observed = null; }
+        private static void Dispose() { EditorApplication.update -= Observe; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; _registration?.Dispose(); _registration = null; _observed = null; }
     }
 }

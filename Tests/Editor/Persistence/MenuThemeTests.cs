@@ -83,6 +83,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         }
 
         /// <summary>Unsafe filenames are rejected before any asset or folder creation.</summary>
+        /// <param name="name">Caller-supplied string input selecting the name for this operation.</param>
         [TestCase("")]
         [TestCase("   ")]
         [TestCase("Leading ")]
