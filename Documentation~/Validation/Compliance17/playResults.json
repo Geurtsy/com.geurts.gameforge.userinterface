@@ -1,0 +1,218 @@
+{
+  "kind": "play",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "dd0a924ea8bc1da525afb6f3dbe593ad1fa07638",
+  "startUtc": "2026-10-10 23:11:31Z",
+  "endUtc": "2026-10-10 23:12:04Z",
+  "wholeRunResultSha256": "51c75958fb584c3d7f641e9a7f283a4da2041578b270d74c29180b98f75c365a",
+  "passed": 41,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AppearanceFailurePlayModeTests.SaveFailureKeepsPreviousActiveChoiceAndDropdownValue",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.ClosedViewCannotSubmitOrReceiveChannelUpdates",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.HydrationAndReopeningReadCurrentValuesWithoutSubmitting",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.MixedRowsKeepOrderAndHeadingsStayNoninteractive",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.OutOfRangeExternalValueClampsDisplayWithoutChangingChannel",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.SceneListenersUseTypedUnityEventsWithoutDuplicateSubscriptions",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AuthoredControlsPlayModeTests.UserChangesSynchronizeOtherViewsAndDeliverTypedValuesOnce",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests.ExistingSerializedButtonOperationsRetainTheirMeaning",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests.QuitHookThatStopsItsOwnerDoesNotLeaveAnExitCallbackRunning",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests.QuitNeedsConfirmationAndRetiredBindingsCannotRequestExit",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests.ReturnToMainRequiresItsTargetAndReplacesTheWholeMenuStack",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.CommonMenuActionPlayModeTests.SettingsAppearanceAndResumeRetainUnderlyingCallerWhilePaused",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests.ReleasedViewCannotSubmitDropdownChangesOrResetWhenReattached",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests.ReorderedChildrenAndDropdownFocusFollowAuthoredConfiguration",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests.ResetUsesCapturedLocalDefaultsAndLeavesOtherViewsChannelsAndHooksUntouched",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests.SharedDropdownHydrationAndUserChangesSynchronizeOnceWithoutChangingUnknownValues",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownResetPlayModeTests.SharedThemeRefreshUpdatesTextRolesWithoutChangingLocalValuesOrFocus",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests.BodyChoiceDoesNotReplaceNullHeadingOrButtonDefaults",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests.DefaultAndResetRestoreCurrentDeveloperFontDefinitions",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests.FontChoicesOverrideInheritedDefinitionForEveryRole",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.FontAppearancePlayModeTests.FontChoicesReachNestedNativeTextAndRespectRoleBoundaries",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.DeferredPanelHookupDoesNotTakeExistingSelectionOrSurviveRelease",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.InitialFocusConnectsWhenNativePanelHandlerAppearsLater",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.RemovingPausedSourceBalancesItsOriginalCloseActionOnce",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.SourceRefreshPreservesHistoryPausePopupAndEmptyNavigation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.DeferredFocusCallbackCanOpenAnotherPopupWithoutLosingItsFocusWork",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.DeferredFocusCallbackCanYieldToIndependentUi",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.DisposingRestoresOutsideFocusAndReleasedBindingsCannotRun",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.InitialFocusCallbackCanReturnToTheOriginalIndependentControl",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.InitialFocusRetryDoesNotReclaimOutsideFocusAfterAUserChoiceOrDisposal",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.PausedPopupCyclesTabAndRestoresScreenFocusOnCancel",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.PopupTabHonoursExplicitOrderAndSkipsUnavailableControls",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.PopupTabTraversesCompositeSlidersAndKeepsNumericInputEditable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.ToggleAndSliderBindingsStopIndependentlyWhenDisposed",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests.DisablingHostRemovesOwnedUiAndReloadSubscription",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests.NativeReloadPreservesNavigationAndDoesNotRepeatPauseActions",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests.RepeatedBindingDoesNotDuplicateCallbacksOrOwnedViews",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests.DetachedDemoStopsCallbacksAndReattachmentKeepsOriginalDefaults",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests.EveryControlUpdatesVisibleLocalValuesOnly",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests.ResetRestoresAuthoredDefaultsAndOnlyItsOwnDemo",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.SettingsDemoPlayModeTests.SharedThemeRefreshPreservesEditedDemoValues",
+      "result": "Passed",
+      "reason": null
+    }
+  ]
+}

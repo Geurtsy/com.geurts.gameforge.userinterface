@@ -1,0 +1,708 @@
+{
+  "kind": "full",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "dd0a924ea8bc1da525afb6f3dbe593ad1fa07638",
+  "startUtc": "2026-10-10 23:10:15Z",
+  "endUtc": "2026-10-10 23:10:54Z",
+  "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+  "passed": 139,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlAuthoringTests.LegacyButtonJsonKeepsFieldsReferencesAndBehaviorAfterSaveAndClone",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlAuthoringTests.LegacyConfigureNormalizesArraysAndMixedControlsRoundTrip",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlAuthoringTests.NewControlsAndListenersUseSharedThemedInspectors",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlAuthoringTests.ValueAssetsSaveDefaultsAndCallbacksButNeverRuntimeValues",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.AdditionalScreenIsSavedAndAppendedWithoutChangingExistingScreens",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.AdditionalScreenRejectsInvalidRequestsWithoutWriting(\"main\",\"Another main\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.AdditionalScreenRejectsInvalidRequestsWithoutWriting(\"appearance\",\"Reserved\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.AdditionalScreenRejectsInvalidRequestsWithoutWriting(\"../escape\",\"Invalid path\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.AdditionalScreenRejectsInvalidRequestsWithoutWriting(\"two words\",\"Invalid id\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.AdditionalScreenRejectsInvalidRequestsWithoutWriting(\"\",\"Missing id\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.AdditionalScreenRejectsInvalidRequestsWithoutWriting(\"valid\",\"   \")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.AdditionalScreenRequiresAWritableSavedMenu",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.AdditionalScreenSupportsUndoAndRedoWithoutDeletingItsAsset",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.AdditionalScreenUsesAUniquePathWithoutReplacingExistingAssets",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.AdditionalScreenUsesTheMenuFolderWhenNoScreensFolderExists",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.ControlsExampleHasOrderedHeadingsAndTypedHooksWithoutRealSettings",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.DemoChangesAndResetPreserveAuthoredDefaults",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.DemoValuesDoNotLeakBetweenViews",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.GeneratedHostUsesPanelRendererWithTheAuthoredMenuAndPanel",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.MissingControlsReportAnErrorWithoutCapturingDefaults",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.SettingsAuthoredOrderCaptionsAndDefaultsDriveNativeControlsAfterReimport",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.SettingsUsesOrderedLocalControlsAndNoCopiedLegacyLayout",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.StandaloneSettingsCreationPreservesCustomizedExistingMenuAndRejectsOverwrite",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuTemplateTests.TemplateIncludesSettingsAndSafeCommonActions",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.CreationPreservesDirtyThemeAndUsesDistinctPreferenceIdentities",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.DuplicateNamesAreRejectedForThemesAndMenus",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"   \")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"Leading \")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"../Outside\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"Sub/Menu\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"Sub\\\\Menu\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"My.asset\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"Bad:Name\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"Bad\\nName\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"CON\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"com1\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.InvalidNamesNeverCreateAssets(\"LPT9\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.MenuRequiresASavedThemeAndBoundedName",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.NamedAssetsUseCorrectFoldersAndSurviveReimport",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.MenuThemeTests.WindowCreatesAndSelectsNamedAssetsForScreenAuthoring",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.PanelRendererUpgradeTests.ConversionPreservesConfigurationAndSupportsUndoRedo",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.PanelRendererUpgradeTests.FractionalSortingAndNestedDocumentsRemainUntouched",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.PanelRendererUpgradeTests.NewHostUsesPanelRendererAndExistingDocumentIsNotSilentlyReplaced",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiAuthoringPersistenceTests.CleanValidationDoesNotWriteOrClaimASave",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiAuthoringPersistenceTests.EmbeddedAssetFileIsNotPartiallySaved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiAuthoringPersistenceTests.ExactAssetSaveLeavesUnrelatedDirtyAssetOnDiskUnchanged",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiAuthoringPersistenceTests.ReadOnlySourceReportsUnavailableWithoutChangingFile",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiAuthoringPersistenceTests.RetryingCleanSourceAfterRestoringWriteAccessReportsReady",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiAuthoringPersistenceTests.RuntimeCloneCannotBeSavedAsAuthoring",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiAuthoringPersistenceTests.TemporaryObjectReferenceCannotBeSilentlyLostOnSave",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiAuthoringPersistenceTests.UndoAndRedoRemainAvailableAfterExactAssetSave",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiAuthoringPersistenceTests.UndoLeavesPreviouslyDirtyInspectedSourceUntouched",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiAuthoringPersistenceTests.UndoLeavesSourceDirtiedAfterInspectorTrackingUntouched",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiAuthoringPersistenceTests.WorkerValidationQueuesAndMainThreadFlushSaves",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiCreationDraftTests.CreationRechecksDestinationsAfterPreparation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiCreationDraftTests.EditedTemplateGraphPersistsWithLayoutCopiesAndPrefab",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiCreationDraftTests.InvalidDraftRemainsEditableWithoutPartialCreation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiCreationDraftTests.ScreenDraftDelaysMenuMembershipAndPreservesEditedControls",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiCreationDraftTests.SettingsDraftSavesEditedDefaults",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiCreationDraftTests.TemplatePreparationAndCancellationWriteNothing",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiCreationDraftTests.WindowClosesUnsavedDraftWithoutCreatingAssets",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.ActionOnlyConnectionSurvivesPrefabAndAssetReloadExactlyOnce",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.AnotherHostsNavigationIsNeverRemovedBySelectedRouteReplacement",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.ChangedPersistentCallbackMakesReviewStaleWithoutMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.DisabledConnectionAndCatalogueOutsideResourcesAreActionable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.ExistingLegacySettingsIdentityIsRetainedWithoutAutomaticRename",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.NewSettingsConnectionIdentityRequiresSingleSnakeCaseSeparators(\"game__settings\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.NewSettingsConnectionIdentityRequiresSingleSnakeCaseSeparators(\"game_\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.NewSettingsConnectionIdentityRequiresSingleSnakeCaseSeparators(\"_game\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.NewSettingsConnectionIdentityRequiresSingleSnakeCaseSeparators(\"game-settings\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.NewSettingsConnectionIdentityRequiresSingleSnakeCaseSeparators(\"Game_Settings\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.RoutesConflictReviewPreservesUnrelatedCallbacksAndExactRepeatIsNoOp",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSettingsMenuAuthoringTests.SavedAssetFailureRestoresExactBytesAndExistingCallbacks",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSourceComplianceTests.ActualGodPreferenceProviderFindsInvalidDepthWithoutNormalizingInspection",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSourceComplianceTests.ClosedDraftFindingsAndInactiveTabReflectOnlyTheInvalidOwner",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSourceComplianceTests.CollapsedSelectionCacheIncludesIndependentSourcesAndExplicitOperationEvidence",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSourceComplianceTests.DraftPreflightDoesNotInitializeReferencedLiveChannelOrCreateFiles",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSourceComplianceTests.EmbeddedWindowSuppressionSurvivesRebuildAndLateGuiDoesNotReacquire",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSourceComplianceTests.ExplicitLayoutAdmissionRejectsNativeTypeMismatchBeforeWritingAndWithoutBindingChannels",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSourceComplianceTests.NativeObjectChangeRefreshesHiddenDraftActionsAndInactiveTabWithoutPolling",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSourceComplianceTests.SourceControlFailuresMatchActualRuntimeAdmissionAndRetainValues",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSourceComplianceTests.TemplateGeneratedNamesMatchRegisteredKindsAndStableNavigationIds",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.UiSourceComplianceTests.WindowRetainsDraftValuesAndPinnedActionsAcrossTabsAndRebuild",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AppearanceTests.AppearanceOnlyOffersApprovedUniqueLabelsAndNoApplyAction",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AppearanceTests.ApprovedFontSavesOnlyItsIdAndRemovedAssetFallsBack",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AppearanceTests.ChoiceSavesImmediatelyAndPreservesEnvelopeAndDeveloperAsset",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AppearanceTests.DuplicateDisplayLabelsCannotSelectAnAmbiguousChoice",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AppearanceTests.NativeDropdownSurfaceAndGlyphsTrackThemeWithoutOverridingItemStates",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AppearanceTests.NoOverrideTracksDeveloperChangesAcrossAttachedAndNewTrees",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AppearanceTests.PlayerStoreUsesPersistentDataRatherThanEditorProjectSettings",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AppearanceTests.ResetSavesRemovalAndFutureDeveloperDefaultsApply",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AppearanceTests.RestoreRejectsRemovedUnknownDuplicateAndDisabledRoleChoices",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.AppearanceTests.RevokingPermissionOrRemovingOptionImmediatelyFallsBackWithoutAssetMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.AuthoredDefaultsRefreshOnlyValuesNotExplicitlySetByTheGame",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.ExistingWrongTypeIsRejectedInsteadOfGeneratingDuplicateName",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.FailedViewCreationRemovesOnlyItsOwnChannelSubscription(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.FailedViewCreationRemovesOnlyItsOwnChannelSubscription(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.InvalidAuthoredSliderRejectsView(float.NaN,1,0)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.InvalidAuthoredSliderRejectsView(0,float.PositiveInfinity,0)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.InvalidAuthoredSliderRejectsView(1,1,1)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.InvalidAuthoredSliderRejectsView(2,1,1)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.InvalidAuthoredSliderRejectsView(0,1,float.NaN)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.InvalidAuthoredSliderRejectsView(0,1,2)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.NewPlayGenerationResetsRetainedStateBeforeRegisteringNewListeners",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.NonFiniteChannelValuesFailWithoutChangingRuntimeOrDefault(float.NaN)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.NonFiniteChannelValuesFailWithoutChangingRuntimeOrDefault(float.PositiveInfinity)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.NonFiniteChannelValuesFailWithoutChangingRuntimeOrDefault(float.NegativeInfinity)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.RebindingTypedListenersDuringDispatchRejectsRetiredCallbacks(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.RebindingTypedListenersDuringDispatchRejectsRetiredCallbacks(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.ControlValueTests.ViewReleaseUnsubscribesAfterTheChannelUnityObjectWasDestroyed",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.ExistingWrongControlTypeFailsInsteadOfAddingDuplicate",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.FactoryFailureAndDestroyedChannelReleaseOwnedSubscriptions(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.FactoryFailureAndDestroyedChannelReleaseOwnedSubscriptions(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.InvalidChoicesRejectTheViewClearly(0)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.InvalidChoicesRejectTheViewClearly(1)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.InvalidChoicesRejectTheViewClearly(2)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.InvalidChoicesRejectTheViewClearly(3)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.InvalidChoicesRejectTheViewClearly(4)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.LocalDefaultMustMatchChoiceExactly",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.NewSessionResetsStringStateBeforeTheFirstSubscription",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.RebindingStringListenerRejectsCapturedOldCallbacks",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.DropdownValueTests.StringHydrationAndResetAreSilentAndNullChangesAreRejected",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.BindingErrorsNameMissingControlsWithoutChangingTree",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ChangedFailureLeavesCommittedStateAndDoesNotSkipOtherSubscribers",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ClearReleasesEveryViewOnceEvenWhenOneReleaseThrows",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.CloseReleasesBindingsBeforeNextOpening",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.DepthAndUnknownIdentityDoNotInvokeFactoryOrChangeState",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.DisposeFromChangedStopsLaterCallbacksAndRemovesOnlyOwnedTree",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.DisposeStillRemovesOwnedTreeWhenReleaseFails",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.FactoryFailureAndInvalidTreesLeaveCurrentViewIntact",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.NativeTreeReleaseStillReleasesEveryConsumerBindingExactlyOnce",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.NondismissiblePopupBlocksBackButProgrammaticCloseWorks",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ReentrantFactoryIsRejectedBeforeAnyStackChange",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.RegistrationRequiresUnusedUniqueIdentityAndClearRetainsDefinitions",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ReplaceAtDepthLimitCommitsNewViewAndReleasesRetiredViewsOnce",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ReplaceFailurePreservesScreenHistoryPopupAndBindings",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ReplaceReleaseFailureKeepsNewViewUsableAndCleansOtherViews",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ScreensPreserveHistoryAndPopupKeepsUnderlyingViewVisible",
+      "result": "Passed",
+      "reason": null
+    }
+  ]
+}
