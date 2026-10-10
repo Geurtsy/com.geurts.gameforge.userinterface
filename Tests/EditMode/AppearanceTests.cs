@@ -107,6 +107,9 @@ namespace Geurts.GameForge.UserInterface.Tests
                     new UiColorSelection { Role = (UI_COLOR_ROLE)999, ChoiceId = "approved-red" }
                 }
             });
+            Assert.Throws<System.IO.InvalidDataException>(() => _store.Save(UserInterfaceBrick.PackageId, prefs));
+            Assert.That(Directory.Exists(_directory), Is.False, "Unknown role values must fail before any file is created.");
+            prefs.Appearance.Themes[0].Colors.RemoveAt(2);
             _store.Save(UserInterfaceBrick.PackageId, prefs);
             using (var restored = new UiAppearanceService(_theme, _store))
             {
