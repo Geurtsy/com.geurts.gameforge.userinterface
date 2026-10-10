@@ -29,8 +29,12 @@ namespace Geurts.GameForge.UserInterface
 
     /// <summary>God starts and stops this independently installable UI brick. Never starts another brick.</summary>
     [Brick, Preserve]
-    public sealed class UserInterfaceBrick : IBrick, IBrickSettingsEditor
+    public sealed class UserInterfaceBrick : IBrick, IBrickSettingsEditor, IBrickSettingsValidation
     {
+        /// <summary>Checks supported saved configuration while disabled or running, without starting services or repairing stored values.</summary>
+        /// <param name="json">The complete object payload from this owner's settings envelope.</param>
+        public void ValidateSettingsJson(string json) => BrickSettingsStore.ValidateJson<UserInterfacePreferences>(json);
+
         public const string PackageId = "com.geurts.gameforge.userinterface";
         public const string PackageVersion = "0.13.0";
         private BrickContext _context;
