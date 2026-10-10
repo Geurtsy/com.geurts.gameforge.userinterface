@@ -49,6 +49,26 @@ namespace Geurts.GameForge.UserInterface.Tests
         { typeof(UiSettingsMenuAuthoring).GetField("CommitCheckpoint", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, null); if (_scene.IsValid()) EditorSceneManager.ClosePreviewScene(_scene); if (!string.IsNullOrEmpty(_folder) && AssetDatabase.IsValidFolder(_folder)) AssetDatabase.DeleteAsset(_folder); Undo.ClearAll(); }
         private ForgeSettingsMenuReview Review()
         { var result = _api.Inspect(_request); Assert.That(result.CanCommit, Is.True, string.Join("\n", result.Issues)); return result; }
+        /// <summary>Rejects ambiguous new screen identities without changing the component's retained identity or catalogue.</summary>
+        /// <param name="identity">The invalid proposed identity checked through the public connection API.</param>
+        [TestCase("game__settings")] [TestCase("game_")] [TestCase("_game")] [TestCase("game-settings")] [TestCase("Game_Settings")]
+        public void NewSettingsConnectionIdentityRequiresSingleSnakeCaseSeparators(string identity)
+        {
+            var connection = _owner.AddComponent<UiSettingsConnection>();
+            _request.ScreenId = identity;
+            Assert.That(_api.Inspect(_request).Issues.Any(issue => issue.Code == "menu_id_invalid"), Is.True);
+            Assert.Throws<ArgumentException>(() => connection.Configure(identity, _request.Catalogue));
+            Assert.That(connection.ScreenId, Is.EqualTo("game_settings")); Assert.That(connection.Catalogue, Is.Null);
+        }
+        /// <summary>Retains an existing serialized legacy identity unchanged while allowing an explicit supported new identity.</summary>
+        [Test] public void ExistingLegacySettingsIdentityIsRetainedWithoutAutomaticRename()
+        {
+            var connection = _owner.AddComponent<UiSettingsConnection>(); var serialized = new SerializedObject(connection);
+            serialized.FindProperty("_screenId").stringValue = "legacy-menu"; serialized.ApplyModifiedPropertiesWithoutUndo();
+            Assert.DoesNotThrow(() => connection.Configure("legacy-menu", _request.Catalogue));
+            Assert.That(connection.ScreenId, Is.EqualTo("legacy-menu"));
+            connection.Configure("current_menu", _request.Catalogue); Assert.That(connection.ScreenId, Is.EqualTo("current_menu"));
+        }
         private void AddLegacyRoute(UserInterfaceHost host)
         {
             UnityEventTools.AddPersistentListener(_listener.OnInvoke, host.Reconnect);
