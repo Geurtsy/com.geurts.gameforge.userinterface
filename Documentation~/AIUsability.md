@@ -15,6 +15,7 @@ After the current Commandments entry and manifest, select the row matching the t
 | Author menus and connect controls | [Read this section](Authoring.md) |
 | Connect a game menu | [Read this section](GameIntegration.md) |
 | Use host APIs and renderer compatibility | [Read this section](Integration.md#ownership) |
+| Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
 
 ## Supported operations
 
