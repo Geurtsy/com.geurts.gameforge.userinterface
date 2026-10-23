@@ -1,4 +1,8 @@
 # Changelog
+
+## 0.13.3 - 2026-10-23
+
+- Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
 ## 0.13.2 — 2026-10-11
 
 - Validate new lower_snake_case Settings route IDs while retaining authored legacy identities; validate saved preference admission.

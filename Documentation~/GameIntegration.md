@@ -4,12 +4,14 @@ Select the latest compatible released package and its exact immutable Git source
 
 ## Author a menu and connect game policy
 
-1. Use UI Foundations' no-code authoring assets and the current Getting Started guide to configure a game-owned UIDocument, host, screen/menu definitions and UiAction assets. Assign scene callbacks through UiActionListener; asset callbacks cannot retain scene references. Use lower_snake_case element and screen IDs.
-2. Keep the document in its authored scene or retained bootstrap according to the game's lifetime. Host/game policy owns destination, save and session choices. UI Foundations does not infer those choices.
+1. Follow [menu authoring](Authoring.md) to configure a game-owned PanelRenderer, host, screen/menu definitions and UiAction assets. Configure the PanelRenderer before enabling a runtime-created host; see [host ownership](Integration.md#ownership). Assign scene callbacks through UiActionListener; asset callbacks cannot retain scene references. Use lower_snake_case element and screen IDs.
+2. Keep the rendering host in its authored scene or retained bootstrap according to the game's lifetime. Host/game policy owns destination, save and session choices. UI Foundations does not infer those choices.
 3. For a custom runtime view, pass a dedicated VisualElement container and an authored UiAction to GameMenuConnection. The Continue button invokes the shared action; the connection opens gameplay_menu. A game can replace the view factory and callback with its actual policy. Use a fresh view per opening and let ScreenNavigator own its subtree.
 4. Dispose at scene/host teardown. The release delegate removes the asset callback when the view closes. Never retain closed views or remove siblings belonging to the caller.
 
 Expected result: main_menu opens, the authored action opens gameplay_menu, Back restores the menu, and cleanup removes views and callbacks. The test exercises actual UI Toolkit elements and action dispatch. Physical mouse/keyboard, focus, resolution and visual spacing acceptance remain separate checks. Missing host/action assignments fail before construction; use the package authoring validation for no-code asset errors.
+
+Existing UIDocument setups remain supported when no PanelRenderer is present. Follow the [explicit compatibility conversion](Integration.md#ownership) only when requested; do not rewrite existing scenes or prefabs automatically.
 
 ## Checked source and fixture
 
@@ -29,7 +31,7 @@ namespace Geurts.GameForge.Examples
         /// <summary>Owns the added screen subtree, leaving the supplied host's other content intact.</summary>
         public ScreenNavigator Navigator { get; }
         /// <summary>Builds a small two-screen flow. Normal game menus can use the package's no-code assets instead.</summary>
-        /// <param name="host">Dedicated container beneath a game-owned UIDocument.</param>
+        /// <param name="host">Dedicated container beneath the game-owned rendering host.</param>
         /// <param name="continueAction">Authored action asset also usable by UI bindings and scene listeners.</param>
         public GameMenuConnection(VisualElement host, UiAction continueAction)
         {
@@ -45,7 +47,7 @@ namespace Geurts.GameForge.Examples
             Navigator.Register(new ScreenDefinition("gameplay_menu", () => new Label("Game ready") { name = "gameplay_menu" }));
             if (!Navigator.Open("main_menu")) { Navigator.Dispose(); throw new InvalidOperationException("Main menu could not open."); }
         }
-        /// <summary>Releases views and action subscriptions once; it does not destroy the caller's UIDocument.</summary>
+        /// <summary>Releases views and action subscriptions once; it does not destroy the caller's rendering host.</summary>
         public void Dispose() => Navigator.Dispose();
     }
 }
@@ -57,7 +59,7 @@ The paired [recipe test](../Tools~/Examples/GameIntegrationRecipeTests.cs) is im
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.2",
+  "packageVersion": "0.13.3",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0",

@@ -10,7 +10,7 @@ namespace Geurts.GameForge.Examples
         /// <summary>Owns the added screen subtree, leaving the supplied host's other content intact.</summary>
         public ScreenNavigator Navigator { get; }
         /// <summary>Builds a small two-screen flow. Normal game menus can use the package's no-code assets instead.</summary>
-        /// <param name="host">Dedicated container beneath a game-owned UIDocument.</param>
+        /// <param name="host">Dedicated container beneath the game-owned rendering host.</param>
         /// <param name="continueAction">Authored action asset also usable by UI bindings and scene listeners.</param>
         public GameMenuConnection(VisualElement host, UiAction continueAction)
         {
@@ -26,7 +26,7 @@ namespace Geurts.GameForge.Examples
             Navigator.Register(new ScreenDefinition("gameplay_menu", () => new Label("Game ready") { name = "gameplay_menu" }));
             if (!Navigator.Open("main_menu")) { Navigator.Dispose(); throw new InvalidOperationException("Main menu could not open."); }
         }
-        /// <summary>Releases views and action subscriptions once; it does not destroy the caller's UIDocument.</summary>
+        /// <summary>Releases views and action subscriptions once; it does not destroy the caller's rendering host.</summary>
         public void Dispose() => Navigator.Dispose();
     }
 }
