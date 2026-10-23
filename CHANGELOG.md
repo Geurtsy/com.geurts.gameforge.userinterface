@@ -2,6 +2,8 @@
 
 ## 0.13.3 - 2026-10-23
 
+- Teach PanelRenderer for new menus and retain explicit UIDocument compatibility.
+
 - Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
 ## 0.13.2 — 2026-10-11
 
