@@ -9,7 +9,7 @@ namespace Geurts.GameForge.UserInterface
     public sealed class UiSettingsEmergencyInput : MonoBehaviour
     {
         [SerializeField, Tooltip("Also permit the gamepad Start button to open settings. Leave disabled when the game owns that button elsewhere.")]
-        private bool _gamepadStart;
+        private bool _gamepadStart = default;
         private InputAction _open;
         private UiSettingsConnection _connection;
         private void OnEnable()

@@ -1,34 +1,25 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.3",
-  "sourceFingerprint": "2170281e8663d15e7f2b7ec2f12cb2f0b5a63b5eb87720919c96911b62a4bbd9",
-  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# hashes",
+  "packageVersion": "0.13.4",
+  "sourceFingerprint": "e0b82012836bee83ff80dfa6eb66e206a683448a148b004b6b2c870d186ac69a",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# text hashes and sorted relative paths.",
+  "recordedUtc": "2026-11-09T13:46:56.162920+00:00",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "c86f1ddbcd372b28090da23086f9980e4416b647",
-  "testedCandidateCommit": "c86f1ddbcd372b28090da23086f9980e4416b647",
+  "candidateCommit": "e61c5dab9b375e62decf0c4b82c7722d1febdb8f",
+  "testedCandidateCommit": "e61c5dab9b375e62decf0c4b82c7722d1febdb8f",
   "sourceKind": "git",
-  "resolvedPackageHash": "c86f1ddbcd372b28090da23086f9980e4416b647",
-  "testedPackagePins": {
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2338772f7cf6232a3d40d30a8b37d23c88b6c3aa",
-    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#83a0c2f0df50b6889a8777343bac2f26e9aeba21",
-    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#788536a921fd65af691c5ddc028a55650f8ecf28",
-    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#05e5ec0ef91e7e41ee0fd7ec262a27f6231510f4",
-    "com.geurts.gameforge.steam": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#5775e713c9b71877f89caf8035d437a49fb3285f",
-    "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#300f8a17cf0ed28a4c5c0018933048231bdbdf85",
-    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d0d6d44b64e117b45e55193740402461ab482844",
-    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#fc5827bbe3f6a652029541319da12d037e5db947",
-    "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#89259ddcaf89acda424a4b888af01ec80e3ed5c7",
-    "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#2f3d6af7c694df1eaed01fc500ad077472182625",
-    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#c86f1ddbcd372b28090da23086f9980e4416b647",
-    "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#3dcefd5c1adffc73ed8a3e7e31c141a8f6f76148",
-    "com.geurts.gameforge.gitflow": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#88abe279dd95b45f4294e7b348a342fdbee74ea3"
-  },
-  "passed": 1,
-  "failed": 0,
+  "resolvedPackageHash": "e61c5dab9b375e62decf0c4b82c7722d1febdb8f",
+  "publicationReady": true,
+  "passed": 5,
+  "failed": 2,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews"
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DetachedPresenterIsNotReady",
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DismissRequestPreservesCallerUntilDecision",
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisposingSettingsBeneathAnotherPopupPreservesTheOtherOwner",
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.NativeFileDialogStructureHasCorrectWindowsSize",
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.OpenScreenTracksProviderMembershipWithoutReopening"
   ],
   "examplesCompiled": true,
   "exampleSources": [
@@ -38,44 +29,132 @@
   "integrationRecipes": [
     {
       "source": "Tools~/Examples/GameIntegrationRecipe.cs",
-      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
       "compiled": true,
-      "compiledSourceSha256": "fa76fc1fdc5138ed2363db9e0bbc54a572cb49e65135ccaf12adf4101d6d07f0",
+      "failed": 0,
+      "skipped": 0,
       "passedTests": [
         "Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews"
-      ],
-      "failed": 0,
-      "skipped": 0
+      ]
     }
   ],
-  "publicationReady": true,
-  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.13.2.json",
-  "scope": "AI reading-efficiency maintenance: all supported examples compiled; ten practical recipes, selected owner lifecycle/preservation checks and all-owner operation parity executed. Package runtime behavior is unchanged apart from version metadata.",
   "runs": [
     {
-      "file": "recipes-results.xml",
-      "sha256": "eefe7e885911adfa93abe0051f3238ded7370f52066d6b5405abfabf699e230b",
-      "passed": 51,
+      "path": "C:\\gfe68\\additional-owners2-results.xml",
+      "sha256": "743411bdff4b03fc52d2e84d1ce27852a74cbcada76ca17890c7a7de8ee2f351",
+      "total": 178,
+      "passed": 176,
       "failed": 2,
       "skipped": 0
     },
     {
-      "file": "graphics-results.xml",
-      "sha256": "46167c5cda34a00ea40f689f6ac09fed5d94b9bdb90ab180fd32e8e30d17aacb",
-      "passed": 5,
+      "path": "C:\\gfe68\\additional-owner-recipes-results.xml",
+      "sha256": "30de9b2d681f0cc41c341bf8eb3d9fc3a69614c6f4b4355faf5a27a535450d7d",
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "C:\\gfe68\\additional-test-fixes-results.xml",
+      "sha256": "f62878848d706f57f860f9ceab4e8892e665d043bb087e9b47172ee1cf368b08",
+      "total": 66,
+      "passed": 66,
       "failed": 0,
       "skipped": 0
     }
   ],
-  "resolvedFixtureFailures": {
-    "originalFailed": [
-      "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
-      "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.SharedSourceRulesAndExplicitCreationPreserveScope"
-    ],
-    "reason": "Initial headless fixture could not create a real Editor view and omitted the legacy test folder. The same unchanged cases passed with graphics and the missing disposable folder; no product assertion was changed."
+  "nativeScope": "ActualUnityEditorheadlessfunctionalregressions; allsixliteralownerexamplefilescompiled. Fullcohort184passed/2failed. TwoUISettingscasescallEditorWindow.Showandfailbecause-nographics; no desktopwindow/renderedacceptance, noGUIretryafteruserstop, noLogAssertfilter/suppressionadded.",
+  "unresolvedCases": {
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisplayDismissalNeverMeansKeep": "Unhandled log message: '[Error] No graphic device is available to initialize the view.'. Use UnityEngine.TestTools.LogAssert.Expect\n                    UnityEditor.EditorWindow:Show ()\nGeurts.GameForge.UserInterface.Tests.UiSettingsBindingTests/<DisplayDismissalNeverMeansKeep>d__4:MoveNext () (at Library/PackageCache/com.geurts.gameforge.userinterface@e61c5dab9b37/Tests/Editor/UiSettingsBindingTests.cs:90)\nSystem.Runtime.CompilerServices.AsyncTaskMethodBuilder:Start<Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests/<DisplayDismissalNeverMeansKeep>d__4> (Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests/<DisplayDismissalNeverMeansKeep>d__4&)\nGeurts.GameForge.UserInterface.Tests.UiSettingsBindingTests:DisplayDismissalNeverMeansKeep ()\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()",
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.TwoViewsHydrateSilentlyAndShareOneDraft": "Unhandled log message: '[Error] No graphic device is available to initialize the view.'. Use UnityEngine.TestTools.LogAssert.Expect\n                    UnityEditor.EditorWindow:Show ()\nGeurts.GameForge.UserInterface.Tests.UiSettingsBindingTests:TwoViewsHydrateSilentlyAndShareOneDraft () (at Library/PackageCache/com.geurts.gameforge.userinterface@e61c5dab9b37/Tests/Editor/UiSettingsBindingTests.cs:63)\nSystem.Reflection.MethodBase:Invoke (object,object[])\nNUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])\nNUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)\nNUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)\nUnityEditor.EditorApplication:Internal_CallUpdateFunctions ()"
   },
-  "unverified": [
-    "No new player/backend, native Steam, audio listening, physical input, visual-layout or newer-Editor acceptance is claimed. Prior release evidence retains its original source/environment scope.",
-    "No consumer project or Docs/GameDesign content was modified. Consumer adoption remains manual."
+  "componentCompilerAudit": {
+    "path": "C:\\gfe68-evidence\\AdditionalOwnerFixes\\component-strict-v2\\summary.json",
+    "sha256": "1867f1a2c0ea94f8f8ad1e21be30d8fac333852cdbb12d757508010ea3dc2766",
+    "assemblyCount": 15,
+    "diagnostics": 0,
+    "recordedInputs": 1014,
+    "inputsUnchanged": true,
+    "scope": "Component-only candidate source audit using ALL actual immutable192 native sources/ref/analyzer/defines/options, replacing only declared owning C# source paths with current candidate sources; not a regenerated native full-game closure. Original native/cache files unchanged.",
+    "note": "CoverscurrentproductionRuntime/EditorsourcesofallsixownersandSteamcomponent; actualnewDiagnosticsforegroundclassretained. Thisisnotafreshfullgamenativegraphorindependentzero-warningproofforalltestassemblies."
+  },
+  "currentGraphWarningQualification": {
+    "path": "C:\\gfe68-evidence\\AdditionalOwnerFixes\\expanded-owner-final-delta\\qualification.json",
+    "sha256": "bf5070fb27bc2608d98a546b7058ce4c2d69b4c34ef0789833610f70c59fa3f9",
+    "assemblies": 60,
+    "reusedOnlyExactInputProofs": 51,
+    "recompiledChangedAssemblies": 9,
+    "diagnostics": 0,
+    "inputs": 2375,
+    "inputsUnchanged": true,
+    "scope": "Completecurrentactual60-assemblyfixturecoverage. PriorpassingassemblyproofreusedONLYwithidenticalassemblynameandorderedRSP/RSP2/source/ref/analyzer/additionalfilepathsANDallrawhashes/actualcompilerhashes; allchangedorpreviouslyfailingassembliesrecompiledatwarn4/errorwithoutfiltersinprivatecopies. Neveranative-flagsclaim."
+  },
+  "unityPackageImportBackendEvidence": "C:/gfe68-evidence/AdditionalOwnerFixes/UnityPackageImportBackend-IL.txt",
+  "preservation": "Serializedfieldidentities/types/attributesandimplicitzero/null/enumdefaultsretained; Checkpointdelegatesremainnulluntilinjected. NochangedGodAPIminimum, installed-source/cacheedits, warningfilters/compilerexclusions, featuredisablement, automaticupdates, orliveconsumerchanges.",
+  "remainingAcceptance": [],
+  "limits": [
+    "Tested Unity 6000.6.3f1 with coherent Standalone and Editor .NET Framework 4.8 profiles, licensed Odin 4.0.2.4, private prepared Quantum Console 2.6.7 and the reviewed dependency profiles.",
+    "The tested cohort uses God 0.44 and Core 0.1 candidates. These owner fixes retain their existing God minimums and use no new God API; older dependency profiles and stock vendor warning-free acceptance are not certified.",
+    "The actual full-game closure and Core/God/Angels/BigBang publication remain separate and pending.",
+    "Native warning arguments and diagnostic policy remain disclosed. Corrected Core 262 restored default diagnostics only in private compiler-response copies while preserving all original inputs. See the complete 67-assembly proof in compilerQualification."
+  ],
+  "compilerQualification": {
+    "schemaVersion": "1.0.0",
+    "toolRepository": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git",
+    "toolCommit": "2622695d7f6384de3c9593b273088deea2721f19",
+    "toolRelativePath": "Tools~/qualify_compilers.py",
+    "toolRawSha256": "02c453fa02de1ecb71df2bde0ab262fb1b6a041c4f60e4ca7f688c8a8d16439d",
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "actualScope": "Complete67-assembly stopped C:/gfe68 native Editor Csc closure, including10Forge owners,6additional-owner tests/examples,Core/Archangels and installed dependencies. Not the separate full-game192-assembly graph or player/visual/nativeSteam acceptance.",
+    "assemblies": 67,
+    "diagnostics": 0,
+    "originalInputCount": 2546,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "nativeWarn0Assemblies": 47,
+    "nativeNoWarnArgumentAssemblies": 0,
+    "nativeSettingsClaim": "Actual native compiler settings remain recorded, not represented as strict. Only private response/policy copies restored default diagnostics andwarn4/error.",
+    "qualificationSha256": "62ff0c95f1378b65eee6d1179d087cea2c1fea105f08080332d7dd212c53025a",
+    "sourceIdentitySha256": "6453b3aaa528336ef2a2f1d6ee0de32c57aca9e0bcdb577e4998550fd7718157",
+    "sourceEvidence": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/5b534b0f8ec0b7e7a85e30e1ef2ce78cc410a4e2/Documentation~/Validation/Forge67Policy262/qualification.json",
+    "sourceIdentityEvidence": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/5b534b0f8ec0b7e7a85e30e1ef2ce78cc410a4e2/Documentation~/Validation/Forge67Policy262/source-identity.json",
+    "suppressionControls": "CentralCore262 realSDK controls5/5 +hostpolicy8/8; reset implementation stays centrallyowned.",
+    "supersedes": "Prior warning-flags-only60/37/component receipts for analyzer-policy coverage; historical source/behavior facts remain separate.",
+    "packageId": "com.geurts.gameforge.userinterface",
+    "packageVersion": "0.13.4",
+    "owningCSharpSourceFingerprint": "e0b82012836bee83ff80dfa6eb66e206a683448a148b004b6b2c870d186ac69a",
+    "canonicalEvidenceCommit": "5b534b0f8ec0b7e7a85e30e1ef2ce78cc410a4e2",
+    "canonicalSummaryEvidence": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/5b534b0f8ec0b7e7a85e30e1ef2ce78cc410a4e2/Documentation~/Validation/Forge67Policy262/summary.json",
+    "policyScope": "Six native ruleset arguments removed only in private response copies to restore default diagnostics; original policy inputs hashed/preserved. No analyzerconfigcopy was needed in this fixture.",
+    "summary": "Validation/CompilerPolicy262/summary.json"
+  },
+  "visualAcceptance": {
+    "status": "user-waived",
+    "visualWaived": true,
+    "passed": false,
+    "userInstruction": "Ignore visual checks and push. Continue live queue.",
+    "authorizationSource": "Explicit current user instruction relayed by the owning coordinator on 2026-11-10, Australia/Perth.",
+    "recordedUtc": "2026-11-09T18:02:37.154544+00:00",
+    "desktopControlStopped": true,
+    "compilerWaived": false,
+    "functionalFailuresWaived": false,
+    "packageVersion": "0.13.4",
+    "sourceFingerprint": "e0b82012836bee83ff80dfa6eb66e206a683448a148b004b6b2c870d186ac69a",
+    "scope": "Visual appearance and rendered comparison acceptance only. No desktop interaction is authorized; no raw result is promoted to passed.",
+    "waivedGraphicsBoundTests": [
+      "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisplayDismissalNeverMeansKeep",
+      "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.TwoViewsHydrateSilentlyAndShareOneDraft"
+    ],
+    "rawGraphicsFailureCount": 2
+  },
+  "releasePrerequisites": {
+    "status": "declared-minimum-satisfied; publish after Core/God cohort",
+    "minimumGodVersion": "0.38.3",
+    "currentlyPublishedGodVersion": "0.43.1",
+    "currentlyPublishedGodCommit": "3df14713adf6733a42c8b3b512abd5e0bb113570",
+    "consumerUpdates": "Explicit only; this source release does not update any game."
+  },
+  "remainingGates": [
+    "Deliver the verified source through required CI, remote main and an immutable higher release. Visual checks are user-waived, not passed."
   ]
 }

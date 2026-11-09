@@ -5,6 +5,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Reject unrelated failures and stale visual waivers
+        shell: pwsh
+        run: python Tools~/Tests/test_visual_waiver.py
       - name: Verify current guides, capabilities and matching Unity evidence
         shell: pwsh
         run: '& ./Tools~/Validate-Release.ps1 -RequireUnityEvidence'

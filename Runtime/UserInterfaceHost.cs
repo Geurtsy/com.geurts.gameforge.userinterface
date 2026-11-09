@@ -18,7 +18,7 @@ namespace Geurts.GameForge.UserInterface
         [SerializeField, Required, DisableInPlayMode, ForgeSection("Authoring source"), BoxGroup("Authoring source/Values", false), Tooltip("Edit this source Menu asset during Play: its authored settings save automatically. Navigation remains transient.")]
         private MenuAsset _menu;
         [SerializeField, DisableInPlayMode, ForgeSection("Optional gameplay input"), BoxGroup("Optional gameplay input/Values", false), Tooltip("Explicit game action asset to suspend while UI is displayed. Empty keeps input policy entirely in the game.")]
-        private InputActionAsset _gameplayActions;
+        private InputActionAsset _gameplayActions = default;
         [SerializeField, DisableInPlayMode, ForgeSection("Optional gameplay input"), BoxGroup("Optional gameplay input/Values", false), Tooltip("Gameplay map names only. Never include UI. Uses God's shared suspension leases.")]
         private string[] _gameplayMaps = Array.Empty<string>();
         private readonly List<UiAuthoringAsset> _sources = new List<UiAuthoringAsset>();

@@ -1,0 +1,64 @@
+{
+  "passed": true,
+  "tests": [
+    {
+      "case": "exact visual-only waiver",
+      "accepted": true,
+      "expected": true,
+      "passed": true,
+      "output": "{\"Package\":\"com.geurts.gameforge.userinterface\",\"Version\":\"0.13.4\",\"SourceFingerprint\":\"e0b82012836bee83ff80dfa6eb66e206a683448a148b004b6b2c870d186ac69a\",\"CurrentGuides\":6,\"Operations\":6,\"UnityEvidenceRequired\":true}\n"
+    },
+    {
+      "case": "missing waiver",
+      "accepted": false,
+      "expected": false,
+      "passed": true,
+      "output": "Exception: C:\\bbidle09-evidence\\UiVisualWaiverGuard\\fixture\\Tools~\\Validate-Release.ps1:6\nLine |\n   6 |  \u2026 dition, [string]$Message) { if (-not $Condition) { throw $Message } }\n     |                                                       ~~~~~~~~~~~~~~\n     | Unity validation/examples did not pass; unrelated failures cannot be waived.\n"
+    },
+    {
+      "case": "changed user authority",
+      "accepted": false,
+      "expected": false,
+      "passed": true,
+      "output": "Exception: C:\\bbidle09-evidence\\UiVisualWaiverGuard\\fixture\\Tools~\\Validate-Release.ps1:6\nLine |\n   6 |  \u2026 dition, [string]$Message) { if (-not $Condition) { throw $Message } }\n     |                                                       ~~~~~~~~~~~~~~\n     | Visual waiver is absent, broader than authorized, or stale.\n"
+    },
+    {
+      "case": "compiler diagnostics remain blocking",
+      "accepted": false,
+      "expected": false,
+      "passed": true,
+      "output": "Exception: C:\\bbidle09-evidence\\UiVisualWaiverGuard\\fixture\\Tools~\\Validate-Release.ps1:6\nLine |\n   6 |  \u2026 dition, [string]$Message) { if (-not $Condition) { throw $Message } }\n     |                                                       ~~~~~~~~~~~~~~\n     | Default diagnostic-policy compiler proof is missing or does not match source.\n"
+    },
+    {
+      "case": "unrelated extra failed case",
+      "accepted": false,
+      "expected": false,
+      "passed": true,
+      "output": "Exception: C:\\bbidle09-evidence\\UiVisualWaiverGuard\\fixture\\Tools~\\Validate-Release.ps1:6\nLine |\n   6 |  \u2026 dition, [string]$Message) { if (-not $Condition) { throw $Message } }\n     |                                                       ~~~~~~~~~~~~~~\n     | Unity validation/examples did not pass; unrelated failures cannot be waived.\n"
+    },
+    {
+      "case": "real assertion failure cannot be waived",
+      "accepted": false,
+      "expected": false,
+      "passed": true,
+      "output": "Exception: C:\\bbidle09-evidence\\UiVisualWaiverGuard\\fixture\\Tools~\\Validate-Release.ps1:6\nLine |\n   6 |  \u2026 dition, [string]$Message) { if (-not $Condition) { throw $Message } }\n     |                                                       ~~~~~~~~~~~~~~\n     | Unity validation/examples did not pass; unrelated failures cannot be waived.\n"
+    },
+    {
+      "case": "stale waiver fingerprint",
+      "accepted": false,
+      "expected": false,
+      "passed": true,
+      "output": "Exception: C:\\bbidle09-evidence\\UiVisualWaiverGuard\\fixture\\Tools~\\Validate-Release.ps1:6\nLine |\n   6 |  \u2026 dition, [string]$Message) { if (-not $Condition) { throw $Message } }\n     |                                                       ~~~~~~~~~~~~~~\n     | Visual waiver is absent, broader than authorized, or stale.\n"
+    },
+    {
+      "case": "attempted functional waiver",
+      "accepted": false,
+      "expected": false,
+      "passed": true,
+      "output": "Exception: C:\\bbidle09-evidence\\UiVisualWaiverGuard\\fixture\\Tools~\\Validate-Release.ps1:6\nLine |\n   6 |  \u2026 dition, [string]$Message) { if (-not $Condition) { throw $Message } }\n     |                                                       ~~~~~~~~~~~~~~\n     | Visual waiver is absent, broader than authorized, or stale.\n"
+    }
+  ],
+  "scope": "Actual owning release validator, exported source and real preserved raw headless failure strings. Only fixture metadata is mutated; no Unity/desktop/project changes.",
+  "validatorRawSha256": "a8ad5e33cd07909aa7c0be647650a41cad508e0dfdfc642d8830db84c0620215",
+  "portableRegression": "Tools~/Tests/test_visual_waiver.py"
+}
