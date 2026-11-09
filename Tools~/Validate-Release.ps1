@@ -4,6 +4,24 @@ Set-StrictMode -Version Latest
 $RepositoryRoot = [IO.Path]::GetFullPath($RepositoryRoot)
 function Read-Json([string]$Relative) { return [IO.File]::ReadAllText((Join-Path $RepositoryRoot $Relative)) | ConvertFrom-Json }
 function Require([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
+function Test-OnlyAuthorizedVisualFailures($Evidence) {
+    if (-not ($Evidence.PSObject.Properties.Name -contains 'visualAcceptance')) { return $false }
+    $visual = $Evidence.visualAcceptance
+    $expected = @(
+        'Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisplayDismissalNeverMeansKeep',
+        'Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.TwoViewsHydrateSilentlyAndShareOneDraft'
+    )
+    if ($Evidence.failed -ne 2 -or @($Evidence.unresolvedCases.PSObject.Properties).Count -ne 2 -or
+        @($visual.waivedGraphicsBoundTests).Count -ne 2 -or
+        (Compare-Object $expected @($Evidence.unresolvedCases.PSObject.Properties.Name)) -or
+        (Compare-Object $expected @($visual.waivedGraphicsBoundTests))) { return $false }
+    foreach ($name in $expected) {
+        $message = [string]$Evidence.unresolvedCases.$name
+        if (-not $message.Contains('No graphic device is available to initialize the view.') -or
+            -not $message.Contains('UnityEditor.EditorWindow:Show ()')) { return $false }
+    }
+    return $true
+}
 function Resolve-Owned([string]$Relative) {
     Require (-not [IO.Path]::IsPathRooted($Relative) -and $Relative -notmatch '(^|[\\/])\.\.([\\/]|$)') "Unsafe release path: $Relative"
     $path = [IO.Path]::GetFullPath((Join-Path $RepositoryRoot $Relative))
@@ -132,7 +150,17 @@ if ($RequireUnityEvidence) {
         Require ($record.Count -eq 1 -and $record[0].compiled -and $record[0].failed -eq 0 -and $record[0].skipped -eq 0) "Integration recipe was not compiled and exercised successfully: $($recipe.source)"
         foreach ($testName in $recipe.tests) { Require ($testName -in @($record[0].passedTests)) "Integration recipe test was not executed: $testName" }
     }
-    Require ($evidence.failed -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
+    if ($evidence.PSObject.Properties.Name -contains 'visualAcceptance') {
+        $visual = $evidence.visualAcceptance
+        Require ($visual.status -ceq 'user-waived' -and $visual.visualWaived -eq $true -and $visual.passed -eq $false -and
+            $visual.userInstruction -ceq 'Ignore visual checks and push. Continue live queue.' -and $visual.desktopControlStopped -eq $true -and
+            $visual.compilerWaived -eq $false -and $visual.functionalFailuresWaived -eq $false -and
+            $visual.packageVersion -eq $package.version -and $visual.sourceFingerprint -eq $fingerprint) 'Visual waiver is absent, broader than authorized, or stale.'
+    }
+    Require ($evidence.compilerQualification.diagnosticPolicyVersion -ceq 'native-default-diagnostics-v1' -and
+        $evidence.compilerQualification.diagnostics -eq 0 -and $evidence.compilerQualification.inputsUnchanged -eq $true -and
+        $evidence.compilerQualification.owningCSharpSourceFingerprint -eq $fingerprint) 'Default diagnostic-policy compiler proof is missing or does not match source.'
+    Require (($evidence.failed -eq 0 -or (Test-OnlyAuthorizedVisualFailures $evidence)) -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass; unrelated failures cannot be waived.'
     if ($evidence.PSObject.Properties.Name -contains 'publicationReady') { Require ([bool]$evidence.publicationReady) 'Required acceptance is still pending. See the candidate validation record before publishing.' }
 }
 [pscustomobject]@{ Package=$package.name; Version=$package.version; SourceFingerprint=$fingerprint; CurrentGuides=$current.Count; Operations=@($capability.operations).Count; UnityEvidenceRequired=[bool]$RequireUnityEvidence } | ConvertTo-Json -Compress

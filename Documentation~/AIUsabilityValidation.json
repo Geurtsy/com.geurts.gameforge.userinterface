@@ -10,7 +10,7 @@
   "testedCandidateCommit": "e61c5dab9b375e62decf0c4b82c7722d1febdb8f",
   "sourceKind": "git",
   "resolvedPackageHash": "e61c5dab9b375e62decf0c4b82c7722d1febdb8f",
-  "publicationReady": false,
+  "publicationReady": true,
   "passed": 5,
   "failed": 2,
   "skipped": 0,
@@ -91,9 +91,7 @@
   },
   "unityPackageImportBackendEvidence": "C:/gfe68-evidence/AdditionalOwnerFixes/UnityPackageImportBackend-IL.txt",
   "preservation": "Serializedfieldidentities/types/attributesandimplicitzero/null/enumdefaultsretained; Checkpointdelegatesremainnulluntilinjected. NochangedGodAPIminimum, installed-source/cacheedits, warningfilters/compilerexclusions, featuredisablement, automaticupdates, orliveconsumerchanges.",
-  "remainingAcceptance": [
-    "The two existing UI Settings EditorWindow cases remain unavailable headlessly. Desktop and visual inspection remain stopped."
-  ],
+  "remainingAcceptance": [],
   "limits": [
     "Tested Unity 6000.6.3f1 with coherent Standalone and Editor .NET Framework 4.8 profiles, licensed Odin 4.0.2.4, private prepared Quantum Console 2.6.7 and the reviewed dependency profiles.",
     "The tested cohort uses God 0.44 and Core 0.1 candidates. These owner fixes retain their existing God minimums and use no new God API; older dependency profiles and stock vendor warning-free acceptance are not certified.",
@@ -129,5 +127,34 @@
     "canonicalSummaryEvidence": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/5b534b0f8ec0b7e7a85e30e1ef2ce78cc410a4e2/Documentation~/Validation/Forge67Policy262/summary.json",
     "policyScope": "Six native ruleset arguments removed only in private response copies to restore default diagnostics; original policy inputs hashed/preserved. No analyzerconfigcopy was needed in this fixture.",
     "summary": "Validation/CompilerPolicy262/summary.json"
-  }
+  },
+  "visualAcceptance": {
+    "status": "user-waived",
+    "visualWaived": true,
+    "passed": false,
+    "userInstruction": "Ignore visual checks and push. Continue live queue.",
+    "authorizationSource": "Explicit current user instruction relayed by the owning coordinator on 2026-11-10, Australia/Perth.",
+    "recordedUtc": "2026-11-09T18:02:37.154544+00:00",
+    "desktopControlStopped": true,
+    "compilerWaived": false,
+    "functionalFailuresWaived": false,
+    "packageVersion": "0.13.4",
+    "sourceFingerprint": "e0b82012836bee83ff80dfa6eb66e206a683448a148b004b6b2c870d186ac69a",
+    "scope": "Visual appearance and rendered comparison acceptance only. No desktop interaction is authorized; no raw result is promoted to passed.",
+    "waivedGraphicsBoundTests": [
+      "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisplayDismissalNeverMeansKeep",
+      "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.TwoViewsHydrateSilentlyAndShareOneDraft"
+    ],
+    "rawGraphicsFailureCount": 2
+  },
+  "releasePrerequisites": {
+    "status": "declared-minimum-satisfied; publish after Core/God cohort",
+    "minimumGodVersion": "0.38.3",
+    "currentlyPublishedGodVersion": "0.43.1",
+    "currentlyPublishedGodCommit": "3df14713adf6733a42c8b3b512abd5e0bb113570",
+    "consumerUpdates": "Explicit only; this source release does not update any game."
+  },
+  "remainingGates": [
+    "Deliver the verified source through required CI, remote main and an immutable higher release. Visual checks are user-waived, not passed."
+  ]
 }
