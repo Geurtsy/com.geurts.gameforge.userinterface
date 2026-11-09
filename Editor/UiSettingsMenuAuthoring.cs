@@ -20,7 +20,7 @@ namespace Geurts.GameForge.UserInterface.Editor
     /// <summary>UI-owned optional bridge. Public review/commit operations are independent of Editor controls and the Settings assembly.</summary>
     public sealed class UiSettingsMenuAuthoring : IForgeSettingsMenuAuthoring
     {
-        internal static Action<string> CommitCheckpoint;
+        internal static Action<string> CommitCheckpoint = default;
         public int ApiVersion => 1;
         public Type HostType => typeof(UserInterfaceHost);
         public Type MenuType => typeof(MenuAsset);

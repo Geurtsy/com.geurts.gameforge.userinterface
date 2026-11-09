@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.4 - 2026-11-09
+
+- Fix Unity6.6 compiler compatibility in the owning source while preserving serialized defaults, explicit import consent and public behavior.
+
 ## 0.13.3 - 2026-10-23
 
 - Teach PanelRenderer for new menus and retain explicit UIDocument compatibility.
