@@ -14,7 +14,8 @@
   "historicalDocuments": [
     "Documentation~/AuthoringValidation.md",
     "Documentation~/Validation.md",
-    "Documentation~/IntegratedSetup.md"
+    "Documentation~/IntegratedSetup.md",
+    "Documentation~/History/AIUsabilityValidation-0.13.3.json"
   ],
   "examples": [
     {
