@@ -92,13 +92,13 @@
   "unityPackageImportBackendEvidence": "C:/gfe68-evidence/AdditionalOwnerFixes/UnityPackageImportBackend-IL.txt",
   "preservation": "Serializedfieldidentities/types/attributesandimplicitzero/null/enumdefaultsretained; Checkpointdelegatesremainnulluntilinjected. NochangedGodAPIminimum, installed-source/cacheedits, warningfilters/compilerexclusions, featuredisablement, automaticupdates, orliveconsumerchanges.",
   "remainingAcceptance": [
-    "ExistingUISettings2EditorWindowcasesremainunavailableheadlessly;userUIstopretained."
+    "The two existing UI Settings EditorWindow cases remain unavailable headlessly. Desktop and visual inspection remain stopped."
   ],
   "limits": [
-    "ExactprofileUnity6000.6.3f1,coherentStandalone/EditorFramework4.8,licensedOdin4.0.2.4/privatepreparedQC2.6.7andrevieweddependencyprofiles.",
-    "TestedGod0.44/Core0.1candidatecohort;sourceC#onlyownerfixesretainexistingGodminimumanduseNONEWGodAPI. Donotclaimallolderdependencyprofilesorstockvendorzero-warningacceptance.",
-    "Actual192-assemblygameclosureandCore/God/Angels/BigBangpublicationremaindistinctandpending.",
-    "Nativeimmutable-packagewarn0/defaultNoWarnisreportedseparately;independentcopiedresponsesretainALLactualinputsandremovefiltersonlyfromprivatecopies."
+    "Tested Unity 6000.6.3f1 with coherent Standalone and Editor .NET Framework 4.8 profiles, licensed Odin 4.0.2.4, private prepared Quantum Console 2.6.7 and the reviewed dependency profiles.",
+    "The tested cohort uses God 0.44 and Core 0.1 candidates. These owner fixes retain their existing God minimums and use no new God API; older dependency profiles and stock vendor warning-free acceptance are not certified.",
+    "The actual full-game closure and Core/God/Angels/BigBang publication remain separate and pending.",
+    "Native warning arguments and diagnostic policy remain disclosed. Corrected Core 262 restored default diagnostics only in private compiler-response copies while preserving all original inputs. See the complete 67-assembly proof in compilerQualification."
   ],
   "compilerQualification": {
     "schemaVersion": "1.0.0",
