@@ -1,0 +1,73 @@
+{
+  "packageId": "com.geurts.gameforge.userinterface",
+  "packageVersion": "0.13.5",
+  "documentationAuthorityCommit": "b87cc14388414faea0a06b3cd193bd17bb7f6baf",
+  "previousReleaseCommit": "90146a5b25e2c853d803b0b00272ea3c173dc75b",
+  "previousVersion": "0.13.4",
+  "changedCSharp": [
+    "Runtime/UserInterfaceBrick.cs"
+  ],
+  "csharpChangeScope": "Version string only; all other normalized C# text and owned C# inventory match the prior published release.",
+  "metadataGuid": "7011f15b13518af46b6f6bc712a4064b",
+  "metadataGenerator": "Unity 6000.6.8f1 AssetDatabase import",
+  "metadataSha256": "45c07d5b238a42dbbf0c1ddccc60eacd8687b3e757dac5fb03ee358cdc747796",
+  "compilerUnityVersion": "6000.6.3f1",
+  "compilerDiagnosticPolicy": "native-default-diagnostics-v1",
+  "assemblies": [
+    {
+      "assembly": "Geurts.GameForge.UserInterface",
+      "owner": "com.geurts.gameforge.userinterface",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.UserInterface.Tests.EditMode",
+      "owner": "com.geurts.gameforge.userinterface",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.UserInterface.Tests.PlayMode",
+      "owner": "com.geurts.gameforge.userinterface",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.UserInterface.Editor",
+      "owner": "com.geurts.gameforge.userinterface",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.UserInterface.Persistence.Tests",
+      "owner": "com.geurts.gameforge.userinterface",
+      "exitCode": 0,
+      "diagnostics": []
+    }
+  ],
+  "compilerSummarySha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
+  "compilerEvidencePath": "C:/gfmeta/compiler-summary.json",
+  "priorFunctionalEvidence": "previous-validation.json",
+  "reuseScope": "Prior functional/recipe results remain historical reused evidence for unchanged implementation and inputs. No new test execution or visual waiver is claimed. Candidate C# compilation is fresh. Diagnostics TMP resource import was not re-exercised.",
+  "consumerState": "Unchanged; explicit package update and confirmation still required.",
+  "recordedUtc": "2026-11-10T23:17:42.652376+00:00",
+  "immutableMetadataImport": {
+    "unityVersion": "6000.6.8f1",
+    "passed": true,
+    "scope": "Asset-only Git fixtures carry the exact AGENTS.md and Unity-generated .meta bytes. They do not contain runtime/Editor implementation and do not establish complete owner dependency or live-consumer acceptance.",
+    "importedOwners": 11,
+    "missingSidecarNegativeControlReproducedOriginalError": true,
+    "sourceNormalization": "Git CRLF/LF checkout normalization only; normalized text and GUID match.",
+    "logSha256": "594d2460bb2296e467bc4732d667174fb837d6efb373da20db09acd3fde8fe15",
+    "releaseGateNegativeControls": [
+      {
+        "case": "missing AGENTS.md.meta",
+        "rejected": true
+      },
+      {
+        "case": "malformed metadata GUID",
+        "rejected": true
+      }
+    ]
+  }
+}

@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.4",
-  "sourceFingerprint": "e0b82012836bee83ff80dfa6eb66e206a683448a148b004b6b2c870d186ac69a",
+  "packageVersion": "0.13.5",
+  "sourceFingerprint": "ae1d0266db12749a685a9aed6a35ea51af1501fe3e98be2a4d9871f9e51bc0a9",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# text hashes and sorted relative paths.",
   "recordedUtc": "2026-11-09T13:46:56.162920+00:00",
   "unityVersion": "6000.6.3f1",
@@ -99,34 +99,15 @@
     "Native warning arguments and diagnostic policy remain disclosed. Corrected Core 262 restored default diagnostics only in private compiler-response copies while preserving all original inputs. See the complete 67-assembly proof in compilerQualification."
   ],
   "compilerQualification": {
-    "schemaVersion": "1.0.0",
-    "toolRepository": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git",
-    "toolCommit": "2622695d7f6384de3c9593b273088deea2721f19",
-    "toolRelativePath": "Tools~/qualify_compilers.py",
-    "toolRawSha256": "02c453fa02de1ecb71df2bde0ab262fb1b6a041c4f60e4ca7f688c8a8d16439d",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "actualScope": "Complete67-assembly stopped C:/gfe68 native Editor Csc closure, including10Forge owners,6additional-owner tests/examples,Core/Archangels and installed dependencies. Not the separate full-game192-assembly graph or player/visual/nativeSteam acceptance.",
-    "assemblies": 67,
+    "assemblies": 5,
     "diagnostics": 0,
-    "originalInputCount": 2546,
     "inputsUnchanged": true,
     "diagnosticPolicyCopiesUnchanged": true,
-    "nativeWarn0Assemblies": 47,
-    "nativeNoWarnArgumentAssemblies": 0,
-    "nativeSettingsClaim": "Actual native compiler settings remain recorded, not represented as strict. Only private response/policy copies restored default diagnostics andwarn4/error.",
-    "qualificationSha256": "62ff0c95f1378b65eee6d1179d087cea2c1fea105f08080332d7dd212c53025a",
-    "sourceIdentitySha256": "6453b3aaa528336ef2a2f1d6ee0de32c57aca9e0bcdb577e4998550fd7718157",
-    "sourceEvidence": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/5b534b0f8ec0b7e7a85e30e1ef2ce78cc410a4e2/Documentation~/Validation/Forge67Policy262/qualification.json",
-    "sourceIdentityEvidence": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/5b534b0f8ec0b7e7a85e30e1ef2ce78cc410a4e2/Documentation~/Validation/Forge67Policy262/source-identity.json",
-    "suppressionControls": "CentralCore262 realSDK controls5/5 +hostpolicy8/8; reset implementation stays centrallyowned.",
-    "supersedes": "Prior warning-flags-only60/37/component receipts for analyzer-policy coverage; historical source/behavior facts remain separate.",
-    "packageId": "com.geurts.gameforge.userinterface",
-    "packageVersion": "0.13.4",
-    "owningCSharpSourceFingerprint": "e0b82012836bee83ff80dfa6eb66e206a683448a148b004b6b2c870d186ac69a",
-    "canonicalEvidenceCommit": "5b534b0f8ec0b7e7a85e30e1ef2ce78cc410a4e2",
-    "canonicalSummaryEvidence": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/5b534b0f8ec0b7e7a85e30e1ef2ce78cc410a4e2/Documentation~/Validation/Forge67Policy262/summary.json",
-    "policyScope": "Six native ruleset arguments removed only in private response copies to restore default diagnostics; original policy inputs hashed/preserved. No analyzerconfigcopy was needed in this fixture.",
-    "summary": "Validation/CompilerPolicy262/summary.json"
+    "owningCSharpSourceFingerprint": "ae1d0266db12749a685a9aed6a35ea51af1501fe3e98be2a4d9871f9e51bc0a9",
+    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
+    "qualificationSha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
+    "unityVersion": "6000.6.3f1"
   },
   "visualAcceptance": {
     "status": "user-waived",
@@ -138,14 +119,17 @@
     "desktopControlStopped": true,
     "compilerWaived": false,
     "functionalFailuresWaived": false,
-    "packageVersion": "0.13.4",
-    "sourceFingerprint": "e0b82012836bee83ff80dfa6eb66e206a683448a148b004b6b2c870d186ac69a",
+    "packageVersion": "0.13.5",
+    "sourceFingerprint": "ae1d0266db12749a685a9aed6a35ea51af1501fe3e98be2a4d9871f9e51bc0a9",
     "scope": "Visual appearance and rendered comparison acceptance only. No desktop interaction is authorized; no raw result is promoted to passed.",
     "waivedGraphicsBoundTests": [
       "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisplayDismissalNeverMeansKeep",
       "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.TwoViewsHydrateSilentlyAndShareOneDraft"
     ],
-    "rawGraphicsFailureCount": 2
+    "rawGraphicsFailureCount": 2,
+    "reusedFromPackageVersion": "0.13.4",
+    "reusedFromSourceFingerprint": "e0b82012836bee83ff80dfa6eb66e206a683448a148b004b6b2c870d186ac69a",
+    "reuseReason": "No UI code or visual behavior changed; only package version literals and added asset metadata."
   },
   "releasePrerequisites": {
     "status": "declared-minimum-satisfied; publish after Core/God cohort",
@@ -156,5 +140,13 @@
   },
   "remainingGates": [
     "Deliver the verified source through required CI, remote main and an immutable higher release. Visual checks are user-waived, not passed."
-  ]
+  ],
+  "assetMetadataPatch": {
+    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
+    "previousEvidence": "Documentation~/Validation/AssetMetadata/previous-validation.json",
+    "functionalEvidenceReused": true,
+    "freshCompilerAssemblies": 5,
+    "freshCompilerDiagnostics": 0,
+    "consumerInstalled": false
+  }
 }
