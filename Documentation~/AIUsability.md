@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge User Interface Foundations
 
-Release 0.13.5. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.14.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -12,6 +12,7 @@ After the current Commandments entry and manifest, select the row matching the t
 
 | Task | Minimum package reading |
 |---|---|
+| Configure binding lists and conflict dialogs | [Mapping setup, popup ownership and controls](AutoSettingsMenu.md#help-key-mapping-and-conflict-popups) |
 | Author menus and connect controls | [Read this section](Authoring.md) |
 | Connect a game menu | [Read this section](GameIntegration.md) |
 | Use host APIs and renderer compatibility | [Read this section](Integration.md#ownership) |
@@ -72,7 +73,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.5",
+  "packageVersion": "0.14.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0",

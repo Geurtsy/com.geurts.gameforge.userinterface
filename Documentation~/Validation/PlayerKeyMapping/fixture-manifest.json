@@ -1,0 +1,30 @@
+{
+  "dependencies": {
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#8ccc172d1a057ffe78a6bfadd8460c1f25954b14",
+    "com.unity.inputsystem": "git+file:///C:/ggf-input-compat-owner?path=/Packages/com.unity.inputsystem#8651dec2d1d1558d47b668690e6b10ab6ba7c965",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.test-framework": "git+file:///C:/ggf-testframework-compat-owner?path=/package#8d26b912206f12dc6638f5d85df6ae3e2d070466",
+    "com.unity.ugui": "git+file:///C:/ggf-ugui-fix?path=/com.unity.ugui#64a347c4e7e2c0fa2288b5334e8123ce3275fea7",
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#7d43f68543499564b76865dfb5c02ebea54eafdc",
+    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
+    "com.unity.modules.terrain": "1.0.0",
+    "com.unity.render-pipelines.universal": "git+file:///C:/gfs-urp-universal#93473b3f09559838777181559fcb9334e33c04ef",
+    "com.unity.render-pipelines.core": "git+file:///C:/gfs-urp-core#7da8c7e29bb6477bdfd5a3b1323fdd8da62f5d31",
+    "com.unity.shadergraph": "git+file:///C:/gfs-urp-shadergraph#23cf60ecf172a016c766e0acb78d84fb47b453d6",
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#99b57b67b5a05b94c6dbe322927f583f9a91d45e"
+  },
+  "testables": [
+    "com.geurts.gameforge.settings",
+    "com.geurts.gameforge.userinterface"
+  ]
+}

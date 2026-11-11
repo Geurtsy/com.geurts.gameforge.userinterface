@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="15" result="Failed(Child)" total="15" passed="14" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 05:46:43Z" end-time="2026-11-11 05:46:44Z" duration="1.5966462">
+  <test-suite type="TestSuite" id="1000" name="gfrv" fullname="gfrv" runstate="Runnable" testcasecount="285" result="Failed" site="Child" start-time="2026-11-11 05:46:43Z" end-time="2026-11-11 05:46:44Z" duration="1.596646" total="15" passed="14" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1160" name="Geurts.GameForge.Settings.Editor.Tests.dll" fullname="C:/gfkv/Library/ScriptAssemblies/Geurts.GameForge.Settings.Editor.Tests.dll" runstate="Runnable" testcasecount="123" result="Failed" site="Child" start-time="2026-11-11 05:46:43Z" end-time="2026-11-11 05:46:44Z" duration="1.243061" total="11" passed="10" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31104" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1161" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="123" result="Failed" site="Child" start-time="2026-11-11 05:46:43Z" end-time="2026-11-11 05:46:44Z" duration="1.240638" total="11" passed="10" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1162" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="123" result="Failed" site="Child" start-time="2026-11-11 05:46:43Z" end-time="2026-11-11 05:46:44Z" duration="1.238821" total="11" passed="10" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1163" name="Settings" fullname="Geurts.GameForge.Settings" runstate="Runnable" testcasecount="123" result="Failed" site="Child" start-time="2026-11-11 05:46:43Z" end-time="2026-11-11 05:46:44Z" duration="1.236898" total="11" passed="10" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestSuite" id="1164" name="Tests" fullname="Geurts.GameForge.Settings.Tests" runstate="Runnable" testcasecount="123" result="Failed" site="Child" start-time="2026-11-11 05:46:43Z" end-time="2026-11-11 05:46:44Z" duration="1.234979" total="11" passed="10" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-suite type="TestFixture" id="1024" name="SettingsAutomaticSetupTests" fullname="Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests" classname="Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests" runstate="Runnable" testcasecount="5" result="Failed" site="Child" start-time="2026-11-11 05:46:43Z" end-time="2026-11-11 05:46:44Z" duration="0.774470" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1029" name="PanelIncludesPlayerBindingsInItsSavedCatalogue" fullname="Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.PanelIncludesPlayerBindingsInItsSavedCatalogue" methodname="PanelIncludesPlayerBindingsInItsSavedCatalogue" classname="Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests" runstate="Runnable" seed="516965749" result="Failed" start-time="2026-11-11 05:46:43Z" end-time="2026-11-11 05:46:44Z" duration="0.744792" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  automatic_commit: Error: Local Commandments are unavailable or incompatible: The candidate documentation root is missing: C:\gfkv\GeurtsGameForgeCommandments Open Commandments in God to acquire or repair them. Resolve the reported condition and refresh the review before saving.
+Information: Input: 2 authored bindings will register dynamically, including composite parts and gamepad bindings. No duplicate definition assets are required.
+Information: Display/HDR and queued-frame controls retain their Windows, hardware and graphics-backend availability checks. Setup never changes those capabilities.
+Information: Scene connections live in the selected scope. Save that scene and keep it loaded while its settings are needed. Connect the catalogue to your UI; Apply/Cancel retain the shared transaction.
+  Expected: True
+  But was:  False
+]]></message>
+                    <stack-trace><![CDATA[at Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.Submit (UnityEngine.UIElements.VisualElement root, System.String name) [0x00021] in .\Library\PackageCache\com.geurts.gameforge.settings@91a54a0a80c5\Tests\Editor\SettingsAutomaticSetupTests.cs:140
+at Geurts.GameForge.Settings.Tests.SettingsAutomaticSetupTests.PanelIncludesPlayerBindingsInItsSavedCatalogue () [0x000ce] in .\Library\PackageCache\com.geurts.gameforge.settings@91a54a0a80c5\Tests\Editor\SettingsAutomaticSetupTests.cs:157
+]]></stack-trace>
+                  </failure>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1060" name="SettingsInputTests" fullname="Geurts.GameForge.Settings.Tests.SettingsInputTests" classname="Geurts.GameForge.Settings.Tests.SettingsInputTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.405190" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1065" name="AlternateConflictsExposeBothFieldsAndBlockApply" fullname="Geurts.GameForge.Settings.Tests.SettingsInputTests.AlternateConflictsExposeBothFieldsAndBlockApply" methodname="AlternateConflictsExposeBothFieldsAndBlockApply" classname="Geurts.GameForge.Settings.Tests.SettingsInputTests" runstate="Runnable" seed="1988883233" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.085494" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1062" name="ApplyDoesNotReleaseAnotherInputOwner" fullname="Geurts.GameForge.Settings.Tests.SettingsInputTests.ApplyDoesNotReleaseAnotherInputOwner" methodname="ApplyDoesNotReleaseAnotherInputOwner" classname="Geurts.GameForge.Settings.Tests.SettingsInputTests" runstate="Runnable" seed="674274276" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.023244" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1066" name="CancelCaptureHasNoEffect" fullname="Geurts.GameForge.Settings.Tests.SettingsInputTests.CancelCaptureHasNoEffect" methodname="CancelCaptureHasNoEffect" classname="Geurts.GameForge.Settings.Tests.SettingsInputTests" runstate="Runnable" seed="1038902609" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.012538" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1063" name="DuplicateBindingBlocksApply" fullname="Geurts.GameForge.Settings.Tests.SettingsInputTests.DuplicateBindingBlocksApply" methodname="DuplicateBindingBlocksApply" classname="Geurts.GameForge.Settings.Tests.SettingsInputTests" runstate="Runnable" seed="247690777" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.002631" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1067" name="ModifierConflictUsesWholeChord" fullname="Geurts.GameForge.Settings.Tests.SettingsInputTests.ModifierConflictUsesWholeChord" methodname="ModifierConflictUsesWholeChord" classname="Geurts.GameForge.Settings.Tests.SettingsInputTests" runstate="Runnable" seed="2068439357" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.006168" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1064" name="MultipleAlternatesPersistAndCancelWithoutChangingTheSource" fullname="Geurts.GameForge.Settings.Tests.SettingsInputTests.MultipleAlternatesPersistAndCancelWithoutChangingTheSource" methodname="MultipleAlternatesPersistAndCancelWithoutChangingTheSource" classname="Geurts.GameForge.Settings.Tests.SettingsInputTests" runstate="Runnable" seed="1901472784" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.221005" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1069" name="ReorderedModifierSlotsStillConflict" fullname="Geurts.GameForge.Settings.Tests.SettingsInputTests.ReorderedModifierSlotsStillConflict" methodname="ReorderedModifierSlotsStillConflict" classname="Geurts.GameForge.Settings.Tests.SettingsInputTests" runstate="Runnable" seed="1066153166" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.007076" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1070" name="SafeStartPreservesSavedBindingWithoutActivatingIt" fullname="Geurts.GameForge.Settings.Tests.SettingsInputTests.SafeStartPreservesSavedBindingWithoutActivatingIt" methodname="SafeStartPreservesSavedBindingWithoutActivatingIt" classname="Geurts.GameForge.Settings.Tests.SettingsInputTests" runstate="Runnable" seed="790549273" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.031471" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1061" name="StageThenApplyChangesRuntimeCloneOnly" fullname="Geurts.GameForge.Settings.Tests.SettingsInputTests.StageThenApplyChangesRuntimeCloneOnly" methodname="StageThenApplyChangesRuntimeCloneOnly" classname="Geurts.GameForge.Settings.Tests.SettingsInputTests" runstate="Runnable" seed="820832039" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.003565" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1068" name="SuspendedCoactiveMapsStillRejectDuplicates" fullname="Geurts.GameForge.Settings.Tests.SettingsInputTests.SuspendedCoactiveMapsStillRejectDuplicates" methodname="SuspendedCoactiveMapsStillRejectDuplicates" classname="Geurts.GameForge.Settings.Tests.SettingsInputTests" runstate="Runnable" seed="421364045" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.002617" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1342" name="Geurts.GameForge.UserInterface.Tests.EditMode.dll" fullname="C:/gfkv/Library/ScriptAssemblies/Geurts.GameForge.UserInterface.Tests.EditMode.dll" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.197866" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31104" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1343" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.189576" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1344" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.182484" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1345" name="UserInterface" fullname="Geurts.GameForge.UserInterface" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.173851" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1346" name="Tests" fullname="Geurts.GameForge.UserInterface.Tests" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.165192" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1323" name="NavigatorTests" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorTests" classname="Geurts.GameForge.UserInterface.Tests.NavigatorTests" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.131961" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1341" name="AlternateBindingRowsHaveNoPresetSlotLimit" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorTests.AlternateBindingRowsHaveNoPresetSlotLimit" methodname="AlternateBindingRowsHaveNoPresetSlotLimit" classname="Geurts.GameForge.UserInterface.Tests.NavigatorTests" runstate="Runnable" seed="733765482" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.043308" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1340" name="BindingConflictsStackAndReturnToTheOriginalEditor" fullname="Geurts.GameForge.UserInterface.Tests.NavigatorTests.BindingConflictsStackAndReturnToTheOriginalEditor" methodname="BindingConflictsStackAndReturnToTheOriginalEditor" classname="Geurts.GameForge.UserInterface.Tests.NavigatorTests" runstate="Runnable" seed="123205941" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.053216" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1359" name="Settings.CheckedExamples.dll" fullname="C:/gfkv/Library/ScriptAssemblies/Settings.CheckedExamples.dll" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.086577" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31104" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1360" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.082579" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1361" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.079564" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1364" name="Examples" fullname="Geurts.GameForge.Examples" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.073811" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1365" name="Tests" fullname="Geurts.GameForge.Examples.Tests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.072063" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1355" name="SettingsIntegrationRecipeTests" fullname="Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests" classname="Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.064118" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1356" name="ReviewedSettingPersistsWithoutImplicitApplication" fullname="Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests.ReviewedSettingPersistsWithoutImplicitApplication" methodname="ReviewedSettingPersistsWithoutImplicitApplication" classname="Geurts.GameForge.Examples.Tests.SettingsIntegrationRecipeTests" runstate="Runnable" seed="1753847163" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.062353" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1357" name="UiIntegrationRecipeTests" fullname="Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests" classname="Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.005258" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1358" name="ActionNavigatesAndDisposeReleasesOnlyOwnedViews" fullname="Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews" methodname="ActionNavigatesAndDisposeReleasesOnlyOwnedViews" classname="Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests" runstate="Runnable" seed="637926336" result="Passed" start-time="2026-11-11 05:46:44Z" end-time="2026-11-11 05:46:44Z" duration="0.003423" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:/Users/david_3oqzree/AppData/LocalLow/DefaultCompany/gfrv\TestResults.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

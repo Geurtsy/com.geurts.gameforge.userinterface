@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.5",
+  "packageVersion": "0.14.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -75,6 +75,17 @@
       "operations": [],
       "validation": [
         "existing_runtime_contracts_not_feature_execution"
+      ]
+    },
+    {
+      "id": "stacked_binding_conflicts",
+      "description": "Immediate editable keybinding collision popups retaining earlier editors, plus InputBindingList Add/Remove controls through neutral contracts.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "focused_nonvisual_conflict_stack_and_binding_row_checks"
       ]
     }
   ],

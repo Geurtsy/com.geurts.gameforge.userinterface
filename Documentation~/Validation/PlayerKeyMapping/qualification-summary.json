@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "assemblies": 80,
+  "diagnostics": 0,
+  "inputsUnchanged": true,
+  "diagnosticPolicyCopiesUnchanged": true,
+  "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+  "archiveSha256": "344d5733a21f1b5683a2372a49a6d608369e889083a7b971366c9b4d780cb82f",
+  "scope": "Every discovered source-bearing native Csc response, default compiler/analyzer diagnostic severity restored only in private copies; actual native flags/policy inputs remain unchanged",
+  "testedPackageVersions": {
+    "settings": "0.9.0",
+    "userinterface": "0.14.0",
+    "god": "0.44.0"
+  },
+  "testedGitPins": {
+    "settings": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
+    "userinterface": "99b57b67b5a05b94c6dbe322927f583f9a91d45e"
+  }
+}
