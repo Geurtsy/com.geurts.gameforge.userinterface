@@ -5,15 +5,20 @@
   "inputsUnchanged": true,
   "diagnosticPolicyCopiesUnchanged": true,
   "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-  "archiveSha256": "344d5733a21f1b5683a2372a49a6d608369e889083a7b971366c9b4d780cb82f",
-  "scope": "Every discovered source-bearing native Csc response, default compiler/analyzer diagnostic severity restored only in private copies; actual native flags/policy inputs remain unchanged",
+  "archiveSha256": "04f2236b682983a335d5b86c9073c579f3a61321a2dda7aa14c4f4084a7b7dd3",
+  "scope": "Compare every actual current native response/source/reference/analyzer/policy input with the successful 80-assembly baseline. Requalify every changed assembly with the same default-diagnostic policy; reuse only byte-identical complete inputs. No source/cache/policy files are edited.",
   "testedPackageVersions": {
-    "settings": "0.9.0",
-    "userinterface": "0.14.0",
+    "settings": "0.9.1",
+    "userinterface": "0.14.1",
     "god": "0.44.0"
   },
   "testedGitPins": {
-    "settings": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
-    "userinterface": "99b57b67b5a05b94c6dbe322927f583f9a91d45e"
-  }
+    "settings": "f9619eb71ca7d94056990e6fc5b76819814c8fdc",
+    "userinterface": "ed32ed31906530d61f0d9f2fea6b4ac59fce925d"
+  },
+  "owningCSharpSourceFingerprint": "653274554390907d804d5582d74d73868e09edf1652506c26544ebd6ce7939d8",
+  "summary": "Documentation~/Validation/PlayerKeyMapping/qualification-summary.json",
+  "archive": "Documentation~/Validation/PlayerKeyMapping/default-diagnostics.zip",
+  "requalifiedAssemblies": 14,
+  "reusedAssemblies": 66
 }

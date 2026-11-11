@@ -24,7 +24,7 @@
       "hash": "8ccc172d1a057ffe78a6bfadd8460c1f25954b14"
     },
     "com.geurts.gameforge.settings": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#f9619eb71ca7d94056990e6fc5b76819814c8fdc",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -33,10 +33,10 @@
         "com.unity.modules.terrain": "1.0.0",
         "com.unity.inputsystem": "1.20.0"
       },
-      "hash": "91a54a0a80c5e2582a1f5b6cb199224e164ef0f4"
+      "hash": "f9619eb71ca7d94056990e6fc5b76819814c8fdc"
     },
     "com.geurts.gameforge.userinterface": {
-      "version": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#99b57b67b5a05b94c6dbe322927f583f9a91d45e",
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#ed32ed31906530d61f0d9f2fea6b4ac59fce925d",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -45,7 +45,7 @@
         "com.unity.ugui": "2.0.0",
         "com.unity.modules.uielements": "1.0.0"
       },
-      "hash": "99b57b67b5a05b94c6dbe322927f583f9a91d45e"
+      "hash": "ed32ed31906530d61f0d9f2fea6b4ac59fce925d"
     },
     "com.unity.burst": {
       "version": "2.0.0",
