@@ -2,6 +2,11 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Geurts.GameForge.God;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface.Tests
@@ -314,6 +319,114 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_navigator.CurrentView.enabledInHierarchy, Is.True);
             Assert.That(_navigator.Back(), Is.True);
             Assert.That(_navigator.CurrentId, Is.Null);
+        }
+
+        /// <summary>A second collision opens in front while the exact first editor and its shared draft survive.</summary>
+        [Test] public void BindingConflictsStackAndReturnToTheOriginalEditor()
+        {
+            var service = new BindingConflictService();
+            _navigator.Register(new ScreenDefinition("settings", () => new VisualElement())); _navigator.Open("settings");
+            using (var presenter = new UiSettingsPresenter(_navigator, service))
+            {
+                service.Stage("game.inventory", service.Binding("game.inventory", "<Keyboard>/tab"));
+                Assert.That(_navigator.PopupCount, Is.EqualTo(1)); var original = _navigator.CurrentView;
+                var labels = original.Query<Label>().ToList().Select(label => label.text).ToArray();
+                Assert.That(labels, Does.Contain("Inventory")); Assert.That(labels, Does.Contain("Map"));
+                Assert.That(original.Query<Button>("change_binding").ToList().Count, Is.EqualTo(2));
+                Assert.That(original.Query<Button>("remove_binding").ToList().Count, Is.EqualTo(2));
+                service.Stage("game.map", service.Binding("game.map", "<Keyboard>/q"));
+                Assert.That(_navigator.PopupCount, Is.EqualTo(2)); Assert.That(_navigator.CurrentView, Is.Not.SameAs(original));
+                service.Stage("game.quest", service.Binding("game.quest", "<Keyboard>/j"));
+                Assert.That(_navigator.CurrentView.Q<Button>("conflict_continue").enabledSelf, Is.True);
+                _navigator.Close(); Assert.That(_navigator.CurrentView, Is.SameAs(original));
+                Assert.That(original.Q<Button>("conflict_continue").enabledSelf, Is.True);
+                Assert.That(service.Values["game.inventory"].Text, Does.Contain(Convert.ToBase64String(Encoding.UTF8.GetBytes("<Keyboard>/tab"))));
+                _navigator.Register(new ScreenDefinition("another_owner", () => new VisualElement())); _navigator.OpenPopup("another_owner");
+            }
+            Assert.That(_navigator.CurrentId, Is.EqualTo("another_owner")); Assert.That(_navigator.PopupCount, Is.EqualTo(1));
+            Assert.That(service.Observers, Is.Zero);
+        }
+
+        /// <summary>Alternate rows render every selected control and offer per-binding removal without submitting hydration edits.</summary>
+        [Test] public void AlternateBindingRowsHaveNoPresetSlotLimit()
+        {
+            var service = new BindingConflictService(); var action = Guid.NewGuid();
+            service.Definitions.Clear(); service.Values.Clear();
+            string payload = action + "|" + string.Join(";", new[] { "i", "tab", "q", "1" }.Select(key => Guid.NewGuid() + "," + Convert.ToBase64String(Encoding.UTF8.GetBytes("<Keyboard>/" + key))));
+            var value = ForgeSettingValue.Structured("InputBindingList", payload);
+            service.Definitions.Add("game.inventory", new ForgeSettingDescriptor("game.inventory", "game.controls", "Inventory", "Alternate controls", value));
+            service.Values.Add("game.inventory", value);
+            using (var binding = new UiSettingsBinding(service, "game.inventory"))
+            {
+                Assert.That(binding.Root.Q<Button>("add_binding"), Is.Not.Null);
+                Assert.That(binding.Root.Query<Button>("remove_binding").ToList().Count, Is.EqualTo(4));
+                Assert.That(service.HasPending, Is.False);
+            }
+            Assert.That(service.Observers, Is.Zero);
+        }
+
+        /// <summary>Deterministic neutral-service fixture for collision-layer and input-list presentation checks.</summary>
+        private sealed class BindingConflictService : IForgeSettingsService, IForgeSettingsCapture
+        {
+            internal readonly Dictionary<string, ForgeSettingDescriptor> Definitions = new Dictionary<string, ForgeSettingDescriptor>();
+            internal readonly Dictionary<string, ForgeSettingValue> Values = new Dictionary<string, ForgeSettingValue>();
+            private Action _changed;
+            internal int Observers;
+            public bool IsBusy => false;
+            public bool HasPending { get; private set; }
+            public long Revision => 1;
+            public double Now => 0;
+            public IReadOnlyList<ForgeSettingsRequest> Requests => Array.Empty<ForgeSettingsRequest>();
+            public event Action Changed { add { _changed += value; Observers++; } remove { _changed -= value; Observers--; } }
+            /// <summary>Creates three independently editable controls that initially do not conflict.</summary>
+            internal BindingConflictService()
+            {
+                foreach (var pair in new[] { ("inventory", "Inventory", "i"), ("map", "Map", "tab"), ("quest", "Quest", "q") })
+                {
+                    string identity = "game." + pair.Item1;
+                    var value = ForgeSettingValue.Structured("InputBinding", Guid.NewGuid() + "|" + Guid.NewGuid() + "|" + Convert.ToBase64String(Encoding.UTF8.GetBytes("<Keyboard>/" + pair.Item3)) + "||");
+                    Definitions.Add(identity, new ForgeSettingDescriptor(identity, "game.controls", pair.Item2, "Edit this control", value)); Values.Add(identity, value);
+                }
+            }
+            /// <summary>Constructs a replacement path while preserving the selected binding's published identities.</summary>
+            internal ForgeSettingValue Binding(string identity, string path)
+            { var fields = Values[identity].Text.Split('|'); fields[2] = Convert.ToBase64String(Encoding.UTF8.GetBytes(path)); return ForgeSettingValue.Structured("InputBinding", string.Join("|", fields)); }
+            /// <summary>Returns the shared draft alongside the unchanged current defaults.</summary>
+            public IReadOnlyList<ForgeSettingState> Snapshot() => Definitions.Select(pair => new ForgeSettingState(pair.Value, pair.Value.Default, pair.Value.Default, HasPending ? Values[pair.Key] : null, pair.Value.Default, true, false, true, true, false, "", 1)).ToArray();
+            /// <summary>Publishes a draft edit to every menu and dialog observer.</summary>
+            public string Stage(string identity, ForgeSettingValue value) { Values[identity] = value; HasPending = true; _changed?.Invoke(); return null; }
+            /// <summary>Stages the authored default for one control.</summary>
+            public string Reset(string identity) => Stage(identity, Definitions[identity].Default);
+            /// <summary>Discards the draft and notifies all retained dialogs.</summary>
+            public void Cancel() { foreach (var pair in Definitions) Values[pair.Key] = pair.Value.Default; HasPending = false; _changed?.Invoke(); }
+            /// <summary>Reports each duplicate path as an editable pair.</summary>
+            public IReadOnlyList<ForgeSettingsConflict> Validate()
+            {
+                var result = new List<ForgeSettingsConflict>(); var entries = Values.ToArray();
+                for (int first = 0; first < entries.Length; first++)
+                    for (int second = first + 1; second < entries.Length; second++)
+                        if (entries[first].Value.Text.Split('|')[2] == entries[second].Value.Text.Split('|')[2])
+                            result.Add(new ForgeSettingsConflict(new[] { entries[first].Key, entries[second].Key }, "These controls overlap."));
+                return result.AsReadOnly();
+            }
+            /// <summary>Provides a neutral completed result without applying real game effects.</summary>
+            public Task<ForgeSettingsResult> ApplyAsync(CancellationToken cancellation = default) => Task.FromResult(new ForgeSettingsResult(Guid.NewGuid(), new Dictionary<string, string>(), Validate(), false));
+            /// <summary>Does not write files in this fixture.</summary>
+            public Task<bool> RetrySaveAsync(CancellationToken cancellation = default) => Task.FromResult(false);
+            /// <summary>Retains no persistent notice queue.</summary>
+            public void DismissRequest(Guid identity) { }
+            /// <summary>Returns an inert presenter token owned by the test.</summary>
+            public IDisposable AttachPresenter(IForgeSettingsPresenter presenter) => new PresenterToken();
+            /// <summary>Exposes capture controls without requiring a physical device.</summary>
+            public bool CanCapture(string identity) => true;
+            /// <summary>Returns a cancelled capture without submitting another edit.</summary>
+            public Task<string> CaptureAsync(string identity, CancellationToken cancellation = default) => Task.FromResult("Cancelled");
+            /// <summary>Inert fixture attachment with no external resources.</summary>
+            private sealed class PresenterToken : IDisposable
+            {
+                /// <summary>Releases the inert attachment.</summary>
+                public void Dispose() { }
+            }
         }
     }
 }

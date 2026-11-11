@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using Geurts.GameForge.God;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.UserInterface
@@ -67,15 +68,48 @@ namespace Geurts.GameForge.UserInterface
                     var text = new TextField { name = "value", isDelayed = true, maxLength = definition.MaximumLength }; _input = text; _hydrate = value => text.SetValueWithoutNotify(value.Text); Root.Add(text);
                     _bindings.Add(UiControls.BindValue(text, value => Stage(ForgeSettingValue.String(value)))); break;
                 default:
-                    if (definition.Default.Codec == "InputBinding" && service is IForgeSettingsCapture capture && capture.CanCapture(_id))
+                    if (definition.Default.Codec == "InputBindingList" && service is IForgeSettingsCapture additionalCapture && additionalCapture.CanCapture(_id))
+                    {
+                        var control = new VisualElement(); var current = new Label(); var rows = new VisualElement(); control.Add(current); control.Add(rows);
+                        control.Add(new Button(() => Capture(additionalCapture)) { text = "Add Binding", name = "add_binding" });
+                        _input = control; _supported = true;
+                        _hydrate = value =>
+                        {
+                            var stateNow = Read(); current.text = "Current: " + AdditionalLabel(stateNow?.Effective ?? stateNow?.Committed ?? definition.Default);
+                            rows.Clear();
+                            var fields = value.Text.Split('|'); if (fields.Length != 2) throw new ArgumentException("Invalid alternate binding list.");
+                            var entries = fields[1].Length == 0 ? Array.Empty<string>() : fields[1].Split(';');
+                            if (entries.Length == 0) rows.Add(new Label("No additional bindings."));
+                            foreach (string entry in entries)
+                            {
+                                var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row;
+                                row.Add(new Label(ControlLabel(Encoding.UTF8.GetString(Convert.FromBase64String(entry.Split(',')[1])))));
+                                row.Add(new Button(() =>
+                                {
+                                    // Read the shared draft at click time; another view may already have changed this list.
+                                    var latest = Read().DisplayValue.Text.Split('|');
+                                    Stage(ForgeSettingValue.Structured("InputBindingList", latest[0] + "|" + string.Join(";", latest[1].Split(';').Where(item => item.Length > 0 && item.Split(',')[0] != entry.Split(',')[0]))));
+                                }) { text = "Remove Binding", name = "remove_binding" });
+                                rows.Add(row);
+                            }
+                            UiSettingsPresentation.Decorate(rows);
+                        };
+                    }
+                    else if (definition.Default.Codec == "InputBinding" && service is IForgeSettingsCapture capture && capture.CanCapture(_id))
                     {
                         var control = new VisualElement(); var label = new Label(); control.Add(label);
-                        var button = new Button(async () =>
+                        var button = new Button(() => Capture(capture)) { text = "Change Binding", name = "change_binding" }; control.Add(button);
+                        control.Add(new Button(() =>
                         {
-                            try { _status.text = "Press a control. Escape cancels; capture times out after 10 seconds."; string error = await capture.CaptureAsync(_id, _lifetime.Token); if (!_disposed) { Refresh(); if (error != null) _status.text = error; } }
-                            catch (Exception error) { if (!_disposed) _status.text = error.Message; }
-                        }) { text = "Change Binding" }; control.Add(button); _input = control; _supported = true;
-                        _hydrate = value => { var parts = value.Text.Split('|'); label.text = parts.Length == 5 ? Encoding.UTF8.GetString(Convert.FromBase64String(parts[2])) : "Invalid binding"; };
+                            var fields = Read().DisplayValue.Text.Split('|'); fields[2] = "";
+                            Stage(ForgeSettingValue.Structured("InputBinding", string.Join("|", fields)));
+                        }) { text = "Remove Binding", name = "remove_binding" });
+                        _input = control; _supported = true;
+                        _hydrate = value =>
+                        {
+                            var stateNow = Read(); var active = stateNow?.Effective ?? stateNow?.Committed ?? definition.Default;
+                            label.text = "Current: " + BindingLabel(active) + "\nSelected: " + BindingLabel(value);
+                        };
                     }
                     else
                     {
@@ -90,6 +124,28 @@ namespace Geurts.GameForge.UserInterface
             _resetAction = () => { string error = _service.Reset(_id); if (error != null) _status.text = error; };
             _reset = new Button(_resetAction) { text = "Reset to Default", name = "reset-default" }; Root.Add(_reset);
             _service.Changed += Refresh; Refresh();
+        }
+        /// <summary>Captures through the shared service; cancellation and teardown leave accepted bindings untouched.</summary>
+        private async void Capture(IForgeSettingsCapture capture)
+        {
+            try
+            {
+                _status.text = "Press a control. Escape cancels capture.";
+                string error = await capture.CaptureAsync(_id, _lifetime.Token);
+                if (!_disposed) { Refresh(); if (error != null) _status.text = error; }
+            }
+            catch (Exception error) { if (!_disposed) _status.text = error.Message; }
+        }
+        /// <summary>Formats a concrete control path using the installed Input System's player-facing names.</summary>
+        private static string ControlLabel(string path) => string.IsNullOrEmpty(path) ? "Unbound" : InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+        /// <summary>Reads the published per-binding persistence payload for presentation only.</summary>
+        private static string BindingLabel(ForgeSettingValue value)
+        { var fields = value.Text.Split('|'); return fields.Length == 5 ? ControlLabel(Encoding.UTF8.GetString(Convert.FromBase64String(fields[2]))) : "Invalid binding"; }
+        /// <summary>Formats the complete accepted alternate list without interpreting it as executable data.</summary>
+        private static string AdditionalLabel(ForgeSettingValue value)
+        {
+            var fields = value.Text.Split('|'); if (fields.Length != 2) return "Invalid bindings";
+            return fields[1].Length == 0 ? "None" : string.Join(", ", fields[1].Split(';').Select(item => ControlLabel(Encoding.UTF8.GetString(Convert.FromBase64String(item.Split(',')[1])))));
         }
         private ForgeSettingState Read() => _service.Snapshot().FirstOrDefault(state => state.Definition.Id == _id);
         private void Stage(ForgeSettingValue value) { string error = _service.Stage(_id, value); Refresh(); if (error != null) _status.text = error; }

@@ -1,4 +1,15 @@
-# Auto Settings Menu — UI Foundations 0.12.0 (Preview)
+# Auto Settings Menu — UI Foundations 0.14.0
+## Help: key mapping and conflict popups
+
+With Settings 0.9.0 or newer, the selected gameplay actions expose their original binding fields plus **Action / Additional bindings**. Add Binding captures another independent control; each alternate has Remove Binding. Inventory may use I, Tab, Q and 1 together. There is no preset slot count, subject to the Settings storage bounds. Original binding fields offer Change Binding and Remove Binding. Escape cancels capture.
+
+Editing a conflicting key opens a popup immediately. Both controls are named, with their current and selected bindings and the same editable fields used by the menu. Change or remove either binding to resolve it. A newly introduced collision opens another popup in front; previous popup instances and their edits remain ready behind it. Continue becomes available when that pair is resolved and returns to the previous dialog. Return to editing closes only that dialog and keeps the shared draft. Apply remains blocked until every conflict is resolved. No automatic swap, unbind, apply or save occurs.
+
+The existing navigator owns modality, focus and its configured stack-depth bound. At that bound, remaining collisions stay in validation and are presented after a later edit/review; data is retained. Closing Settings or withdrawing the provider releases only its own dialogs, preserving unrelated popup layers. Bindings use the same Stage/Capture APIs in authored controls, generated menus and conflict editors.
+
+For code integration use UiSettingsBinding(service, settingId) and UiSettingsPresenter(navigator, service, appearance) with the existing bootstrap service. The presenter observes Changed and Validate; it never creates a Settings service or requires its concrete assembly. Ordinary setup uses the existing no-code Auto Settings Menu connection. Unknown codecs/providers remain visibly unavailable. Preview does not capture real input. Physical keyboard/gamepad and rendered acceptance are not certified by nonvisual checks.
+
+
 
 With compatible Settings and God 0.38.3 installed and enabled, open the **Settings System** panel. Create/connect settings, then choose **Auto Settings Menu**. Select its runtime catalogue, existing UI host and menu entry, choose appearance, refresh the preview, review the connection and select **Connect to My Menu**. Save the edited scene or prefab. Apply and Cancel use the same Settings draft as manually placed settings controls.
 
@@ -16,7 +27,7 @@ See the [coordinated acceptance report](https://github.com/Geurtsy/com.geurts.ga
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.5",
+  "packageVersion": "0.14.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0",

@@ -1,5 +1,7 @@
-# Integration and Codex workflow — 0.13.5
+# Integration and Codex workflow — 0.14.0
 ## Ownership
+The Settings presenter supports stacked editable binding-conflict dialogs and InputBindingList rows from Settings 0.9.0. Setup, current/selected labels, cancellation and ownership are documented in [Auto Settings Menu](AutoSettingsMenu.md#help-key-mapping-and-conflict-popups).
+
 
 `UserInterfaceBrick` follows God's `IBrick` lifecycle and declares only God as a Geurts dependency. `UserInterfaceService` owns navigators and per-theme appearance services. `UserInterfaceHost` binds a game-owned Panel Renderer and Menu asset to the running brick; disabling/destroying a host releases its callbacks, navigation and input lease. Stopping the brick releases all owned UI. The package does not bootstrap other bricks, load scenes, alter time scale or write a second settings format.
 
@@ -80,7 +82,7 @@ Before installing into a live project, validate in a separate God+UI fixture wit
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.13.5",
+  "packageVersion": "0.14.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0",

@@ -43,7 +43,7 @@ namespace Geurts.GameForge.UserInterface
         /// <summary>Reports known built-in or explicitly registered renderer support without creating a view.</summary>
         /// <param name="codec">Stable codec identity; never a CLR type name.</param>
         /// <returns>The supports result described above.</returns>
-        public static bool Supports(string codec) => codec == "DisplayConfiguration" || codec == "DisplaySize" || codec == "RefreshRate" || codec == "InputBinding" || _factories.ContainsKey(codec);
+        public static bool Supports(string codec) => codec == "DisplayConfiguration" || codec == "DisplaySize" || codec == "RefreshRate" || codec == "InputBinding" || codec == "InputBindingList" || _factories.ContainsKey(codec);
         private sealed class PairView : IUiSettingsStructuredView
         {
             private readonly IntegerField _first, _second;

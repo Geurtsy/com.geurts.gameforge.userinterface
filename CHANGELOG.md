@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0 — 2026-11-11
+
+- Show both conflicting controls with current and selected bindings and editable Change/Remove actions.
+- Open new collision editors above retained earlier dialogs, sharing one pending draft.
+- Render player-added binding lists with Add Binding and per-control removal.
+
+
 ## [0.13.5] - 2026-11-11
 
 - Ship Unity-generated `AGENTS.md.meta` so installed Git packages import their AI instructions without immutable-folder errors.
