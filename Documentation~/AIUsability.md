@@ -12,6 +12,7 @@ After the current Commandments entry and manifest, select the row matching the t
 
 | Task | Minimum package reading |
 |---|---|
+| Configure binding lists and conflict dialogs | [Mapping setup, popup ownership and controls](AutoSettingsMenu.md#help-key-mapping-and-conflict-popups) |
 | Author menus and connect controls | [Read this section](Authoring.md) |
 | Connect a game menu | [Read this section](GameIntegration.md) |
 | Use host APIs and renderer compatibility | [Read this section](Integration.md#ownership) |
