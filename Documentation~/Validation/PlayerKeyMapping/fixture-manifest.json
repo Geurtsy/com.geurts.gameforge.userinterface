@@ -16,12 +16,12 @@
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#7d43f68543499564b76865dfb5c02ebea54eafdc",
-    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#91a54a0a80c5e2582a1f5b6cb199224e164ef0f4",
+    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#f9619eb71ca7d94056990e6fc5b76819814c8fdc",
     "com.unity.modules.terrain": "1.0.0",
     "com.unity.render-pipelines.universal": "git+file:///C:/gfs-urp-universal#93473b3f09559838777181559fcb9334e33c04ef",
     "com.unity.render-pipelines.core": "git+file:///C:/gfs-urp-core#7da8c7e29bb6477bdfd5a3b1323fdd8da62f5d31",
     "com.unity.shadergraph": "git+file:///C:/gfs-urp-shadergraph#23cf60ecf172a016c766e0acb78d84fb47b453d6",
-    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#99b57b67b5a05b94c6dbe322927f583f9a91d45e"
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#ed32ed31906530d61f0d9f2fea6b4ac59fce925d"
   },
   "testables": [
     "com.geurts.gameforge.settings",

@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.14.0",
-  "previousVersion": "0.13.5",
+  "packageVersion": "0.14.1",
+  "previousVersion": "0.14.0",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/Authoring.md",
