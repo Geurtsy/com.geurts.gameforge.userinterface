@@ -146,7 +146,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "scope": "17 focused native nonvisual checks in Unity 6000.6.3f1 against the exact Git candidate; all 73 compiler assemblies qualify with zero default-policy diagnostics. Includes typed sprite authoring, scrollbar/state/lifecycle checks, existing appearance, integration recipe and operation declaration parity.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report."

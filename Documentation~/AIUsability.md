@@ -8,7 +8,7 @@ Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(req
 
 ## Read only for the task
 
-After the current Commandments entry and manifest, select the row matching the task. Follow additional links only when that work needs them. Release evidence and history are optional during game integration.
+After the current Commandments AGENTS.md and its selected owners, select the row matching the task. Follow additional links only when that work needs them. Release evidence and history are optional during game integration.
 
 | Task | Minimum package reading |
 |---|---|
@@ -68,7 +68,7 @@ public static class GeurtsGameForgeUserInterfaceFoundationsAutomationExample
 
 ## Release validation
 
-Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The check rejects stale identity/version/dependencies, unsupported operation claims, unclassified documentation, broken local links and source fingerprints that do not match Unity evidence. `ReleaseDocumentation.json` identifies current guides and historical records. See `AIUsabilityValidation.json` for actual results and limits; a plan is not validation evidence.
+Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The check rejects stale identity/version/dependencies, unsupported operation claims, unclassified documentation, broken local links and C# that differs from the tested Git candidate. `ReleaseDocumentation.json` identifies current guides and historical records. See `AIUsabilityValidation.json` for actual results and limits; a plan is not validation evidence.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
