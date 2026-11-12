@@ -152,6 +152,8 @@ if ($RequireUnityEvidence) {
     Require ($LASTEXITCODE -eq 0) 'Tested candidate is unavailable in the owning repository.'
     & git -C $RepositoryRoot diff --exit-code $evidence.testedCandidateCommit -- '*.cs' | Out-Null
     Require ($LASTEXITCODE -eq 0) 'C# implementation/examples differ from the tested Git candidate.'
+    $untrackedSource = @(& git -C $RepositoryRoot ls-files --others --exclude-standard -- '*.cs')
+    Require ($LASTEXITCODE -eq 0 -and $untrackedSource.Count -eq 0) 'Uncommitted C# sources are outside the tested Git candidate.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }
         $record = @($evidence.integrationRecipes | Where-Object { $_.source -eq $recipe.source })
