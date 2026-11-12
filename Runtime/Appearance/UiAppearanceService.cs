@@ -159,6 +159,8 @@ namespace Geurts.GameForge.UserInterface
             if (root == null) throw new ArgumentNullException(nameof(root));
             root.style.color = GetColor(UI_COLOR_ROLE.TEXT);
             ApplyTree(root, UI_FONT_ROLE.BODY);
+            foreach (var attachment in _attachments)
+                if (attachment.Root == root) attachment.ApplySprites();
         }
 
         /// <summary>Releases all tree subscriptions and the developer theme notification. It never saves or changes asset data.</summary>
@@ -352,6 +354,7 @@ namespace Geurts.GameForge.UserInterface
 
         private sealed class Attachment : IDisposable
         {
+            private readonly UiSpriteSkinBinding _sprites;
             private UiAppearanceService _owner;
             private readonly List<PopupAttachment> _popups = new List<PopupAttachment>();
             private IVisualElementScheduledItem _refreshItem;
@@ -360,6 +363,7 @@ namespace Geurts.GameForge.UserInterface
             internal Attachment(UiAppearanceService owner, VisualElement root)
             {
                 _owner = owner; Root = root;
+                _sprites = new UiSpriteSkinBinding(root, () => owner.Theme.SpriteSkin);
                 Root.RegisterCallback<FocusInEvent>(FocusChanged);
                 Root.RegisterCallback<FocusOutEvent>(FocusChanged);
                 Root.RegisterCallback<PointerOverEvent>(PointerEntered);
@@ -367,6 +371,8 @@ namespace Geurts.GameForge.UserInterface
                 Root.RegisterCallback<PointerDownEvent>(CheckDropdowns, TrickleDown.TrickleDown);
                 Root.RegisterCallback<NavigationSubmitEvent>(CheckDropdowns, TrickleDown.TrickleDown);
             }
+            /// <summary>Refreshes this attachment's optional sprite artwork after semantic colours and fonts.</summary>
+            internal void ApplySprites() { _sprites.Apply(); }
             private void FocusChanged(FocusInEvent evt) { ScheduleRefresh(); }
             private void FocusChanged(FocusOutEvent evt) { ScheduleRefresh(); }
             private void PointerEntered(PointerOverEvent evt) { SetHover(evt.target as VisualElement, true); }
@@ -414,6 +420,7 @@ namespace Geurts.GameForge.UserInterface
             public void Dispose()
             {
                 if (_owner == null) return;
+                _sprites.Dispose();
                 _owner._attachments.Remove(this); _owner = null;
                 _refreshItem?.Pause(); _refreshItem = null;
                 _dropdownItem?.Pause(); _dropdownItem = null;

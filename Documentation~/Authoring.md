@@ -1,5 +1,19 @@
-# Menu authoring — 0.14.1
+# Menu authoring — 0.15.0
 `MenuTemplateUtility.Create("Assets/_Project/UI/MyMenus")` remains the immediate Editor automation API. The window now prepares the same objects as editable drafts first, then creates project-owned assets and a prefab only after **Create assets**. The destination must be a new folder.
+
+## Help: shared sprite skin
+
+Select the game-owned Theme already assigned to a Menu. Expand **Sprite skin**, then Buttons, Panels, Borders, Horizontal scrollbar or Vertical scrollbar. Drag imported **Sprite (2D and UI)** assets into Normal, Hover, Pressed, Focused and Disabled slots. Sharing that Theme shares its artwork across menus and built-in Settings/Appearance scrolling controls. No code or asset-path entry is required. Source edits use the existing Inspector Undo/save workflow.
+
+All artwork is optional. State priority is disabled, pressed, hover, focused, then normal. An unassigned state uses Normal; if neither is assigned, existing inline/USS artwork remains. With an empty skin the existing colour/font behaviour is retained. Artwork uses its original colours by default; enable **Tint With Theme Color** per part to use its semantic background colour. Fonts, text colours, focus borders, layout, scrollbar dimensions, visibility and scrolling logic remain owned by their existing systems.
+
+Set nine-slice borders on the source Sprite in Unity's Sprite Editor. The binding applies those border values and slice scale 1 while the sprite is active. Panel artwork applies to `ggf-panel`; frame artwork applies to `ggf-border` and takes precedence when both are on one element. Use a transparent-centre sprite for a frame; a single element has one background image, so use nested panel/frame elements for two separate images. Native horizontal/vertical scrollbars have independent Track, Thumb, Backward Button and Forward Button slots. The arrows are left/right and up/down respectively. Ordinary sliders keep their existing appearance.
+
+Custom layouts participate through the same classes and native controls. Add `ggf-no-skin` to any subtree that owns its own artwork. Skinning temporarily owns assigned parts' background image, tint and slicing; unassigned parts keep their existing styles. Do not edit those properties concurrently while the attachment owns them. Removing artwork, opting out or disposing the appearance attachment restores the original inline values/USS cascade. The existing semantic colour/font updates remain applied. Sprites and themes stay game-owned and must outlive attached views; player preferences never save or mutate sprites.
+
+Code extensions compose `UiSpriteStates`, `UiScrollbarSprites`, `UiSpriteSkin` and call `UiTheme.ConfigureSpriteSkin`; retain the token from `UiAppearanceService.Attach(root)` and dispose it when the view closes. `Apply(root)` refreshes colours/fonts and any existing attachment's skin; stateful skinning requires Attach. Existing menu hosts already own those attachments. After adding custom controls, call Apply for immediate appearance; an active skin also refreshes enabled state and dynamic descendants every 100ms while attached to a panel. Pointer/keyboard/focus changes refresh through callbacks. Gamepad submit uses native activation and focused artwork; there is no invented held gamepad-press state.
+
+If artwork is absent, check the Theme assignment, Sprite import type, relevant part/state and opt-out ancestors. Existing custom USS can still control layout; shared skin wins only on assigned image/tint/slice properties. Removing the assignments resumes that cascade. No asset scans, packages, artwork downloads, live-consumer installs or authored sprite modifications occur. Nonvisual checks verify typed reference serialization, fallback/disabled states, scrollbar mapping and ownership restoration; rendered/device acceptance is not claimed.
 
 ## Edit before creation
 
@@ -145,7 +159,7 @@ Source changes refresh a host's preview. Runtime focus, current screens, popups 
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.14.1",
+  "packageVersion": "0.15.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0",

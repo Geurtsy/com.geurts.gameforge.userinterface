@@ -5,6 +5,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Reject unrelated failures and stale visual waivers
         shell: pwsh
         run: python Tools~/Tests/test_visual_waiver.py

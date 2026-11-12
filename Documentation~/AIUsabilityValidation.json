@@ -1,25 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.14.1",
-  "sourceFingerprint": "653274554390907d804d5582d74d73868e09edf1652506c26544ebd6ce7939d8",
-  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# text hashes and sorted relative paths.",
-  "recordedUtc": "2026-11-11T05:53:50.657765+00:00",
+  "packageVersion": "0.15.0",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "ed32ed31906530d61f0d9f2fea6b4ac59fce925d",
-  "testedCandidateCommit": "ed32ed31906530d61f0d9f2fea6b4ac59fce925d",
+  "recordedUtc": "2026-11-12T01:54:45.690483+00:00",
+  "testedCandidateCommit": "397b9675adc23d062384f95b6ee639ad551e1027",
+  "candidateCommit": "397b9675adc23d062384f95b6ee639ad551e1027",
   "sourceKind": "git",
-  "resolvedPackageHash": "ed32ed31906530d61f0d9f2fea6b4ac59fce925d",
+  "resolvedPackageHash": "397b9675adc23d062384f95b6ee639ad551e1027",
+  "sourceFingerprint": "186c551b3d6a4b148569302afaf1053bad3e68b5b7c258ebc4241b2714f29fc4",
+  "sourceFingerprintUse": "Informational legacy metadata only; acceptance uses exact Git commit selection, native functional/compiler results and unchanged input file observations.",
   "publicationReady": true,
-  "passed": 5,
+  "passed": 17,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.AppearanceOnlyOffersApprovedUniqueLabelsAndNoApplyAction",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.ApprovedFontSavesOnlyItsIdAndRemovedAssetFallsBack",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.ChoiceSavesImmediatelyAndPreservesEnvelopeAndDeveloperAsset",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.DuplicateDisplayLabelsCannotSelectAnAmbiguousChoice",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.NativeDropdownSurfaceAndGlyphsTrackThemeWithoutOverridingItemStates",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.NoOverrideTracksDeveloperChangesAcrossAttachedAndNewTrees",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.PlayerStoreUsesPersistentDataRatherThanEditorProjectSettings",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.ResetSavesRemovalAndFutureDeveloperDefaultsApply",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.RestoreRejectsRemovedUnknownDuplicateAndDisabledRoleChoices",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.RevokingPermissionOrRemovingOptionImmediatelyFallsBackWithoutAssetMutation",
+    "Geurts.GameForge.UserInterface.Tests.SpriteSkinTests.InspectorReferenceRoundTripRetainsSpritesAndExistingThemeIdentity",
+    "Geurts.GameForge.UserInterface.Tests.SpriteSkinTests.ScrollViewsMapBothOrientationsWithoutSkinningOrdinarySliders",
+    "Geurts.GameForge.UserInterface.Tests.SpriteSkinTests.SharedMenusAndDynamicControlsPreserveOptOutAndReleaseOwnership",
+    "Geurts.GameForge.UserInterface.Tests.SpriteSkinTests.StateFallbackAndRemovingSkinRestoreAuthoredStyles",
     "Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews",
-    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.AlternateBindingRowsHaveNoPresetSlotLimit",
-    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.BindingConflictsStackAndReturnToTheOriginalEditor",
-    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DetachedPresenterIsNotReady",
-    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisposingSettingsBeneathAnotherPopupPreservesTheOtherOwner"
+    "Geurts.GameForge.UserInterface.Tests.SpriteSkinInteractionTests.PointerStatesAndEnabledRefreshReleaseWithTheAttachment",
+    "SpriteSkinOperationDeclarationTests.ExactGitCandidateMatchesDiscoveredOperations"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -34,72 +46,84 @@
     }
   ],
   "compilerQualification": {
-    "passed": true,
-    "assemblies": 80,
-    "diagnostics": 0,
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "assemblies": 73,
+    "inputs": 4097,
     "inputsUnchanged": true,
     "diagnosticPolicyCopiesUnchanged": true,
-    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "archiveSha256": "04f2236b682983a335d5b86c9073c579f3a61321a2dda7aa14c4f4084a7b7dd3",
-    "scope": "Compare every actual current native response/source/reference/analyzer/policy input with the successful 80-assembly baseline. Requalify every changed assembly with the same default-diagnostic policy; reuse only byte-identical complete inputs. No source/cache/policy files are edited.",
-    "testedPackageVersions": {
-      "settings": "0.9.1",
-      "userinterface": "0.14.1",
-      "god": "0.44.0"
-    },
-    "testedGitPins": {
-      "settings": "f9619eb71ca7d94056990e6fc5b76819814c8fdc",
-      "userinterface": "ed32ed31906530d61f0d9f2fea6b4ac59fce925d"
-    },
-    "owningCSharpSourceFingerprint": "653274554390907d804d5582d74d73868e09edf1652506c26544ebd6ce7939d8",
-    "summary": "Documentation~/Validation/PlayerKeyMapping/qualification-summary.json",
-    "archive": "Documentation~/Validation/PlayerKeyMapping/default-diagnostics.zip",
-    "requalifiedAssemblies": 14,
-    "reusedAssemblies": 66
+    "diagnostics": 0,
+    "failedAssemblies": [],
+    "elapsedSeconds": 54.25308680534363,
+    "scope": "Every discovered source-bearing native library compiler response, with default warning diagnostics and warnings-as-errors in private response copies. No native inputs or policies changed.",
+    "inputObservation": "file-size-and-mtime; no content-hash validation"
+  },
+  "testedPackageSources": {
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dc87a2d5cc1f4b1fe4bc777512abf006883214c0",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#8525f7621915d97a3ed058186b54bb10567fc18a",
+    "com.unity.inputsystem": "git+file:///C:/gfmp-input?path=/Packages/com.unity.inputsystem#f8e45de664d1dc6620818e9f3684d1d46b650547",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.render-pipelines.core": "file:GeurtsCompatibility/ggf-core-1762",
+    "com.unity.render-pipelines.universal": "file:GeurtsCompatibility/ggf-urp-1762",
+    "com.unity.shadergraph": "file:GeurtsCompatibility/5324d385e704",
+    "com.unity.test-framework": "git+file:///C:/gfmp-testframework?path=/package#b30b3dabd788d85f286ebf3b1677055e3f35926e",
+    "com.unity.ugui": "git+file:///C:/ggf-ugui-fix?path=/com.unity.ugui#c204b6037d1f858e5bd43216ad6a2390bd5c4276",
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.terrain": "1.0.0",
+    "com.unity.modules.terrainphysics": "1.0.0",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.modules.unitywebrequestaudio": "1.0.0",
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#397b9675adc23d062384f95b6ee639ad551e1027"
+  },
+  "licensedDependencies": {
+    "OdinInspector": "4.0.2.4, existing licensed fixture distribution retained privately",
+    "QuantumConsole": "Existing separately acquired fixture distribution; no vendor source redistributed"
   },
   "functionalEvidence": {
-    "caseResults": {
-      "Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews": "mapping2.xml",
-      "Geurts.GameForge.UserInterface.Tests.NavigatorTests.AlternateBindingRowsHaveNoPresetSlotLimit": "mapping2.xml",
-      "Geurts.GameForge.UserInterface.Tests.NavigatorTests.BindingConflictsStackAndReturnToTheOriginalEditor": "mapping2.xml",
-      "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DetachedPresenterIsNotReady": "mapping.xml",
-      "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisposingSettingsBeneathAnotherPopupPreservesTheOtherOwner": "mapping.xml"
-    },
-    "interpretation": "Latest successful result per relevant check. Earlier failures are retained in the raw reports and superseded only as described below.",
-    "resolvedFailures": [
-      "The first input conflict check exposed independent application order; input-owned settings now form one restoration group, and the same check passes in mapping2.xml.",
-      "The first no-code catalogue check found the isolated fixture lacked Commandments. The exact 0.73.0 snapshot was added outside Assets; the unchanged check then passes in catalogue.xml."
+    "editMode": "Validation/SpriteSkin/final.xml",
+    "runtime": "Validation/SpriteSkin/runtime.xml",
+    "operationDiscovery": "Validation/SpriteSkin/discovery.xml",
+    "compiler": "Validation/SpriteSkin/compiler-summary.json",
+    "compilerLogs": "Validation/SpriteSkin/compiler-logs.zip",
+    "scope": "Actual Git-resolved candidate in an isolated Windows Unity fixture. Typed Sprite Inspector assignment and native asset save/reload, state fallback/inherited disable, both native scrollbar orientations, custom opt-out, ownership cleanup, existing appearance and integration recipe; attached runtime panel pointer/keyboard/focus, dynamic controls, scheduled enabled refresh and disposal. Declaration parity uses supported God APIs without executing mutations.",
+    "earlierFailures": "Initial fixture checks had package resolution disabled, used an unsupported null-managed-object JSON-overwrite round-trip, attempted pointer dispatch without a panel, then focused a zero-sized control. Final results use actual UPM, native asset save/reload and an attached sized runtime panel. No failed result was waived.",
+    "runCommands": [
+      "Unity.exe -batchmode -nographics -disable-audio -projectPath C:/gf-skin-test -runTests -testPlatform EditMode -testFilter SpriteSkinTests;AppearanceTests;UiIntegrationRecipeTests -testResults final.xml -logFile final.log",
+      "Unity.exe -batchmode -nographics -disable-audio -projectPath C:/gf-skin-test -runTests -testPlatform PlayMode -testFilter SpriteSkinInteractionTests -testResults runtime.xml -logFile runtime.log",
+      "Unity.exe -batchmode -nographics -disable-audio -projectPath C:/gf-skin-test -runTests -testPlatform EditMode -testFilter SpriteSkinOperationDeclarationTests -testResults discovery.xml -logFile discovery.log"
     ],
-    "reusedEvidence": "Two neutral-service UI withdrawal/readiness checks from mapping.xml retain identical UI production/fixture inputs. All changed Settings input checks and both supported integration recipes pass in mapping2.xml.",
-    "patchReuse": {
-      "functionalPackageVersion": "0.14.0",
-      "functionalCandidate": "99b57b67b5a05b94c6dbe322927f583f9a91d45e",
-      "reason": "All C# is byte-identical except the owning PackageVersion constant. Existing successful functional checks and exact recipe sources are reused; every affected current compiler input is requalified."
-    }
+    "discoveryFixture": "Copy the retained .cs.txt fixture into an isolated Editor test assembly referencing God.Editor, God and UserInterface; the existing checked examples compiled in that same assembly."
   },
   "documentationImpact": {
-    "commandmentsSource": "C:/gf-keys-docs",
-    "commandmentsRevision": "e7a000fc856f862bf96edf3b940b01393de6be42",
-    "editedOwners": [
-      "Settings control provider, catalogue membership and owning guides",
-      "UI control rows, collision popup ownership and owning guides",
-      "Commandments catalogue and relevant usage-index sections"
+    "authorityCommit": "2315fffbe421b86029f3af1c07a65e5ca194b717",
+    "edited": [
+      "Owning Theme/API/Help and authoring guides, capability/runtime/package/release metadata",
+      "Commandments catalogue and User Interface usage section; package metadata synchronization"
     ],
-    "unaffected": "No God contract, mandatory dependency minimum or live game project changed.",
-    "outstanding": "Publish both validated owners and update their exact catalogue/usage pins."
+    "unaffected": "God contracts, Settings providers, mandatory dependencies, navigation and player preferences are unchanged. Consumer authoring assets are not migrated.",
+    "consumerAdoption": "Not performed; source release and catalogue publication only."
   },
   "visualChecks": {
     "performed": false,
     "required": false,
-    "reason": "Commandments forbids visual checks; all UI checks inspect programmatic state and callbacks without desktop control."
+    "reason": "Selected Commandments prohibit visual checks."
   },
   "unverifiedLimits": [
-    "Physical keyboard/gamepad input and rendered layout were not tested.",
-    "The compiler fixture reuses the existing reviewed private Input System, test-framework, uGUI and URP/Core/Shader Graph source profile. Original vendor/cache files were not patched by this task; stock sources are not certified by this result.",
-    "No live game or installed consumer was updated. Additional lists retain the existing bounded structured-value/XML storage limits."
+    "Rendered appearance, physical mouse/keyboard/gamepad use, player/IL2CPP builds and other Editors were not tested.",
+    "The isolated fixture retains the existing reviewed private Input System, test-framework, uGUI and URP/Core/Shader Graph profile; this task does not certify unprepared stock dependency sources.",
+    "Gamepad submit uses focused artwork; no held gamepad-press state is supplied.",
+    "Artwork, themes and layout remain game-owned; no game or installed consumer was updated."
   ],
-  "packagingCorrection": {
-    "previousPackageVersion": "0.14.0",
-    "currentArchive": "Reports/logs/responses/policy only; no compiled dependencies or symbols. Earlier immutable Git releases remain historical; use the corrected current catalogue cohort."
+  "pathPreflight": {
+    "longestActualFixturePath": 207,
+    "maximumAllowed": 259
   }
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.14.1",
+  "packageVersion": "0.15.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -87,6 +87,17 @@
       "validation": [
         "focused_nonvisual_conflict_stack_and_binding_row_checks"
       ]
+    },
+    {
+      "id": "shared_sprite_skin",
+      "description": "Optional Inspector-authored typed Sprite states for buttons, panels, borders and both native scrollbar orientations; missing art retains existing styles.",
+      "implemented": true,
+      "maturity": "Implemented; focused nonvisual Unity checks recorded in owner evidence.",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "SpriteSkinTests: typed reference round-trip, state fallback/disabled, native scrollbar mapping, opt-out and lifecycle restoration."
+      ]
     }
   ],
   "operations": [
@@ -135,7 +146,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "scope": "17 focused native nonvisual checks in Unity 6000.6.3f1 against the exact Git candidate; all 73 compiler assemblies qualify with zero default-policy diagnostics. Includes typed sprite authoring, scrollbar/state/lifecycle checks, existing appearance, integration recipe and operation declaration parity.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report."

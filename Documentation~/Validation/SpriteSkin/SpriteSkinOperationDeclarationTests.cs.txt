@@ -1,0 +1,26 @@
+using System.IO;
+using System.Linq;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEditor.PackageManager;
+using UnityEngine;
+
+/// <summary>Checks published candidate operation exposure through God's supported discovery contract without executing actions.</summary>
+public sealed class SpriteSkinOperationDeclarationTests
+{
+    /// <summary>Compares actual owner actions, confirmation flags and declarations in the isolated Git-resolved fixture.</summary>
+    [Test]
+    public void ExactGitCandidateMatchesDiscoveredOperations()
+    {
+        var package = PackageInfo.GetAllRegisteredPackages().Single(value => value.name == "com.geurts.gameforge.userinterface");
+        Assert.That(package.source, Is.EqualTo(PackageSource.Git));
+        Assert.That(package.version, Is.EqualTo("0.15.0"));
+        var declaration = JsonUtility.FromJson<ForgeCapabilityDeclaration>(File.ReadAllText(Path.Combine(package.resolvedPath, "ForgeCapabilities.json")));
+        ForgeProjectReport.ValidateDeclaration(declaration, package.name, package.version);
+        var actual = ForgeOperations.Discover(package.name);
+        ForgeProjectReport.ValidateDeclaredOperations(declaration, actual);
+        Assert.That(actual.Select(value => value.Id), Is.EquivalentTo(declaration.operations.Select(value => value.id)));
+        foreach (var operation in actual)
+            Assert.That(operation.ConfirmationRequired, Is.EqualTo(declaration.operations.Single(value => value.id == operation.Id).confirmationRequired));
+    }
+}

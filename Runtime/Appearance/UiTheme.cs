@@ -104,6 +104,19 @@ namespace Geurts.GameForge.UserInterface
         [ForgeSection("Fonts"), BoxGroup("Fonts/Values", false), SerializeField, ListDrawerSettings(ShowFoldout = true, DefaultExpandedState = true), Tooltip("One entry for Heading, Body and Button. Imported Font assets remain developer-owned.")]
         private UiFontRole[] _fonts = { new UiFontRole(UI_FONT_ROLE.HEADING), new UiFontRole(UI_FONT_ROLE.BODY), new UiFontRole(UI_FONT_ROLE.BUTTON) };
 
+        [ForgeSection("Sprite skin"), BoxGroup("Sprite skin/Values", false), SerializeField, Tooltip("Optional shared game-owned artwork. Drag Sprite assets into the state slots; empty slots retain existing styles. Borders use the sprite's Sprite Editor slicing.")]
+        private UiSpriteSkin _spriteSkin = new UiSpriteSkin();
+
+        /// <summary>Optional artwork shared by every menu attached to this theme; player choices never mutate it.</summary>
+        public UiSpriteSkin SpriteSkin => _spriteSkin;
+
+        /// <summary>Replaces optional typed sprite configuration and refreshes attached views without changing colours, fonts or preferences.</summary>
+        public void ConfigureSpriteSkin(UiSpriteSkin spriteSkin)
+        {
+            _spriteSkin = spriteSkin;
+            NotifyChanged();
+        }
+
         public string ThemeId => _themeId;
         public IReadOnlyList<UiColorRole> Colors => _colors ?? Array.Empty<UiColorRole>();
         public IReadOnlyList<UiFontRole> Fonts => _fonts ?? Array.Empty<UiFontRole>();
