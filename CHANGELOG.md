@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.15.0] - 2026-11-12
+
+- Added optional shared Theme sprite skin with typed game-owned Sprite references, normal/hover/pressed/focused/disabled button artwork, panel/frame artwork and horizontal/vertical native scrollbar parts.
+- Preserve existing colours, fonts, custom layout opt-out and unassigned-art fallback; dispose restores original artwork and slicing.
+- Added focused nonvisual authoring, native-control and lifecycle checks; no consumer update.
+
 ## 0.14.1 — 2026-11-11
 
 - Ship only validation logs, response files, diagnostic policy and reports; omit compiled dependency outputs from the evidence archive. Keymapping behavior is unchanged.

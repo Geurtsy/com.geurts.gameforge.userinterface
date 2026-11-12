@@ -145,7 +145,13 @@ $sha = [Security.Cryptography.SHA256]::Create()
 try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($entries -join "`n")))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
-    Require ($evidence.packageVersion -eq $package.version -and $evidence.sourceFingerprint -eq $fingerprint -and $evidence.unityVersion -eq '6000.6.3f1') 'Unity evidence does not match the current source/version.'
+    Require ($evidence.packageVersion -eq $package.version -and $evidence.unityVersion -eq '6000.6.3f1') 'Unity evidence does not match the current source/version.'
+    # Bind native results to exact Git source; digest fields remain informational legacy metadata.
+    Require ($evidence.testedCandidateCommit -cmatch '^[0-9a-f]{40}$') 'Unity evidence lacks its exact tested Git candidate.'
+    & git -C $RepositoryRoot cat-file -e ($evidence.testedCandidateCommit + '^{commit}')
+    Require ($LASTEXITCODE -eq 0) 'Tested candidate is unavailable in the owning repository.'
+    & git -C $RepositoryRoot diff --exit-code $evidence.testedCandidateCommit -- '*.cs' | Out-Null
+    Require ($LASTEXITCODE -eq 0) 'C# implementation/examples differ from the tested Git candidate.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }
         $record = @($evidence.integrationRecipes | Where-Object { $_.source -eq $recipe.source })
@@ -157,11 +163,10 @@ if ($RequireUnityEvidence) {
         Require ($visual.status -ceq 'user-waived' -and $visual.visualWaived -eq $true -and $visual.passed -eq $false -and
             $visual.userInstruction -ceq 'Ignore visual checks and push. Continue live queue.' -and $visual.desktopControlStopped -eq $true -and
             $visual.compilerWaived -eq $false -and $visual.functionalFailuresWaived -eq $false -and
-            $visual.packageVersion -eq $package.version -and $visual.sourceFingerprint -eq $fingerprint) 'Visual waiver is absent, broader than authorized, or stale.'
+            $visual.packageVersion -eq $package.version -and $visual.sourceCommit -eq $evidence.testedCandidateCommit) 'Visual waiver is absent, broader than authorized, or stale.'
     }
     Require ($evidence.compilerQualification.diagnosticPolicyVersion -ceq 'native-default-diagnostics-v1' -and
-        $evidence.compilerQualification.diagnostics -eq 0 -and $evidence.compilerQualification.inputsUnchanged -eq $true -and
-        $evidence.compilerQualification.owningCSharpSourceFingerprint -eq $fingerprint) 'Default diagnostic-policy compiler proof is missing or does not match source.'
+        $evidence.compilerQualification.diagnostics -eq 0 -and $evidence.compilerQualification.inputsUnchanged -eq $true) 'Default diagnostic-policy compiler proof is missing or does not match source.'
     Require (($evidence.failed -eq 0 -or (Test-OnlyAuthorizedVisualFailures $evidence)) -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass; unrelated failures cannot be waived.'
     if ($evidence.PSObject.Properties.Name -contains 'publicationReady') { Require ([bool]$evidence.publicationReady) 'Required acceptance is still pending. See the candidate validation record before publishing.' }
 }

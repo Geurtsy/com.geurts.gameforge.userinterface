@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.14.1",
+  "packageVersion": "0.15.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -86,6 +86,17 @@
       "operations": [],
       "validation": [
         "focused_nonvisual_conflict_stack_and_binding_row_checks"
+      ]
+    },
+    {
+      "id": "shared_sprite_skin",
+      "description": "Optional Inspector-authored typed Sprite states for buttons, panels, borders and both native scrollbar orientations; missing art retains existing styles.",
+      "implemented": true,
+      "maturity": "Implemented; focused nonvisual Unity checks recorded in owner evidence.",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "SpriteSkinTests: typed reference round-trip, state fallback/disabled, native scrollbar mapping, opt-out and lifecycle restoration."
       ]
     }
   ],

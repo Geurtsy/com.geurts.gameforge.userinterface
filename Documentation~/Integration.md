@@ -1,4 +1,4 @@
-# Integration and Codex workflow — 0.14.1
+# Integration and Codex workflow — 0.15.0
 ## Ownership
 The Settings presenter supports stacked editable binding-conflict dialogs and InputBindingList rows from Settings 0.9.0. Setup, current/selected labels, cancellation and ownership are documented in [Auto Settings Menu](AutoSettingsMenu.md#help-key-mapping-and-conflict-popups).
 
@@ -24,6 +24,7 @@ Appearance choices use a fresh God `BrickSettingsStore` envelope for each save, 
 | `SettingsTemplateUtility.Create(assetPath)` | Editor-only ordered Settings Screen; requires an unused asset path in an existing project UI folder |
 | `MenuAsset.Configure`, `ConfigurePauseActions` | Explicit source configuration; caller owns Editor dirty marking |
 | `ScreenAsset.ConfigureControls`, `Controls`, `ConfigurePresentation` | Ordered heading/button/toggle/slider/dropdown authoring; `Configure` and `UiButtonBinding` remain compatible |
+| `UiTheme.SpriteSkin`, `ConfigureSpriteSkin`, `UiSpriteStates`, `UiScrollbarSprites`, `UiSpriteSkin` | Typed optional artwork; [shared binding, fallback and ownership](Authoring.md#help-shared-sprite-skin) |
 | `UiTheme.Configure`, `ValidateConfiguration` | Theme definition and current validation |
 | `UserInterfaceHost.Ready`, `Released`, `Navigator` | Observe host ownership without global singletons |
 | `UserInterfaceHost.OpenSettings`, `OpenAppearance`, `Resume`, `ReturnToMain` | Common menu navigation through the existing host navigator |
@@ -82,7 +83,7 @@ Before installing into a live project, validate in a separate God+UI fixture wit
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.14.1",
+  "packageVersion": "0.15.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0",
