@@ -1,0 +1,131 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "baselineSourceCommit": "58da5e6f36973fcb59209e5ae31b42d4f6c1a70e",
+  "candidateSourceCommit": "68980b589575157fccf279dee8afb729d0e6001a",
+  "sourceFingerprint": "a51b883856a44b55ff0767d66d136a6eb403b1b5271923478dba40aa96b17eaf",
+  "fixtureScope": "Windows Unity Editor, detached UI Toolkit tree with 385 authored nodes, without a live panel. Timed explicit UiAppearanceService.Apply calls after theme configuration and preference persistence. Each of 17 samples ran 64 passes after 12 warmups. Theme configured 11 color roles with 16 approved options each and three imported-font roles.",
+  "probeSha256": "2855e6ba64af05981cafb27660fa9fa65dbfff8700207c9171294139af8294b2",
+  "baselineExecution": {
+    "resultSha256": "54011c22541dc86614d7e8fc1eb44716aa833143bc317636c4b2ca9d9cf9d4b3",
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "startUtc": "2026-11-29 09:15:09Z",
+    "endUtc": "2026-11-29 09:15:25Z"
+  },
+  "candidateExecution": {
+    "resultSha256": "45d445e2de866217915a59c1a1f407ba5ba9222d34e58697ea327a474acf6c2c",
+    "passed": 35,
+    "failed": 0,
+    "skipped": 0,
+    "startUtc": "2026-11-29 09:21:21Z",
+    "endUtc": "2026-11-29 09:21:31Z"
+  },
+  "limitations": [
+    "The runs used the same Unity installation, machine, theme fixture and probe in separate Editor sessions.",
+    "The managed byte counter reported zero in both runs. Timing is the measured improvement.",
+    "The fixture measures the explicit appearance pass. Player frame rate, layout and physical input were outside the fixture."
+  ],
+  "cases": [
+    {
+      "storedApprovedChoices": false,
+      "baseline": {
+        "medianReportedManagedBytesPerPass": 0,
+        "medianMicrosecondsPerPass": 4488.969,
+        "sortedMicrosecondsPerPass": [
+          4176.731,
+          4226.952,
+          4249.361,
+          4293.744,
+          4297.041,
+          4345.239,
+          4363.147,
+          4482.377,
+          4488.969,
+          4513.833,
+          4522.802,
+          4579.622,
+          4739.659,
+          4756.539,
+          4831.497,
+          5060.192,
+          5435.8
+        ]
+      },
+      "candidate": {
+        "medianReportedManagedBytesPerPass": 0,
+        "medianMicrosecondsPerPass": 2670.309,
+        "sortedMicrosecondsPerPass": [
+          2478.075,
+          2511.0,
+          2531.345,
+          2540.027,
+          2595.367,
+          2606.569,
+          2613.564,
+          2632.617,
+          2670.309,
+          2725.633,
+          2740.788,
+          2751.403,
+          2757.031,
+          2864.708,
+          3120.2,
+          3203.941,
+          3223.823
+        ]
+      },
+      "candidateToBaselineMedianTimeRatio": 0.5949
+    },
+    {
+      "storedApprovedChoices": true,
+      "baseline": {
+        "medianReportedManagedBytesPerPass": 0,
+        "medianMicrosecondsPerPass": 10172.878,
+        "sortedMicrosecondsPerPass": [
+          9805.555,
+          9832.48,
+          9840.647,
+          9931.65,
+          9988.425,
+          9997.323,
+          10053.555,
+          10071.292,
+          10172.878,
+          10348.084,
+          10361.614,
+          10450.731,
+          10494.645,
+          10566.442,
+          10713.573,
+          10853.547,
+          10938.464
+        ]
+      },
+      "candidate": {
+        "medianReportedManagedBytesPerPass": 0,
+        "medianMicrosecondsPerPass": 5092.059,
+        "sortedMicrosecondsPerPass": [
+          4826.455,
+          4857.972,
+          4858.522,
+          4861.855,
+          4912.638,
+          4949.447,
+          4968.056,
+          4977.931,
+          5092.059,
+          5123.494,
+          5148.264,
+          5190.113,
+          5210.319,
+          5211.873,
+          5248.256,
+          5256.167,
+          5288.189
+        ]
+      },
+      "candidateToBaselineMedianTimeRatio": 0.5006
+    }
+  ]
+}
