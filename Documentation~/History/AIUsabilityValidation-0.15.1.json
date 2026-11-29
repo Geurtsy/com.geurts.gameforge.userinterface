@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.userinterface",
+  "packageVersion": "0.15.1",
+  "unityVersion": "6000.6.10f1",
+  "documentationAuthorityCommit": "bf315b68bb0843cf0599367ff568560dd760057e",
+  "recordedUtc": "2026-11-29T09:23:10.674660+00:00",
+  "testedCandidateCommit": "68980b589575157fccf279dee8afb729d0e6001a",
+  "sourceFingerprint": "a51b883856a44b55ff0767d66d136a6eb403b1b5271923478dba40aa96b17eaf",
+  "publicationReady": true,
+  "resultSha256": "45d445e2de866217915a59c1a1f407ba5ba9222d34e58697ea327a474acf6c2c",
+  "passed": 35,
+  "failed": 0,
+  "skipped": 0,
+  "startUtc": "2026-11-29 09:21:21Z",
+  "endUtc": "2026-11-29 09:21:31Z",
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.AppearanceOnlyOffersApprovedUniqueLabelsAndNoApplyAction",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.ApprovedFontSavesOnlyItsIdAndRemovedAssetFallsBack",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.ChoiceSavesImmediatelyAndPreservesEnvelopeAndDeveloperAsset",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.DuplicateDisplayLabelsCannotSelectAnAmbiguousChoice",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.NativeDropdownSurfaceAndGlyphsTrackThemeWithoutOverridingItemStates",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.NoOverrideTracksDeveloperChangesAcrossAttachedAndNewTrees",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.PlayerStoreUsesPersistentDataRatherThanEditorProjectSettings",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.ResetSavesRemovalAndFutureDeveloperDefaultsApply",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.RestoreRejectsRemovedUnknownDuplicateAndDisabledRoleChoices",
+    "Geurts.GameForge.UserInterface.Tests.AppearanceTests.RevokingPermissionOrRemovingOptionImmediatelyFallsBackWithoutAssetMutation",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.AlternateBindingRowsHaveNoPresetSlotLimit",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.BindingConflictsStackAndReturnToTheOriginalEditor",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.BindingErrorsNameMissingControlsWithoutChangingTree",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ChangedFailureLeavesCommittedStateAndDoesNotSkipOtherSubscribers",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ClearReleasesEveryViewOnceEvenWhenOneReleaseThrows",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.CloseReleasesBindingsBeforeNextOpening",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.DepthAndUnknownIdentityDoNotInvokeFactoryOrChangeState",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.DisposeFromChangedStopsLaterCallbacksAndRemovesOnlyOwnedTree",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.DisposeStillRemovesOwnedTreeWhenReleaseFails",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.FactoryFailureAndInvalidTreesLeaveCurrentViewIntact",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.NativeTreeReleaseStillReleasesEveryConsumerBindingExactlyOnce",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.NondismissiblePopupBlocksBackButProgrammaticCloseWorks",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ReentrantFactoryIsRejectedBeforeAnyStackChange",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.RegistrationRequiresUnusedUniqueIdentityAndClearRetainsDefinitions",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ReplaceAtDepthLimitCommitsNewViewAndReleasesRetiredViewsOnce",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ReplaceFailurePreservesScreenHistoryPopupAndBindings",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ReplaceReleaseFailureKeepsNewViewUsableAndCleansOtherViews",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ScreensPreserveHistoryAndPopupKeepsUnderlyingViewVisible",
+    "Geurts.GameForge.UserInterface.Tests.SpriteSkinTests.InspectorReferenceRoundTripRetainsSpritesAndExistingThemeIdentity",
+    "Geurts.GameForge.UserInterface.Tests.SpriteSkinTests.ScrollViewsMapBothOrientationsWithoutSkinningOrdinarySliders",
+    "Geurts.GameForge.UserInterface.Tests.SpriteSkinTests.SharedMenusAndDynamicControlsPreserveOptOutAndReleaseOwnership",
+    "Geurts.GameForge.UserInterface.Tests.SpriteSkinTests.StateFallbackAndRemovingSkinRestoreAuthoredStyles",
+    "Geurts.GameForge.UserInterface.Validation.AppearanceCost.MeasureAppearancePass(False)",
+    "Geurts.GameForge.UserInterface.Validation.AppearanceCost.MeasureAppearancePass(True)"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews"
+      ]
+    }
+  ],
+  "compilerQualification": {
+    "passed": true,
+    "assemblies": 37,
+    "sources": 1547,
+    "diagnostics": 0,
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "inputsUnchanged": true,
+    "source": "Documentation~/Validation/RuntimeAppearance/CompilerReplay.json"
+  },
+  "performance": "Documentation~/Validation/RuntimeAppearance/AppearanceBenchmark.json",
+  "summaryCoverage": "Documentation~/Validation/RuntimeAppearance/SummaryCoverage.json",
+  "testedPackageSources": {
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#4af362a990f66b431184805f4e3715afa6b32ea6",
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#40af5122a2ba1a9702eae44ae89484848fed94ee",
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#68980b589575157fccf279dee8afb729d0e6001a"
+  },
+  "visualChecks": {
+    "performed": false,
+    "required": false
+  },
+  "consumerInstallation": "Separate explicit operation.",
+  "unverified": [
+    "A Windows player, physical input and live consumer behavior were outside the Editor fixture.",
+    "The fixture resolved the local prepared Input System, uGUI, test framework and licensed toolchain."
+  ]
+}
