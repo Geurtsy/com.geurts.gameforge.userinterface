@@ -1,4 +1,4 @@
-# Integration and Codex workflow — 0.15.0
+# Integration and Codex workflow — 0.15.1
 ## Ownership
 The Settings presenter supports stacked editable binding-conflict dialogs and InputBindingList rows from Settings 0.9.0. Setup, current/selected labels, cancellation and ownership are documented in [Auto Settings Menu](AutoSettingsMenu.md#help-key-mapping-and-conflict-popups).
 
@@ -12,6 +12,14 @@ Panel Renderer root access uses Unity's versioned `RegisterUIReloadCallback`/`Un
 An existing `UIDocument` remains a compatibility surface when no Panel Renderer is present. The package never silently rewrites existing scenes/prefabs. `UiPanelUpgradeUtility.CanUpgrade` and `Upgrade` in the Editor assembly expose the explicit standalone-host conversion used by the Inspector. Conversion replaces only the rendering component, preserves its supported settings and host references, records Undo, and never saves the scene or prefab. Nested UI Documents and serialized bindings to the legacy component require a coordinated owner-specific conversion. Refer to [Unity's migration guidance](https://docs.unity.com/en-us/engine/6000.6/manual/uitoolkits/uielements/uie-support-for-runtime-ui/uie-render-runtime-ui/uie-create-ui-document-component).
 
 Appearance choices use a fresh God `BrickSettingsStore` envelope for each save, preserving other stored fields and the enabled flag. The explicit player root stays under `Application.persistentDataPath/GeurtsGameForge` even in Editor Play. Developer brick options retain God's normal settings root.
+
+## Help: shared appearance
+
+Assign a developer-owned Theme to the Menu used by each UI host. Configure color roles and imported font assets in the Theme Inspector. Enable player selection only for the roles that should appear in the Appearance popup. For example, approve an alternate Accent color for a theme shared by main and pause menus. A player choice saves immediately and reaches open views.
+
+For custom trees, obtain the existing `UiAppearanceService` for the same Theme, attach the root, then dispose the returned token with the view. Call `Apply` after adding native controls. Effective roles follow the current authored defaults and approvals. If a choice is missing or ambiguous, check the role's unique identity, label and asset assignment. An unassigned font follows the existing panel and stylesheet cascade.
+
+The [release validation](AIUsabilityValidation.json) records persistence, fallback and navigation checks along with the measured appearance pass.
 
 ## APIs
 
@@ -83,7 +91,7 @@ Before installing into a live project, validate in a separate God+UI fixture wit
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.0",
+  "packageVersion": "0.15.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0",

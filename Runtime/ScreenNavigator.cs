@@ -59,6 +59,8 @@ namespace Geurts.GameForge.UserInterface
 
         // A source-asset preview refresh recreates views, but must retain screen history and popup layers.
         // This snapshot is transient and deliberately contains no visual trees or serialized state.
+        /// <summary>Captures screen and pop-up identifiers in stack order for transient view recreation.</summary>
+        /// <returns>The ordered navigation history without its visual elements.</returns>
         internal NavigationSnapshot CaptureSnapshot()
         {
             CheckReady();
@@ -69,10 +71,14 @@ namespace Geurts.GameForge.UserInterface
             return new NavigationSnapshot(screens, popups);
         }
 
+        /// <summary>Carries the screen and pop-up identities required to recreate a preview navigation stack.</summary>
         internal sealed class NavigationSnapshot
         {
             internal readonly string[] Screens;
             internal readonly string[] Popups;
+            /// <summary>Retains the ordered identifier arrays for a navigation snapshot.</summary>
+            /// <param name="screens">Screen identities from oldest to newest.</param>
+            /// <param name="popups">Modal identities from oldest to newest.</param>
             internal NavigationSnapshot(string[] screens, string[] popups) { Screens = screens; Popups = popups; }
         }
 
@@ -128,6 +134,8 @@ namespace Geurts.GameForge.UserInterface
         }
 
         // Optional providers can disappear below an unrelated popup. Retire only their own views and definition.
+        /// <summary>Withdraws every view of one provider-owned definition and restores focus when the top view changes.</summary>
+        /// <param name="id">The registered screen or pop-up identity.</param>
         internal void Withdraw(string id)
         {
             CheckReady();
@@ -224,6 +232,11 @@ namespace Geurts.GameForge.UserInterface
             ThrowFailures(failures);
         }
 
+        /// <summary>Validates a fresh view and commits its push, modal open or history replacement.</summary>
+        /// <param name="id">The registered identity to open.</param>
+        /// <param name="popup">Whether the new view is modal.</param>
+        /// <param name="replace">Whether to replace existing navigation entries.</param>
+        /// <returns>Whether the requested transition was admitted and completed.</returns>
         private bool OpenInternal(string id, bool popup, bool replace = false)
         {
             CheckReady();
@@ -271,6 +284,9 @@ namespace Geurts.GameForge.UserInterface
             finally { EndTransition(); }
         }
 
+        /// <summary>Closes the top view and restores focus, respecting the caller's dismissibility requirement.</summary>
+        /// <param name="requireDismissible">Whether a nondismissible view should receive an exit request first.</param>
+        /// <returns>Whether the top view was closed.</returns>
         private bool CloseInternal(bool requireDismissible)
         {
             CheckReady();
@@ -296,18 +312,21 @@ namespace Geurts.GameForge.UserInterface
             finally { EndTransition(); }
         }
 
+        /// <summary>Rejects navigation mutations during an active transition or after disposal.</summary>
         private void CheckReady()
         {
             if (IsDisposed) throw new ObjectDisposedException(nameof(ScreenNavigator));
             if (_transitioning) throw new InvalidOperationException("Screen navigation cannot be mutated during a factory, focus callback, or Changed callback.");
         }
 
+        /// <summary>Leaves the mutation guard and settles any disposal requested during a transition.</summary>
         private void EndTransition()
         {
             _transitioning = false;
             if (_disposeRequested) Dispose();
         }
 
+        /// <summary>Shows the newest screen and enables input only for the topmost screen or modal.</summary>
         private void RefreshVisibility()
         {
             Entry top = Top;
@@ -320,6 +339,8 @@ namespace Geurts.GameForge.UserInterface
             foreach (Entry popup in _popups) popup.Wrapper.SetEnabled(ReferenceEquals(popup, top));
         }
 
+        /// <summary>Detaches owned stacks and releases their callbacks in reverse order.</summary>
+        /// <returns>The callback failures collected during cleanup, when present.</returns>
         private List<Exception> ClearEntries()
         {
             CancelFocusWork();
@@ -337,12 +358,17 @@ namespace Geurts.GameForge.UserInterface
             return failures;
         }
 
+        /// <summary>Releases a navigation entry's consumer binding while retaining any callback error for reporting.</summary>
+        /// <param name="entry">The detached view entry.</param>
+        /// <param name="failures">The accumulated consumer callback failures.</param>
         private static void ReleaseEntry(Entry entry, ref List<Exception> failures)
         {
             try { entry.Definition.Release?.Invoke(entry.Content); }
             catch (Exception exception) { (failures ??= new List<Exception>()).Add(exception); }
         }
 
+        /// <summary>Notifies observers after a committed transition and accumulates callback failures.</summary>
+        /// <param name="failures">The accumulated consumer callback failures.</param>
         private void NotifyChanged(ref List<Exception> failures)
         {
             if (Changed == null) return;
@@ -354,11 +380,15 @@ namespace Geurts.GameForge.UserInterface
             }
         }
 
+        /// <summary>Reports collected callback failures after navigation has settled.</summary>
+        /// <param name="failures">The collected failures, when present.</param>
         private static void ThrowFailures(List<Exception> failures)
         {
             if (failures != null) throw new AggregateException("UI navigation completed, but one or more consumer callbacks failed.", failures);
         }
 
+        /// <summary>Stretches an overlay element across the navigator's content area.</summary>
+        /// <param name="element">The overlay or modal wrapper.</param>
         private static void FillOverlay(VisualElement element)
         {
             element.style.position = Position.Absolute;
@@ -368,6 +398,8 @@ namespace Geurts.GameForge.UserInterface
             element.style.bottom = 0;
         }
 
+        /// <summary>Routes native Cancel to the active navigation stack and contains that input within the view.</summary>
+        /// <param name="evt">The UI Toolkit cancel event.</param>
         private void OnCancel(NavigationCancelEvent evt)
         {
             if (_transitioning || IsDisposed || Top == null) return;
@@ -376,6 +408,8 @@ namespace Geurts.GameForge.UserInterface
             finally { evt.StopPropagation(); }
         }
 
+        /// <summary>Wraps Tab focus inside the top modal using the native focus ring.</summary>
+        /// <param name="evt">The keyboard event reported for the active control.</param>
         private void OnKeyDown(KeyDownEvent evt)
         {
             if (_transitioning || IsDisposed || PopupCount == 0 || evt.keyCode != KeyCode.Tab || evt.ctrlKey || evt.altKey || evt.commandKey) return;
@@ -392,6 +426,8 @@ namespace Geurts.GameForge.UserInterface
             evt.StopImmediatePropagation();
         }
 
+        /// <summary>Connects the current panel and restores the top view's focus after attachment.</summary>
+        /// <param name="evt">The panel attachment event.</param>
         private void OnAttached(AttachToPanelEvent evt)
         {
             if (!ReferenceEquals(evt.target, _root) || IsDisposed) return;
@@ -399,6 +435,8 @@ namespace Geurts.GameForge.UserInterface
             FocusTop(true);
         }
 
+        /// <summary>Cancels delayed focus work and disconnects the former panel.</summary>
+        /// <param name="evt">The panel detachment event.</param>
         private void OnDetached(DetachFromPanelEvent evt)
         {
             if (!ReferenceEquals(evt.target, _root)) return;
@@ -406,6 +444,7 @@ namespace Geurts.GameForge.UserInterface
             UnhookPanel();
         }
 
+        /// <summary>Connects one focus listener to the current panel and releases the previous listener.</summary>
         private void HookPanel()
         {
             VisualElement panelRoot = _root.panel?.visualTree;
@@ -415,6 +454,7 @@ namespace Geurts.GameForge.UserInterface
             _panelRoot?.RegisterCallback<FocusEvent>(OnPanelFocus, TrickleDown.TrickleDown);
         }
 
+        /// <summary>Removes the navigator's focus listener from the retained panel root.</summary>
         private void UnhookPanel()
         {
             _panelRoot?.UnregisterCallback<FocusEvent>(OnPanelFocus, TrickleDown.TrickleDown);
@@ -422,6 +462,8 @@ namespace Geurts.GameForge.UserInterface
         }
 
         // Track owned focus without taking focus from another document or independent UI container.
+        /// <summary>Tracks owned focus and redirects focus within an active modal when appropriate.</summary>
+        /// <param name="evt">The panel-level focus notification.</param>
         private void OnPanelFocus(FocusEvent evt)
         {
             _focusEventGeneration++;
@@ -437,6 +479,8 @@ namespace Geurts.GameForge.UserInterface
             finally { _redirectingFocus = false; }
         }
 
+        /// <summary>Focuses the top view immediately and retries briefly if its native controls are still settling.</summary>
+        /// <param name="restore">Whether to prefer usable saved focus from the view.</param>
         private void FocusTop(bool restore)
         {
             CancelFocusWork();
@@ -477,6 +521,10 @@ namespace Geurts.GameForge.UserInterface
             }).Every(1);
         }
 
+        /// <summary>Selects saved focus, configured initial focus or a native focus-ring fallback.</summary>
+        /// <param name="entry">The active navigation entry.</param>
+        /// <param name="restore">Whether saved focus may take precedence.</param>
+        /// <returns>The supported focus target in the active view.</returns>
         private VisualElement FindFocus(Entry entry, bool restore)
         {
             if (restore && IsWithin(entry.Content, entry.SavedFocus) && CanFocus(entry.SavedFocus)) return entry.SavedFocus;
@@ -488,10 +536,18 @@ namespace Geurts.GameForge.UserInterface
             return entry.FocusRing.GetNextFocusable(null, VisualElementFocusChangeDirection.right) as VisualElement ?? entry.Wrapper;
         }
 
+        /// <summary>Checks that a visual element remains usable as a focus target.</summary>
+        /// <param name="element">The candidate focus target.</param>
+        /// <returns>Whether the element is present, focusable, enabled and visible.</returns>
         private static bool CanFocus(VisualElement element) => element != null && !element.resourcesReleased && element.canGrabFocus && element.enabledInHierarchy && element.resolvedStyle.display != DisplayStyle.None && element.resolvedStyle.visibility != Visibility.Hidden;
 
+        /// <summary>Checks whether an element is the given root or belongs to its hierarchy.</summary>
+        /// <param name="root">The visual subtree root.</param>
+        /// <param name="element">The candidate descendant.</param>
+        /// <returns>Whether the candidate belongs to the subtree.</returns>
         private static bool IsWithin(VisualElement root, VisualElement element) => element != null && (ReferenceEquals(root, element) || root.Contains(element));
 
+        /// <summary>Restores the preceding external focus when the original target remains usable.</summary>
         private void RestoreOutsideFocus()
         {
             VisualElement target = _returnFocus;
@@ -499,6 +555,7 @@ namespace Geurts.GameForge.UserInterface
             if (target != null && !IsWithin(_root, target) && target.panel != null && CanFocus(target)) target.Focus();
         }
 
+        /// <summary>Invalidates delayed focus retries and releases the current scheduled operation.</summary>
         private void CancelFocusWork()
         {
             _focusGeneration++;
@@ -506,6 +563,7 @@ namespace Geurts.GameForge.UserInterface
             _focusWork = null;
         }
 
+        /// <summary>Owns the live hierarchy, native focus ring and saved focus for one open navigation view.</summary>
         private sealed class Entry
         {
             internal readonly ScreenDefinition Definition;
@@ -514,6 +572,10 @@ namespace Geurts.GameForge.UserInterface
             internal readonly VisualElementFocusRing FocusRing;
             internal VisualElement SavedFocus;
 
+            /// <summary>Captures a new entry's definition, visual elements and focus ring.</summary>
+            /// <param name="definition">The registered screen definition.</param>
+            /// <param name="wrapper">The navigator-owned root of this view.</param>
+            /// <param name="content">The consumer-created content.</param>
             internal Entry(ScreenDefinition definition, VisualElement wrapper, VisualElement content)
             {
                 Definition = definition;

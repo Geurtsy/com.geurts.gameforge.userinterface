@@ -142,7 +142,8 @@ namespace Geurts.GameForge.UserInterface
         public UiColorRole FindColor(UI_COLOR_ROLE role)
         {
             UiColorRole match = null;
-            foreach (var item in Colors) if (item != null && item.Role == role) { if (match != null) return null; match = item; }
+            if (_colors == null) return null;
+            foreach (var item in _colors) if (item != null && item.Role == role) { if (match != null) return null; match = item; }
             return match;
         }
 
@@ -152,7 +153,8 @@ namespace Geurts.GameForge.UserInterface
         public UiFontRole FindFont(UI_FONT_ROLE role)
         {
             UiFontRole match = null;
-            foreach (var item in Fonts) if (item != null && item.Role == role) { if (match != null) return null; match = item; }
+            if (_fonts == null) return null;
+            foreach (var item in _fonts) if (item != null && item.Role == role) { if (match != null) return null; match = item; }
             return match;
         }
 
@@ -186,6 +188,9 @@ namespace Geurts.GameForge.UserInterface
             return errors;
         }
 
+        /// <summary>Validates the existing identifier format used for theme and choice persistence.</summary>
+        /// <param name="value">The identifier to check.</param>
+        /// <returns>Whether the identifier is nonempty and uses the supported bounded format.</returns>
         internal static bool ValidId(string value)
         {
             if (string.IsNullOrWhiteSpace(value) || value.Length > 96) return false;
@@ -193,9 +198,18 @@ namespace Geurts.GameForge.UserInterface
             return true;
         }
 
+        /// <summary>Checks all developer-authored color channels for finite values.</summary>
+        /// <param name="color">The candidate default or selectable color.</param>
+        /// <returns>Whether the color contains only finite components.</returns>
         internal static bool Finite(Color color) => Finite(color.r) && Finite(color.g) && Finite(color.b) && Finite(color.a);
+        /// <summary>Checks one authored color channel for a finite numeric value.</summary>
+        /// <param name="value">The channel value to check.</param>
+        /// <returns>Whether the channel is neither infinite nor undefined.</returns>
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
+        /// <summary>Resolves the built-in color for a known semantic role.</summary>
+        /// <param name="role">The semantic color role.</param>
+        /// <returns>The framework default when no valid authored default is available.</returns>
         internal static Color DefaultColor(UI_COLOR_ROLE role)
         {
             switch (role)
@@ -215,6 +229,8 @@ namespace Geurts.GameForge.UserInterface
             }
         }
 
+        /// <summary>Creates the framework defaults for every semantic color role.</summary>
+        /// <returns>One independently configurable default definition per color role.</returns>
         private static UiColorRole[] CreateDefaultColors()
         {
             var roles = (UI_COLOR_ROLE[])Enum.GetValues(typeof(UI_COLOR_ROLE));

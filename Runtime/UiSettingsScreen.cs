@@ -50,6 +50,8 @@ namespace Geurts.GameForge.UserInterface
         /// <summary>Opens the opt-in popup above the caller, retaining its pause and input policy.</summary>
         /// <returns>The open result described above.</returns>
         public bool Open() => !_disposed && _navigator.OpenPopup(_id);
+        /// <summary>Creates the Settings popup, virtualized control rows and shared draft actions.</summary>
+        /// <returns>The live Settings popup root owned by the navigator.</returns>
         private VisualElement Create()
         {
             _root = new VisualElement { name = "geurts-real-settings" }; _root.AddToClassList("geurts-settings-screen"); _root.style.flexGrow = 1;
@@ -83,6 +85,8 @@ namespace Geurts.GameForge.UserInterface
             _appearanceAttachment = UiSettingsPresentation.Attach(_root, _appearance);
             _service.Changed += RefreshState; RefreshRows(); RefreshState(); return _root;
         }
+        /// <summary>Refreshes filtered catalogue rows and preserves focused controls when the definitions are unchanged.</summary>
+        /// <param name="force">Whether to rebuild rows even when their definitions match.</param>
         private void RefreshRows(bool force = true)
         {
             if (_list == null) return;
@@ -107,6 +111,7 @@ namespace Geurts.GameForge.UserInterface
             _empty.style.display = _rows.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             _list.Rebuild();
         }
+        /// <summary>Synchronizes Settings availability, pending state and the latest review notice.</summary>
         private void RefreshState()
         {
             if (_root == null) return;
@@ -122,6 +127,8 @@ namespace Geurts.GameForge.UserInterface
         { try { await ApplyAndPresent(); } catch (Exception error) { ShowError(error); } }
         /// <summary>Discards unapplied edits without closing the caller or changing active values.</summary>
         public void CancelChanges() { if (!_disposed && !_service.IsBusy) _service.Cancel(); }
+        /// <summary>Applies the shared draft and presents any resulting conflict or recovery notice.</summary>
+        /// <returns>Whether the resulting settings are saved with no pending edits.</returns>
         private async Task<bool> ApplyAndPresent()
         {
             var result = await _service.ApplyAsync(); RefreshState();
@@ -129,16 +136,21 @@ namespace Geurts.GameForge.UserInterface
             if (request != null) await PresentNotice(request);
             return !_service.HasPending && result.Saved;
         }
+        /// <summary>Retries persistence through the Settings owner and refreshes the view when it completes.</summary>
         private async void RetrySave()
         { try { await _service.RetrySaveAsync(); RefreshState(); } catch (Exception error) { ShowError(error); } }
+        /// <summary>Presents the current Settings notice when one is available.</summary>
         private async void ReviewLatest()
         { try { var request = _service.Requests.LastOrDefault(); if (request != null) await PresentNotice(request); } catch (Exception error) { ShowError(error); } }
+        /// <summary>Requests review of file changes when the Settings owner is idle.</summary>
         private async void ReviewExternal()
         {
             if (_service.IsBusy) return;
             try { await PresentNotice(new ForgeSettingsRequest(FORGE_SETTINGS_REQUEST.EXTERNAL_CHANGE, _service.Revision, "Read the current file and review its changes before staging them.")); }
             catch (Exception error) { ShowError(error); }
         }
+        /// <summary>Presents a Settings request and applies the selected retry or dismissal action.</summary>
+        /// <param name="request">The owner-issued request to review.</param>
         private async Task PresentNotice(ForgeSettingsRequest request)
         {
             var choice = await _presenter.PresentAsync(request, CancellationToken.None);
@@ -147,9 +159,12 @@ namespace Geurts.GameForge.UserInterface
             if (choice == FORGE_SETTINGS_CHOICE.REVIEW || request.Kind == FORGE_SETTINGS_REQUEST.CONFLICT) _service.DismissRequest(request.Id);
             RefreshRows(); RefreshState();
         }
+        /// <summary>Routes closing this Settings popup through the pending-edit decision.</summary>
         private void RequestClose() => RequestExit(() => { if (!_navigator.IsDisposed && _navigator.CurrentId == _id) _navigator.Close(); });
         /// <summary>Routes an explicitly wired Quit action through the same unapplied-changes decision.</summary>
         public void RequestQuit() { if (!_preview) RequestExit(() => UnityEngine.Application.Quit()); }
+        /// <summary>Waits for the shared draft decision before invoking an approved close or quit action.</summary>
+        /// <param name="accepted">The operation to perform after exit is accepted.</param>
         private async void RequestExit(Action accepted)
         {
             if (_closing || _disposed || _service.IsBusy) return; _closing = true;
@@ -168,9 +183,14 @@ namespace Geurts.GameForge.UserInterface
             catch (Exception error) { ShowError(error); }
             finally { _closing = false; }
         }
+        /// <summary>Shows a failed Settings action and reports its error to Diagnostics.</summary>
+        /// <param name="error">The error from the requested operation.</param>
         private void ShowError(Exception error) { if (_status != null) _status.text = error.Message; ForgeLog.Warning("Settings UI: " + error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Settings"); }
+        /// <summary>Releases a recycled Settings row's binding and clears its owned child controls.</summary>
+        /// <param name="container">The virtualized row container being recycled.</param>
         private void Unbind(VisualElement container)
         { if (container.userData is UiSettingsBinding binding) { binding.Dispose(); _visible.Remove(binding); } container.userData = null; container.Clear(); }
+        /// <summary>Releases the open Settings view and its row bindings while retaining the shared draft.</summary>
         private void ReleaseView()
         { if (_root == null) return; _service.Changed -= RefreshState; _appearanceAttachment?.Dispose(); _appearanceAttachment = null; foreach (var binding in _visible) binding.Dispose(); _visible.Clear(); _list = null; _categories = null; _categoryKeys.Clear(); _root = null; }
         /// <summary>Releases this registration and presenter; never alters unrelated menu assets or preferences.</summary>

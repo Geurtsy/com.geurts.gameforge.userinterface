@@ -20,8 +20,11 @@ namespace Geurts.GameForge.UserInterface
         /// <summary>Connects a channel, replacing only this component's previous subscription. Editor callers own scene/prefab persistence.</summary>
         /// <param name="value">Channel to connect; null disconnects this listener.</param>
         public void Configure(UiStringValue value) { Unsubscribe(); _value = value; if (isActiveAndEnabled) Subscribe(); }
+        /// <summary>Connects the configured string channel when the listener enables.</summary>
         private void OnEnable() { Subscribe(); }
+        /// <summary>Releases the channel subscription when the listener disables.</summary>
         private void OnDisable() { Unsubscribe(); }
+        /// <summary>Subscribes to current-session string edits and guards late callbacks against replacement.</summary>
         private void Subscribe()
         {
             Unsubscribe(); _subscribed = _value;
@@ -34,6 +37,7 @@ namespace Geurts.GameForge.UserInterface
             };
             _subscribed.UserChanged += _callback;
         }
+        /// <summary>Invalidates captured string callbacks and detaches the preceding subscription.</summary>
         private void Unsubscribe()
         {
             unchecked { _subscriptionVersion++; }

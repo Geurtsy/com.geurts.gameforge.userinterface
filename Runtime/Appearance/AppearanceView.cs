@@ -96,9 +96,13 @@ namespace Geurts.GameForge.UserInterface
             _appearance.Dispose();
         }
 
+        /// <summary>Resets this view's theme to current developer defaults through the owning preference service.</summary>
         private void Reset() { if (!_disposed) _service.Reset(); }
+        /// <summary>Requests view closure while its bindings are active.</summary>
         private void Close() { if (!_disposed) _close(); }
+        /// <summary>Rebuilds approved choices and updates the view after an authored theme change.</summary>
         private void ThemeChanged() { if (!_disposed) { BuildChoices(); Refresh(); } }
+        /// <summary>Detaches existing field callbacks before rebuilding or releasing the controls.</summary>
         private void ClearFields()
         {
             foreach (var remove in _removeCallbacks) remove();
@@ -106,6 +110,7 @@ namespace Geurts.GameForge.UserInterface
             _refreshFields.Clear();
         }
 
+        /// <summary>Builds one field per selectable role from the currently approved identifiers and labels.</summary>
         private void BuildChoices()
         {
             ClearFields();
@@ -146,6 +151,13 @@ namespace Geurts.GameForge.UserInterface
             }
         }
 
+        /// <summary>Binds a choice field to the service and registers both refresh and cleanup for this view.</summary>
+        /// <param name="name">The unique field-name suffix.</param>
+        /// <param name="label">The role label displayed to the player.</param>
+        /// <param name="ids">The persisted choice identifiers in display order.</param>
+        /// <param name="labels">The corresponding display labels.</param>
+        /// <param name="read">Reads the current approved choice identifier.</param>
+        /// <param name="write">Requests saving a selected choice.</param>
         private void AddDropdown(string name, string label, List<string> ids, List<string> labels, Func<string> read, Func<string, bool> write)
         {
             var field = new DropdownField(label, labels, 0) { name = "appearance-" + name };
@@ -180,6 +192,7 @@ namespace Geurts.GameForge.UserInterface
             }
         }
 
+        /// <summary>Synchronizes the dropdowns, save status and semantic styling from the active service.</summary>
         private void Refresh()
         {
             if (_disposed || _service.IsDisposed) return;
@@ -189,6 +202,9 @@ namespace Geurts.GameForge.UserInterface
             _service.Apply(Root);
         }
 
+        /// <summary>Formats an enum role name for an appearance field label.</summary>
+        /// <param name="value">The nonempty enum name.</param>
+        /// <returns>The role name with spaces and sentence casing.</returns>
         private static string Friendly(string value)
         {
             string text = value.Replace('_', ' ').ToLowerInvariant();

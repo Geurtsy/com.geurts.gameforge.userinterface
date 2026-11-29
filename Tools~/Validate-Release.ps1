@@ -4,6 +4,10 @@ Set-StrictMode -Version Latest
 $RepositoryRoot = [IO.Path]::GetFullPath($RepositoryRoot)
 function Read-Json([string]$Relative) { return [IO.File]::ReadAllText((Join-Path $RepositoryRoot $Relative)) | ConvertFrom-Json }
 function Require([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
+function Get-StableUnityVersion([string]$Value) {
+    Require ($Value -match '^(?<build>\d+\.\d+\.\d+)f(?<release>\d+)$') "Invalid final Unity Editor version: $Value"
+    return [version]("$($Matches.build).$($Matches.release)")
+}
 function Test-OnlyAuthorizedVisualFailures($Evidence) {
     if (-not ($Evidence.PSObject.Properties.Name -contains 'visualAcceptance')) { return $false }
     $visual = $Evidence.visualAcceptance
@@ -145,8 +149,11 @@ $sha = [Security.Cryptography.SHA256]::Create()
 try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($entries -join "`n")))).Replace('-','').ToLowerInvariant() } finally { $sha.Dispose() }
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
-    Require ($evidence.packageVersion -eq $package.version -and $evidence.unityVersion -eq '6000.6.3f1') 'Unity evidence does not match the current source/version.'
-    # Bind native results to exact Git source; digest fields remain informational legacy metadata.
+    $minimumUnity = Get-StableUnityVersion "$($package.unity).$($package.unityRelease)"
+    $testedUnity = Get-StableUnityVersion $evidence.unityVersion
+    Require ($evidence.packageVersion -eq $package.version -and $testedUnity -ge $minimumUnity) 'Unity evidence does not match the current release or supported Editor baseline.'
+    Require ($evidence.sourceFingerprint -ceq $fingerprint) 'Unity evidence does not match the current C# source fingerprint.'
+    # Bind native results to exact Git source as well as the current source digest.
     Require ($evidence.testedCandidateCommit -cmatch '^[0-9a-f]{40}$') 'Unity evidence lacks its exact tested Git candidate.'
     & git -C $RepositoryRoot cat-file -e ($evidence.testedCandidateCommit + '^{commit}')
     Require ($LASTEXITCODE -eq 0) 'Tested candidate is unavailable in the owning repository.'

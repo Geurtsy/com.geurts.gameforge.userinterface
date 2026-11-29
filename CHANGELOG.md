@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.15.1] - 2026-11-29
+
+- Resolve an approved appearance choice once per color or font read and traverse the authored role and choice collections directly.
+- Complete runtime XML summaries and add shared Appearance Help.
+- Verify release evidence against the exact source fingerprint and the declared Unity minimum.
+
 ## [0.15.0] - 2026-11-12
 
 - Added optional shared Theme sprite skin with typed game-owned Sprite references, normal/hover/pressed/focused/disabled button artwork, panel/frame artwork and horizontal/vertical native scrollbar parts.

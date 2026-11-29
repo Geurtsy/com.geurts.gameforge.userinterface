@@ -36,7 +36,7 @@ namespace Geurts.GameForge.UserInterface
         public void ValidateSettingsJson(string json) => BrickSettingsStore.ValidateJson<UserInterfacePreferences>(json);
 
         public const string PackageId = "com.geurts.gameforge.userinterface";
-        public const string PackageVersion = "0.15.0";
+        public const string PackageVersion = "0.15.1";
         private BrickContext _context;
         private UserInterfaceService _service;
         public string Id => PackageId;
@@ -102,6 +102,8 @@ namespace Geurts.GameForge.UserInterface
         public bool IsDisposed { get; private set; }
         public int HostCount => _hosts.Count;
         public event Action Stopped;
+        /// <summary>Creates one God-owned navigation and appearance provider using the supplied project preferences.</summary>
+        /// <param name="preferences">The UI settings supplied for this service lifetime.</param>
         internal UserInterfaceService(UserInterfacePreferences preferences) { _preferences = preferences; }
 
         /// <summary>Gets shared appearance for this theme. Editor Play preferences remain separate from project defaults.</summary>

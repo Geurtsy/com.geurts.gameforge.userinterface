@@ -63,6 +63,9 @@ namespace Geurts.GameForge.UserInterface
 
             }
         }
+        /// <summary>Builds the modal that matches the active Settings request and wires its response controls.</summary>
+        /// <param name="request">The active service request and its display data.</param>
+        /// <returns>A fresh tree for the selected request.</returns>
         private VisualElement Create(ForgeSettingsRequest request)
         {
             var root = new ScrollView(); root.AddToClassList("geurts-settings-dialog");
@@ -115,6 +118,10 @@ namespace Geurts.GameForge.UserInterface
             }
             _appearanceAttachment = UiSettingsPresentation.Attach(root, _appearance); return root;
         }
+        /// <summary>Builds editable review rows from the file owner's external-merge results.</summary>
+        /// <param name="files">The owner exposing file review and merge operations.</param>
+        /// <param name="container">The current dialog section to populate.</param>
+        /// <param name="feedback">The label used to report review feedback.</param>
         private void BuildMerge(IForgeSettingsFiles files, VisualElement container, Label feedback)
         {
             try
@@ -159,6 +166,11 @@ namespace Geurts.GameForge.UserInterface
             }
             catch (Exception error) { feedback.text = error.Message; }
         }
+        /// <summary>Creates a modal button that completes the pending choice when pressed.</summary>
+        /// <param name="label">The button caption.</param>
+        /// <param name="choice">The response to submit.</param>
+        /// <param name="conservative">Whether to mark the button as the conservative focus target.</param>
+        /// <returns>The new response button.</returns>
         private Button Choice(string label, FORGE_SETTINGS_CHOICE choice, bool conservative = false) => new Button(() => _answer?.TrySetResult(choice)) { text = label, name = conservative ? "conservative-choice" : null };
         /// <summary>Cancels an outstanding request and releases the service attachment. Navigation remains owned by the caller.</summary>
         public void Dispose()

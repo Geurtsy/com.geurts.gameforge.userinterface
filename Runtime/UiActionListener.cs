@@ -20,8 +20,11 @@ namespace Geurts.GameForge.UserInterface
         /// <param name="action">Caller-supplied UiAction input selecting the action for this operation.</param>
         public void Configure(UiAction action)
         { if (Application.isPlaying) throw new System.InvalidOperationException("Configure menu actions in Edit Mode."); _action = action; }
+        /// <summary>Subscribes to the configured action for the enabled lifetime.</summary>
         private void OnEnable() { _subscribed = _action; if (_subscribed) _subscribed.Invoked += Invoke; }
+        /// <summary>Detaches the exact action subscription retained for this lifetime.</summary>
         private void OnDisable() { if (_subscribed) _subscribed.Invoked -= Invoke; _subscribed = null; }
+        /// <summary>Invokes the Inspector-configured listener callbacks for the selected action.</summary>
         private void Invoke() { _onInvoke.Invoke(); }
     }
 }

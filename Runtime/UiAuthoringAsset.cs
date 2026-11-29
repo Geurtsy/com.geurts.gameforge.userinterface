@@ -20,6 +20,7 @@ namespace Geurts.GameForge.UserInterface
                 catch (Exception error) { ForgeLog.Exception(error, this, "UserInterface"); }
         }
 
+        /// <summary>Requests deferred Editor validation when authored asset data changes.</summary>
         protected virtual void OnValidate()
         {
             // Loading-thread callback: the Editor subscriber only queues a reference.

@@ -75,6 +75,11 @@ namespace Geurts.GameForge.UserInterface
             return new Subscription(() => dropdown.UnregisterValueChangedCallback(callback));
         }
 
+        /// <summary>Resolves the requested native control or reports a missing or mismatched control.</summary>
+        /// <param name="root">The view containing the required control.</param>
+        /// <param name="name">The exact element name.</param>
+        /// <typeparam name="T">The expected UI Toolkit element type.</typeparam>
+        /// <returns>The named control with the expected type.</returns>
         private static T Require<T>(VisualElement root, string name) where T : VisualElement
         {
             if (root == null) throw new ArgumentNullException(nameof(root));
@@ -83,10 +88,13 @@ namespace Geurts.GameForge.UserInterface
             return control ?? throw new ArgumentException($"No {typeof(T).Name} named '{name}' exists in the supplied tree.", nameof(name));
         }
 
+        /// <summary>Owns one callback subscription and releases it exactly once.</summary>
         private sealed class Subscription : IDisposable
         {
             private Action _release;
 
+            /// <summary>Retains the callback detachment for this control subscription.</summary>
+            /// <param name="release">The action that removes the installed callback.</param>
             internal Subscription(Action release) { _release = release; }
 
             /// <summary>Removes the owned subscription once.</summary>

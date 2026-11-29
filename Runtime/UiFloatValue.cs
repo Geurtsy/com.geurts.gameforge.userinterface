@@ -47,11 +47,17 @@ namespace Geurts.GameForge.UserInterface
         /// <param name="value">The float value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
         /// <returns>True when the requested condition or operation succeeds; otherwise false according to the owning operation&apos;s status.</returns>
         public static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+        /// <summary>Rejects non-finite values at the float channel boundary.</summary>
+        /// <param name="value">The value to validate.</param>
         private static void RequireFinite(float value)
         { if (!IsFinite(value)) throw new ArgumentOutOfRangeException(nameof(value), "UI float values must be finite."); }
+        /// <summary>Validates the default and initializes the float channel for this Play session.</summary>
         private void Ensure() { RequireFinite(_defaultValue); _state.Ensure(_defaultValue); }
+        /// <summary>Subscribes once to authored default changes for this float asset.</summary>
         private void OnEnable() { Changed -= RefreshDefault; Changed += RefreshDefault; }
+        /// <summary>Stops observing authored default changes while this asset is disabled.</summary>
         private void OnDisable() { Changed -= RefreshDefault; }
+        /// <summary>Applies an authored float default only while the session still follows defaults.</summary>
         private void RefreshDefault() { Ensure(); if (!_state.HasExplicitValue) _state.Set(_defaultValue, false); }
     }
 }

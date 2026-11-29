@@ -32,12 +32,18 @@ namespace Geurts.GameForge.UserInterface
         private IForgeSettingsService _service;
         private double _nextCheck;
         public string Status { get; private set; } = "Waiting for the UI and Settings providers.";
+        /// <summary>Connects this component to its host and observes the optional Settings provider.</summary>
         private void OnEnable()
         { _host = GetComponent<UserInterfaceHost>(); _host.Ready += OnReady; _host.Released += Release; _registry = BrickHost.Current; if (_registry != null) _registry.Changed += Reconnect; Reconnect(); }
+        /// <summary>Retries connection after scene components have completed their initial enable callbacks.</summary>
         private void Start() { Reconnect(); }
+        /// <summary>Checks periodically for replacement of the global registry after its previous notifications are gone.</summary>
         private void Update()
         { if (Time.realtimeSinceStartupAsDouble < _nextCheck) return; _nextCheck = Time.realtimeSinceStartupAsDouble + 0.5; if (!ReferenceEquals(_registry, BrickHost.Current)) Reconnect(); }
+        /// <summary>Reconnects the Settings screen when the host publishes its navigator.</summary>
+        /// <param name="navigator">The navigator now ready for optional screen registration.</param>
         private void OnReady(ScreenNavigator navigator) { Reconnect(); }
+        /// <summary>Replaces stale Settings connections and registers the opted-in screen when both owners are available.</summary>
         private void Reconnect()
         {
             if (!ReferenceEquals(_registry, BrickHost.Current)) { if (_registry != null) _registry.Changed -= Reconnect; Release(); _registry = BrickHost.Current; if (_registry != null) _registry.Changed += Reconnect; }
@@ -64,7 +70,9 @@ namespace Geurts.GameForge.UserInterface
         public void CancelChanges() { Reconnect(); _screen?.CancelChanges(); }
         /// <summary>Explicit menu Quit hook that first resolves unapplied Settings edits.</summary>
         public void RequestQuit() { Reconnect(); _screen?.RequestQuit(); }
+        /// <summary>Releases the connected screen and provider while leaving their shared values with Settings.</summary>
         private void Release() { _screen?.Dispose(); _screen = null; _service = null; }
+        /// <summary>Detaches host and registry subscriptions and releases this component's screen.</summary>
         private void OnDisable() { if (_registry != null) _registry.Changed -= Reconnect; _registry = null; if (_host != null) { _host.Ready -= OnReady; _host.Released -= Release; } Release(); }
     }
 }

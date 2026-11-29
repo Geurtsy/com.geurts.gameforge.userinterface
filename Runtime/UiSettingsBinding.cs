@@ -147,8 +147,13 @@ namespace Geurts.GameForge.UserInterface
             var fields = value.Text.Split('|'); if (fields.Length != 2) return "Invalid bindings";
             return fields[1].Length == 0 ? "None" : string.Join(", ", fields[1].Split(';').Select(item => ControlLabel(Encoding.UTF8.GetString(Convert.FromBase64String(item.Split(',')[1])))));
         }
+        /// <summary>Reads the current Settings state associated with this view binding.</summary>
+        /// <returns>The matching state or null when its owner is unavailable.</returns>
         private ForgeSettingState Read() => _service.Snapshot().FirstOrDefault(state => state.Definition.Id == _id);
+        /// <summary>Stages a control edit with the Settings owner and presents any rejection.</summary>
+        /// <param name="value">The proposed typed setting value.</param>
         private void Stage(ForgeSettingValue value) { string error = _service.Stage(_id, value); Refresh(); if (error != null) _status.text = error; }
+        /// <summary>Synchronizes the control, availability and save status from the current Settings snapshot.</summary>
         private void Refresh()
         {
             if (_disposed) return; var state = Read();

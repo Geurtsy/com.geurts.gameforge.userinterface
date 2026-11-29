@@ -44,11 +44,15 @@ namespace Geurts.GameForge.UserInterface
         /// <param name="codec">Stable codec identity; never a CLR type name.</param>
         /// <returns>The supports result described above.</returns>
         public static bool Supports(string codec) => codec == "DisplayConfiguration" || codec == "DisplaySize" || codec == "RefreshRate" || codec == "InputBinding" || codec == "InputBindingList" || _factories.ContainsKey(codec);
+        /// <summary>Edits the two numeric fields of the built-in size and refresh-rate codecs.</summary>
         private sealed class PairView : IUiSettingsStructuredView
         {
             private readonly IntegerField _first, _second;
             private readonly List<IDisposable> _bindings = new List<IDisposable>();
             public VisualElement Root { get; } = new VisualElement();
+            /// <summary>Creates both numeric controls and stages the pair when either control changes.</summary>
+            /// <param name="codec">The built-in codec identifying this pair.</param>
+            /// <param name="stage">The callback that stages the candidate value.</param>
             internal PairView(string codec, Action<ForgeSettingValue> stage)
             {
                 _first = new IntegerField(codec == "DisplaySize" ? "Width" : "Numerator (0 uses desktop)") { isDelayed = true };
@@ -57,19 +61,27 @@ namespace Geurts.GameForge.UserInterface
                 void Submit() => stage(ForgeSettingValue.Structured(codec, _first.value + ";" + _second.value));
                 _bindings.Add(UiControls.BindValue(_first, _ => Submit())); _bindings.Add(UiControls.BindValue(_second, _ => Submit()));
             }
+            /// <summary>Hydrates the two numeric controls without emitting a new edit.</summary>
+            /// <param name="value">The structured size or refresh-rate pair.</param>
             public void Refresh(ForgeSettingValue value)
             { var fields = value.Text.Split(';'); if (fields.Length != 2) throw new ArgumentException("Expected two numeric components."); _first.SetValueWithoutNotify(int.Parse(fields[0])); _second.SetValueWithoutNotify(int.Parse(fields[1])); }
+            /// <summary>Releases the native control subscriptions owned by this pair view.</summary>
             public void Dispose() { foreach (var binding in _bindings) binding.Dispose(); _bindings.Clear(); }
         }
+        /// <summary>Clears runtime-only structured renderer registrations at the next Play session.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset() => _factories.Clear();
+        /// <summary>Owns removal of one explicitly registered structured settings renderer.</summary>
         private sealed class Registration : IDisposable
         {
             private Action _release;
+            /// <summary>Retains the removal action for an owned renderer registration.</summary>
+            /// <param name="release">The action that withdraws the exact factory.</param>
             internal Registration(Action release) { _release = release; }
             /// <summary>Removes an owned factory once.</summary>
             public void Dispose() { var release = _release; _release = null; release?.Invoke(); }
         }
+        /// <summary>Edits display dimensions, window mode and refresh rate as one structured value.</summary>
         private sealed class DisplayView : IUiSettingsStructuredView
         {
             private readonly List<IDisposable> _bindings = new List<IDisposable>();
@@ -79,6 +91,8 @@ namespace Geurts.GameForge.UserInterface
             private readonly IntegerField _numerator = new IntegerField("Refresh rate numerator") { isDelayed = true };
             private readonly IntegerField _denominator = new IntegerField("Refresh rate denominator") { isDelayed = true };
             public VisualElement Root { get; } = new VisualElement();
+            /// <summary>Builds the native display controls and stages a complete configuration when one changes.</summary>
+            /// <param name="stage">The callback that stages the candidate configuration.</param>
             internal DisplayView(Action<ForgeSettingValue> stage)
             {
                 Root.Add(_width); Root.Add(_height); Root.Add(_mode); Root.Add(_numerator); Root.Add(_denominator);

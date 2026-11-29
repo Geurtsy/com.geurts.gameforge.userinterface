@@ -20,8 +20,11 @@ namespace Geurts.GameForge.UserInterface
         /// <summary>Connects a channel, replacing only this component's previous subscription. Editor callers own scene/prefab persistence.</summary>
         /// <param name="value">The UiFloatValue value checked or used by this operation; invalid inputs follow the owner&apos;s reported failure contract.</param>
         public void Configure(UiFloatValue value) { Unsubscribe(); _value = value; if (isActiveAndEnabled) Subscribe(); }
+        /// <summary>Connects the configured float channel when the listener enables.</summary>
         private void OnEnable() { Subscribe(); }
+        /// <summary>Releases the channel subscription when the listener disables.</summary>
         private void OnDisable() { Unsubscribe(); }
+        /// <summary>Subscribes to current-session float edits and guards late callbacks against replacement.</summary>
         private void Subscribe()
         {
             Unsubscribe(); _subscribed = _value;
@@ -34,6 +37,7 @@ namespace Geurts.GameForge.UserInterface
             };
             _subscribed.UserChanged += _callback;
         }
+        /// <summary>Invalidates captured float callbacks and detaches the preceding subscription.</summary>
         private void Unsubscribe()
         {
             unchecked { _subscriptionVersion++; }

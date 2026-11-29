@@ -62,10 +62,25 @@ namespace Geurts.GameForge.UserInterface
         private bool UsesSliderDefault => IsSlider && !SliderValue;
         private bool UsesDropdownDefault => IsDropdown && !DropdownValue;
         private bool NeedsTarget => IsButton && (Action == UI_BUTTON_ACTION.OPEN_SCREEN || Action == UI_BUTTON_ACTION.OPEN_POPUP || Action == UI_BUTTON_ACTION.REPLACE_SCREEN);
+        /// <summary>Validates an authored slider minimum against its paired maximum.</summary>
+        /// <param name="value">The proposed minimum value.</param>
+        /// <returns>Whether the minimum is acceptable for this control.</returns>
         private bool ValidMinimum(float value) => !IsSlider || HasValidSliderLimits(value, SliderMaximum);
+        /// <summary>Validates an authored slider maximum against its paired minimum.</summary>
+        /// <param name="value">The proposed maximum value.</param>
+        /// <returns>Whether the maximum is acceptable for this control.</returns>
         private bool ValidMaximum(float value) => !IsSlider || HasValidSliderLimits(SliderMinimum, value);
+        /// <summary>Validates a view-local slider default against the control limits.</summary>
+        /// <param name="value">The proposed default value.</param>
+        /// <returns>Whether this control can use the default.</returns>
         private bool ValidDefault(float value) => !UsesSliderDefault || HasValidSliderDefault(value, SliderMinimum, SliderMaximum);
+        /// <summary>Validates a dropdown's authored option list when the binding uses it.</summary>
+        /// <param name="values">The proposed dropdown choices.</param>
+        /// <returns>Whether the choices are acceptable for this control.</returns>
         private bool ValidChoices(string[] values) => !IsDropdown || HasValidDropdownChoices(values);
+        /// <summary>Validates a view-local dropdown default against the authored option list.</summary>
+        /// <param name="value">The proposed default choice.</param>
+        /// <returns>Whether this control can use the default.</returns>
         private bool ValidDropdownDefault(string value) => !UsesDropdownDefault || HasValidDropdownDefault(value, DropdownChoices);
         /// <summary>Pure shared choice validation; never reads session values or installs bindings.</summary>
         /// <param name="values">Caller-supplied string[] input selecting the values for this operation.</param>
