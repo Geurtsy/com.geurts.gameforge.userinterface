@@ -187,6 +187,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(ReadOptional(_playerPath), Is.EqualTo(_playerBefore));
         }
 
+        /// <summary>Adds the supported Settings demo layout to the fixture root.</summary>
+        /// <returns>The demo component attached to the test view.</returns>
         private SettingsDemoPanel AddDemo()
         {
             var tree = _layout.CloneTree(); _root.Add(tree);
@@ -195,6 +197,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             return demo;
         }
 
+        /// <summary>Checks that the demo leaves global audio, time and unrelated settings at their original values.</summary>
         private void AssertUnrelatedState()
         {
             Assert.That(AudioListener.volume, Is.EqualTo(_audioVolume));
@@ -206,12 +209,25 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(ReadOptional(_playerPath), Is.EqualTo(_playerBefore));
         }
 
+        /// <summary>Finds the required typed fixture control and fails when it is absent.</summary>
+        /// <typeparam name="T">The expected UI Toolkit control type.</typeparam>
+        /// <param name="root">The root of the fixture tree being inspected.</param>
+        /// <param name="name">The name used to find or create the specific fixture item.</param>
+        /// <returns>The control selected by its authored name.</returns>
         private static T Required<T>(VisualElement root, string name) where T : VisualElement
         {
             T control = root.Q<T>(name); Assert.That(control, Is.Not.Null, name); return control;
         }
+        /// <summary>Selects a different legal slider value for the fixture edit.</summary>
+        /// <param name="slider">The fixture slider whose endpoints are available.</param>
+        /// <returns>The slider endpoint different from its current value.</returns>
         private static float OtherValue(Slider slider) => Mathf.Approximately(slider.value, slider.lowValue) ? slider.highValue : slider.lowValue;
+        /// <summary>Reads an optional fixture file without creating it.</summary>
+        /// <param name="path">The relevant project-relative asset path.</param>
+        /// <returns>The file contents, or null when no file exists.</returns>
         private static string ReadOptional(string path) => File.Exists(path) ? File.ReadAllText(path) : null;
+        /// <summary>Sends a submit event to the fixture button.</summary>
+        /// <param name="button">The fixture button receiving the submit input.</param>
         private static void Submit(Button button)
         {
             button.Focus();

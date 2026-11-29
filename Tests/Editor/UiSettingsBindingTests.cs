@@ -126,6 +126,7 @@ namespace Geurts.GameForge.UserInterface.Tests
                 navigator.Close(); Assert.That(navigator.CurrentId, Is.EqualTo("caller"));
             }
         }
+        /// <summary>Models one optional Settings definition with a controllable pending value and recorded submissions.</summary>
         private sealed class Service : IForgeSettingsService
         {
             private readonly ForgeSettingDescriptor _definition = new ForgeSettingDescriptor("game.test", "game.owner", "Test setting", "Typed value used by two views", ForgeSettingValue.Integer(1), "Game", minimum: 0, maximum: 10);
@@ -133,6 +134,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             private Action _changed;
             internal int Submissions, Observers, PresenterCount;
             internal bool Visible = true;
+            /// <summary>Publishes the current fixture state to connected UI observers.</summary>
             internal void Publish() => _changed?.Invoke();
             public bool IsBusy => false;
             public bool HasPending => _pending != null;
@@ -140,20 +142,47 @@ namespace Geurts.GameForge.UserInterface.Tests
             public double Now => 0;
             public event Action Changed { add { _changed += value; Observers++; } remove { _changed -= value; Observers--; } }
             public IReadOnlyList<ForgeSettingsRequest> Requests => Array.Empty<ForgeSettingsRequest>();
+            /// <summary>Reads the available fixture setting and its current pending value.</summary>
+            /// <returns>The test snapshot, empty while the definition is hidden.</returns>
             public IReadOnlyList<ForgeSettingState> Snapshot() => Visible ? new[] { new ForgeSettingState(_definition, _definition.Default, _definition.Default, _pending, _definition.Default, true, false, true, true, false, "", 1) } : Array.Empty<ForgeSettingState>();
+            /// <summary>Stages the supplied fixture value and notifies connected controls.</summary>
+            /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
+            /// <param name="value">The typed value staged by the fixture.</param>
+            /// <returns>An empty error result for the fixture&#x27;s accepted submission.</returns>
             public string Stage(string id, ForgeSettingValue value) { Submissions++; _pending = value; _changed?.Invoke(); return null; }
+            /// <summary>Stages the authored default through the same fixture submission route.</summary>
+            /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
+            /// <returns>An empty error result for the reset.</returns>
             public string Reset(string id) => Stage(id, _definition.Default);
+            /// <summary>Discards the fixture draft and notifies connected controls.</summary>
             public void Cancel() { _pending = null; _changed?.Invoke(); }
+            /// <summary>Reports the absence of conflicts in the fixture.</summary>
+            /// <returns>An empty list of cross-setting conflicts.</returns>
             public IReadOnlyList<ForgeSettingsConflict> Validate() => Array.Empty<ForgeSettingsConflict>();
+            /// <summary>Supplies a successful Apply result without persistent or gameplay effects.</summary>
+            /// <param name="cancellation">The cancellation token supplied through the Settings contract.</param>
+            /// <returns>A completed task with the fixture result.</returns>
             public Task<ForgeSettingsResult> ApplyAsync(CancellationToken cancellation = default) => Task.FromResult(new ForgeSettingsResult(Guid.NewGuid(), new Dictionary<string, string>(), Array.Empty<ForgeSettingsConflict>(), true));
+            /// <summary>Supplies a successful retry result without writing settings files.</summary>
+            /// <param name="cancellation">The cancellation token supplied through the Settings contract.</param>
+            /// <returns>A completed task with a successful result.</returns>
             public Task<bool> RetrySaveAsync(CancellationToken cancellation = default) => Task.FromResult(true);
+            /// <summary>Accepts acknowledgement without changing the fixture&#x27;s empty request queue.</summary>
+            /// <param name="id">The request identity acknowledged by the optional presenter.</param>
             public void DismissRequest(Guid id) { }
+            /// <summary>Counts one presenter for the fixture&#x27;s ownership assertions.</summary>
+            /// <param name="presenter">The presenter whose attachment is being counted by the fixture.</param>
+            /// <returns>A disposable token for the registered presenter.</returns>
             public IDisposable AttachPresenter(IForgeSettingsPresenter presenter) { PresenterCount++; return new Release(() => PresenterCount--); }
         }
+        /// <summary>Owns one release callback for each attached test presenter.</summary>
         private sealed class Release : IDisposable
         {
             private Action _action;
+            /// <summary>Retains the callback that unregisters this presenter.</summary>
+            /// <param name="action">The callback executed by this control or ownership token.</param>
             internal Release(Action action) { _action = action; }
+            /// <summary>Invokes and clears the release callback on first disposal.</summary>
             public void Dispose() { var action = _action; _action = null; action?.Invoke(); }
         }
     }

@@ -175,28 +175,64 @@ namespace Geurts.GameForge.UserInterface.Tests
             AssertLocal(view, false, .2f, "Low"); Assert.That(dropdown.focusController.focusedElement, Is.SameAs(dropdown));
         }
 
+        /// <summary>Registers a fixture screen with authored controls and an optional focus target.</summary>
+        /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
+        /// <param name="controls">The authored controls assigned to the fixture screen.</param>
+        /// <param name="focus">The optional name of the screen control that receives initial focus.</param>
+        /// <returns>The registered fixture screen asset.</returns>
         private ScreenAsset Register(string id, UiControlBinding[] controls, string focus = null)
         {
             var screen = Asset<ScreenAsset>(); screen.ConfigureControls(id, null, null, focus, true, controls);
             _navigator.Register(screen.ToDefinition(_navigator, _appearance)); return screen;
         }
+        /// <summary>Creates a typed source that the fixture will release after the test.</summary>
+        /// <typeparam name="T">The fixture object or callback value type selected by the test.</typeparam>
+        /// <returns>The new in-memory fixture asset.</returns>
         private T Asset<T>() where T : ScriptableObject { var value = ScriptableObject.CreateInstance<T>(); _assets.Add(value); return value; }
+        /// <summary>Reads the authored names on the current menu&#x27;s control rows.</summary>
+        /// <returns>The visible control names in tree order.</returns>
         private string[] Names() => _navigator.CurrentView.Q("menu-actions").Children().Select(item => item.name).ToArray();
+        /// <summary>Defines the heading used to verify the control order.</summary>
+        /// <returns>The display heading control binding.</returns>
         private static UiControlBinding Heading() => new UiControlBinding { Kind = UI_CONTROL_KIND.HEADING, ElementName = "section", Caption = "Display" };
+        /// <summary>Defines the toggle and its expected starting value.</summary>
+        /// <returns>The fixture toggle binding.</returns>
         private static UiControlBinding Toggle() => new UiControlBinding { Kind = UI_CONTROL_KIND.TOGGLE, ElementName = "toggle", Caption = "Enabled", ToggleDefault = true };
+        /// <summary>Defines the amount slider and its expected starting value.</summary>
+        /// <returns>The fixture slider binding.</returns>
         private static UiControlBinding Slider() => new UiControlBinding { Kind = UI_CONTROL_KIND.SLIDER, ElementName = "amount", Caption = "Amount", SliderDefault = .5f };
+        /// <summary>Defines the quality dropdown and its approved choices.</summary>
+        /// <returns>The fixture dropdown binding.</returns>
         private static UiControlBinding Dropdown() => new UiControlBinding { Kind = UI_CONTROL_KIND.DROPDOWN, ElementName = "quality", Caption = "Quality", DropdownChoices = new[] { "High", "Low" }, DropdownDefault = "High" };
+        /// <summary>Defines the explicit local-only reset action.</summary>
+        /// <returns>The fixture reset button binding.</returns>
         private static UiControlBinding Reset() => new UiControlBinding { Kind = UI_CONTROL_KIND.BUTTON, ElementName = "reset", Caption = "Reset", Action = UI_BUTTON_ACTION.RESET_LOCAL_CONTROLS };
+        /// <summary>Changes each local control without applying external settings.</summary>
+        /// <param name="view">The current test view containing the control bindings.</param>
+        /// <param name="toggle">The fixture boolean control value.</param>
+        /// <param name="amount">The expected fixture slider value.</param>
+        /// <param name="quality">The fixture dropdown selection.</param>
         private static void SetLocal(VisualElement view, bool toggle, float amount, string quality)
         { view.Q<Toggle>("toggle").value = toggle; view.Q<Slider>("amount").value = amount; view.Q<DropdownField>("quality").value = quality; }
+        /// <summary>Checks the current local toggle, amount and quality values.</summary>
+        /// <param name="view">The current test view containing the control bindings.</param>
+        /// <param name="toggle">The fixture boolean control value.</param>
+        /// <param name="amount">The expected fixture slider value.</param>
+        /// <param name="quality">The fixture dropdown selection.</param>
         private static void AssertLocal(VisualElement view, bool toggle, float amount, string quality)
         { Assert.That(view.Q<Toggle>("toggle").value, Is.EqualTo(toggle)); Assert.That(view.Q<Slider>("amount").value, Is.EqualTo(amount)); Assert.That(view.Q<DropdownField>("quality").value, Is.EqualTo(quality)); }
+        /// <summary>Focuses and submits a button through the fixture&#x27;s keyboard path.</summary>
+        /// <param name="button">The fixture button receiving the submit input.</param>
+        /// <returns>The coroutine waiting for focus and submission.</returns>
         private static IEnumerator Submit(Button button)
         {
             button.Focus(); yield return null;
             Assert.That(button.focusController.focusedElement, Is.SameAs(button));
             using (var evt = NavigationSubmitEvent.GetPooled()) button.SendEvent(evt);
         }
+        /// <summary>Checks the effective font definition on the supplied test element.</summary>
+        /// <param name="element">The specific element queried by the test.</param>
+        /// <param name="expected">The font the fixture expects to resolve.</param>
         private static void AssertFont(TextElement element, Font expected)
         {
             var definition = element.resolvedStyle.unityFontDefinition;

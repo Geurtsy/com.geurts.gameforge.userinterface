@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.3
+
+- Index setting definitions once per external-conflict review and skip the snapshot when changes do not overlap.
+- Preserve labels, custom value validation, explicit staging and the supported navigation recipe. Complete missing C# summaries in the core package.
+
 ## 0.15.2
 
 - Resolve the candidate from its exact Git revision and require clean compiler and executable owner evidence.

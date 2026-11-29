@@ -44,6 +44,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         /// <summary>Raised on the main thread when an asset's visible persistence state changes.</summary>
         public static event Action<UiAuthoringAsset> StatusChanged;
 
+        /// <summary>Registers Editor lifecycle callbacks and captures the initial Play Mode state.</summary>
         static UiAuthoringPersistence()
         {
             _playSession = EditorApplication.isPlaying;
@@ -216,17 +217,23 @@ namespace Geurts.GameForge.UserInterface.Editor
         }
 
         // May run on a serialization/import worker. Do not call Unity APIs or inspect Unity object state here.
+        /// <summary>Queues a source reference from validation without accessing Unity APIs off the main thread.</summary>
+        /// <param name="asset">The owned UI source whose saved or validation state is being observed.</param>
         private static void QueueValidation(UiAuthoringAsset asset)
         {
             if (!ReferenceEquals(asset, null)) _incoming.Enqueue(asset);
         }
 
+        /// <summary>Processes queued source changes on the Editor thread under the current save policy.</summary>
         private static void ProcessPending()
         {
             if (_incoming.IsEmpty && _pending.Count == 0) return;
             Drain(_playSession || EditorApplication.isPlaying);
         }
 
+        /// <summary>Dispatches validation notifications and saves eligible dirty Play Mode sources when requested.</summary>
+        /// <param name="save">Whether to persist eligible dirty assets during this drain.</param>
+        /// <returns>True when every requested save succeeds or no save is needed.</returns>
         private static bool Drain(bool save)
         {
             if (_processing) return true;
@@ -259,6 +266,9 @@ namespace Geurts.GameForge.UserInterface.Editor
             return success;
         }
 
+        /// <summary>Enqueues only modified UI authoring assets while preserving the Undo batch.</summary>
+        /// <param name="modifications">Unity’s original Undo property modification batch.</param>
+        /// <returns>The original Undo modifications.</returns>
         private static UndoPropertyModification[] UndoModifications(UndoPropertyModification[] modifications)
         {
             foreach (var modification in modifications)
@@ -267,6 +277,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             return modifications;
         }
 
+        /// <summary>Queues exact changed asset targets from Unity object change events, including Undo and Redo.</summary>
+        /// <param name="changes">The incoming Unity object change events.</param>
         private static void ObjectsChanged(ref ObjectChangeEventStream changes)
         {
             // Includes Undo and Redo, with exact targets. A general undoRedoPerformed callback cannot
@@ -279,6 +291,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             }
         }
 
+        /// <summary>Tracks Play Mode boundaries so pre-existing Edit Mode work stays outside automatic persistence.</summary>
+        /// <param name="state">The current Editor Play Mode transition.</param>
         private static void PlayModeChanged(PlayModeStateChange state)
         {
             // Earlier Edit Mode notifications are not permission to persist pre-existing dirty work on Play entry.
@@ -288,8 +302,14 @@ namespace Geurts.GameForge.UserInterface.Editor
             else if (state == PlayModeStateChange.EnteredEditMode) { if (_playSession) Flush(); _playSession = false; }
         }
 
+        /// <summary>Flushes pending eligible Play Mode work before reload or quit.</summary>
         private static void FlushAtBoundary() { if (_playSession || EditorApplication.isPlaying) Flush(); }
 
+        /// <summary>Stores a changed per-asset save result and notifies its observers.</summary>
+        /// <param name="asset">The owned UI source whose saved or validation state is being observed.</param>
+        /// <param name="state">The requested per-asset persistence status.</param>
+        /// <param name="message">The result message shown to the author.</param>
+        /// <param name="path">The relevant project-relative asset path.</param>
         private static void SetStatus(UiAuthoringAsset asset, UI_AUTHORING_SAVE_STATE state, string message, string path)
         {
             var status = _statuses.GetOrCreateValue(asset);
@@ -300,6 +320,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                 try { listener(asset); } catch (Exception exception) { ForgeLog.Exception(exception, asset, Topic); }
         }
 
+        /// <summary>Rejects persistence operations off the owning Editor thread.</summary>
         private static void RequireMainThread()
         {
             if (Thread.CurrentThread.ManagedThreadId != _mainThread)

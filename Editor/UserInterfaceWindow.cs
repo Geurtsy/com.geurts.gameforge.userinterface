@@ -60,6 +60,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             window.Show();
         }
 
+        /// <summary>Rebuilds the active authoring workflow and reconnects its owned validation and controls.</summary>
         private void CreateGUI()
         {
             if (_lifetimeEnded) return;
@@ -129,6 +130,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             RefreshTabs();
         }
 
+        /// <summary>Builds the Menu and Theme authoring controls and their explicit draft actions.</summary>
+        /// <param name="parent">The UI container receiving the new elements.</param>
         private void CreateAssetSection(VisualElement parent)
         {
             var section = Card(parent, "Create a Menu and Theme");
@@ -159,6 +162,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             RefreshAssetCreation();
         }
 
+        /// <summary>Checks current Menu and Theme draft eligibility and updates the action controls.</summary>
         private void RefreshAssetCreation()
         {
             if (_createTheme == null || _createMenu == null) return;
@@ -172,6 +176,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             _menuAvailability.messageType = menuReady ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning; Invalidate();
         }
 
+        /// <summary>Opens a reviewed theme draft when the entered name passes admission.</summary>
         private void CreateNamedTheme()
         {
             if (!MenuThemeUtility.CanCreateTheme(_themeName, out _, out string reason)) { ShowAdmission(reason); return; }
@@ -179,6 +184,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             catch (System.Exception error) { ShowAssetError(error); }
         }
 
+        /// <summary>Opens a reviewed menu draft using the explicitly selected theme.</summary>
         private void CreateNamedMenu()
         {
             if (!MenuThemeUtility.CanCreateMenu(_menuName, _menuTheme, out _, out string reason)) { ShowAdmission(reason); return; }
@@ -186,6 +192,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             catch (System.Exception error) { ShowAssetError(error); }
         }
 
+        /// <summary>Opens the single owned creation draft and rejects a competing draft.</summary>
+        /// <param name="draft">The owning draft for the proposed assets.</param>
         private void StartDraft(UiCreationDraft draft)
         {
             if (_draftView != null) { draft.Dispose(); throw new System.InvalidOperationException("Create or cancel the current draft first."); }
@@ -198,6 +206,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             rootVisualElement.Q<ScrollView>().scrollOffset = Vector2.zero;
         }
 
+        /// <summary>Connects the created asset to the correct form and releases the completed draft.</summary>
+        /// <param name="created">The asset returned by completed draft creation.</param>
         private void CompleteDraft(ScriptableObject created)
         {
             if (created is UiTheme theme)
@@ -217,18 +227,23 @@ namespace Geurts.GameForge.UserInterface.Editor
             RefreshScreenCreation();
         }
 
+        /// <summary>Discards the current draft and updates the form feedback.</summary>
         private void CancelDraft()
         {
             CloseDraft();
             _status.text = "Draft closed. Unsaved draft objects were discarded; any files already created by a failed attempt were retained.";
         }
 
+        /// <summary>Detaches callbacks and disposes the draft editor and its temporary state.</summary>
         private void CloseDraft()
         {
             if (_draftView != null) { _draftView.Changed -= DraftChanged; _draftView.Dispose(); }
             _draftView = null;
             _creationForms?.SetEnabled(true); Invalidate();
         }
+        /// <summary>Selects the created source and explains its next supported authoring step.</summary>
+        /// <param name="asset">The owned UI source whose saved or validation state is being observed.</param>
+        /// <param name="nextStep">The contextual follow-up shown after creation.</param>
         private void ShowCreatedAsset(UiAuthoringAsset asset, string nextStep)
         {
             Selection.activeObject = asset;
@@ -238,12 +253,16 @@ namespace Geurts.GameForge.UserInterface.Editor
             _assetResult.style.display = DisplayStyle.Flex;
         }
 
+        /// <summary>Shows an actionable admission failure without starting a draft.</summary>
+        /// <param name="reason">The explanatory reason shown beside the affected control.</param>
         private void ShowAdmission(string reason)
         {
             _assetResult.text = "Unavailable: " + reason; _assetResult.messageType = HelpBoxMessageType.Warning;
             _assetResult.style.display = DisplayStyle.Flex; Invalidate();
         }
 
+        /// <summary>Reports an unexpected authoring failure in the existing result and logging routes.</summary>
+        /// <param name="error">The exception raised by the explicit action.</param>
         private void ShowAssetError(System.Exception error)
         {
             _assetResult.text = "Failed: " + error.Message;
@@ -252,6 +271,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             ForgeLog.Exception(error, null, "UserInterface");
         }
 
+        /// <summary>Builds the screen authoring form and its owner and identity controls.</summary>
+        /// <param name="parent">The UI container receiving the new elements.</param>
         private void CreateScreenSection(VisualElement parent)
         {
             var section = Card(parent, "Add screens to a menu");
@@ -280,6 +301,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             RefreshScreenCreation();
         }
 
+        /// <summary>Updates screen creation eligibility and the reason an action is unavailable.</summary>
         private void RefreshScreenCreation()
         {
             if (_createScreen == null || _screenAvailability == null) return;
@@ -289,6 +311,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             _screenAvailability.messageType = available ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning; Invalidate();
         }
 
+        /// <summary>Opens a new screen draft only when the selected menu and identity pass admission.</summary>
         private void CreateAdditionalScreen()
         {
             if (!MenuScreenUtility.CanCreate(_screenMenu, _screenId, _screenTitle, out string reason)) { ShowAdmission(reason); return; }
@@ -296,6 +319,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             catch (System.Exception error) { ShowAssetError(error); }
         }
 
+        /// <summary>Prepares the reviewed menu template draft at an unused project destination.</summary>
         private void CreateTemplates()
         {
             string path = TemplatePath();
@@ -304,6 +328,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             catch (System.Exception error) { ShowAssetError(error); }
         }
 
+        /// <summary>Prepares the ordered Settings screen draft at an unused project destination.</summary>
         private void CreateOrderedSettings()
         {
             string path = SettingsPath();
@@ -311,13 +336,24 @@ namespace Geurts.GameForge.UserInterface.Editor
             try { StartDraft(SettingsTemplateUtility.Prepare(path)); }
             catch (System.Exception error) { ShowAssetError(error); }
         }
+        /// <summary>Chooses an unused folder beside the project&#x27;s User Interface assets.</summary>
+        /// <returns>The menu template draft&#x27;s folder.</returns>
         private static string TemplatePath() => AssetDatabase.GenerateUniqueAssetPath("Assets/_Project/UI/MenuTemplates");
+        /// <summary>Chooses an unused data asset destination for the ordered Settings screen.</summary>
+        /// <returns>The proposed Settings screen path.</returns>
         private static string SettingsPath() => UiAssetNaming.Unique("Assets/_Project/UI", "DATA", "SettingsDemoOrderedScreen", ".asset");
+        /// <summary>Adds an explicit package action only when the standalone window owns package controls.</summary>
+        /// <param name="parent">The UI container receiving the new elements.</param>
+        /// <param name="title">The displayed workflow or screen title.</param>
+        /// <param name="action">The callback executed by this control or ownership token.</param>
         private void AddPackageAction(VisualElement parent, string title, Action action)
         {
             if ((hideFlags & HideFlags.HideAndDontSave) == HideFlags.HideAndDontSave) return;
             var button = new Button(action) { text = title }; button.AddToClassList("forge-package-management"); parent.Add(button);
         }
+        /// <summary>Routes a workflow section to its current source and admission checks.</summary>
+        /// <param name="title">The displayed workflow or screen title.</param>
+        /// <returns>The read-only findings for the selected workflow section.</returns>
         private IEnumerable<ForgeAuthoringObjectResult> EvaluateSection(string title)
         {
             if (title == "Set up a host")
@@ -346,18 +382,26 @@ namespace Geurts.GameForge.UserInterface.Editor
             }
             yield return new ForgeAuthoringObjectResult(title, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Guidance only. Native host, callback, input and player behavior require separate operation acceptance.");
         }
+        /// <summary>Reports current authoring eligibility including busy or Play Mode restrictions.</summary>
+        /// <param name="owner">The object or workflow whose state is being reported.</param>
+        /// <param name="ready">Whether the underlying authoring admission accepted this action.</param>
+        /// <param name="reason">The explanatory reason shown beside the affected control.</param>
+        /// <returns>The result shown beside its owning workflow.</returns>
         private static ForgeAuthoringObjectResult Admission(string owner, bool ready, string reason)
         {
             if (EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode)
                 return new ForgeAuthoringObjectResult(owner, FORGE_AUTHORING_STATE.UNAVAILABLE, detail: reason ?? "Create in Edit Mode after compilation/import completes.");
             return new ForgeAuthoringObjectResult(owner, FORGE_AUTHORING_STATE.CHECKED, ready ? Array.Empty<ForgeAuthoringFinding>() : new[] { new ForgeAuthoringFinding("", "Creation", reason) });
         }
+        /// <summary>Invalidates dependent workflow findings after the open draft changes.</summary>
         private void DraftChanged() { Invalidate(); }
+        /// <summary>Queues one refresh for inactive tabs after validation changes.</summary>
         private void ScheduleTabs()
         {
             if (_lifetimeEnded || _tabRefresh != null) return;
             _tabRefresh = rootVisualElement.schedule.Execute(() => { _tabRefresh = null; if (!_lifetimeEnded) RefreshTabs(); });
         }
+        /// <summary>Invalidates owned workflow findings and schedules navigation updates.</summary>
         private void Invalidate()
         {
             if (_lifetimeEnded) return;
@@ -365,6 +409,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             foreach (var section in _sections) section.Refresh();
             RefreshTabs();
         }
+        /// <summary>Updates tab availability and severity from current section summaries.</summary>
         private void RefreshTabs()
         {
             if (_lifetimeEnded || _tabs[0] == null || _authoringView == null) return;
@@ -382,13 +427,19 @@ namespace Geurts.GameForge.UserInterface.Editor
             _authoringView.style.display = _activeTab == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             _guidanceView.style.display = _activeTab == 1 ? DisplayStyle.Flex : DisplayStyle.None;
         }
+        /// <summary>Cancels scheduled refresh work and releases authoring sections and validation caches.</summary>
         private void ReleaseView()
         {
             _tabRefresh?.Pause(); _tabRefresh = null;
             foreach (var section in _sections) section.Dispose(); _sections.Clear();
             foreach (var cache in _validation.Values) cache.Dispose(); _validation.Clear(); _guidance.Clear();
         }
+        /// <summary>Ends this window lifetime and releases the draft and view resources.</summary>
         private void ReleaseResources() { _lifetimeEnded = true; CloseDraft(); ReleaseView(); }
+        /// <summary>Creates a collapsible workflow card with its own shared validation cache.</summary>
+        /// <param name="parent">The UI container receiving the new elements.</param>
+        /// <param name="title">The displayed workflow or screen title.</param>
+        /// <returns>The card&#x27;s controls container.</returns>
         private VisualElement Card(VisualElement parent, string title)
         {
             var cache = new ForgeAuthoringValidation(() => EvaluateSection(title)); _validation[title] = cache;
@@ -398,6 +449,11 @@ namespace Geurts.GameForge.UserInterface.Editor
             parent.Add(section.Root); return section.Controls;
         }
 
+        /// <summary>Adds a label with the given shared style to the selected container.</summary>
+        /// <param name="parent">The UI container receiving the new elements.</param>
+        /// <param name="text">The label copy shown in the workflow.</param>
+        /// <param name="className">The shared style class assigned to the label.</param>
+        /// <returns>The attached label.</returns>
         private static Label AddLabel(VisualElement parent, string text, string className)
         {
             var label = new Label(text);
@@ -408,6 +464,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             return label;
         }
 
+        /// <summary>Restores the selected menu and registers window lifetime and Editor context observers.</summary>
         private void OnEnable()
         {
             if (!_screenMenu && Selection.activeObject is MenuAsset selected) _screenMenu = selected;
@@ -420,8 +477,11 @@ namespace Geurts.GameForge.UserInterface.Editor
             Undo.undoRedoPerformed += RefreshScreenCreation;
             Undo.undoRedoPerformed += RefreshAssetCreation;
         }
+        /// <summary>Releases the draft and rebuilds the window for the new Play Mode state.</summary>
+        /// <param name="state">The current Editor Play Mode transition.</param>
         private void PlayModeChanged(PlayModeStateChange state) { CloseDraft(); CreateGUI(); }
 
+        /// <summary>Reconnects registry observations and updates available Editor actions.</summary>
         private void RefreshState()
         {
             if (_registry != BrickHost.Current)
@@ -436,6 +496,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             else _status.text = registration.Status + " — " + registration.Message + "\nAttached hosts: " + ((registration.Brick as UserInterfaceBrick)?.Service?.HostCount ?? 0);
         }
 
+        /// <summary>Releases the view and unsubscribes from Editor and registry events on close.</summary>
         private void OnDisable()
         {
             ReleaseResources();

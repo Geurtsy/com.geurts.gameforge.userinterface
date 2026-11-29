@@ -167,6 +167,10 @@ namespace Geurts.GameForge.UserInterface.Tests
             AssertEffectiveFont(button, _defaultFont, "Updated developer Button");
         }
 
+        /// <summary>Configures the explicit heading, body and button fonts for the host refresh fixture.</summary>
+        /// <param name="heading">The font assigned to the heading role.</param>
+        /// <param name="body">The font assigned to the body role.</param>
+        /// <param name="button">The font assigned to the button role.</param>
         private void ConfigureFonts(Font heading, Font body, Font button)
         {
             _theme.Configure("font-regression", Array.Empty<UiColorRole>(), new[]
@@ -177,6 +181,10 @@ namespace Geurts.GameForge.UserInterface.Tests
             });
         }
 
+        /// <summary>Adds sample text under the parent with an optional authored appearance role.</summary>
+        /// <param name="parent">The UI container receiving the new elements.</param>
+        /// <param name="roleClass">An optional appearance role class for the sample.</param>
+        /// <returns>The attached fixture label.</returns>
         private static Label AddText(VisualElement parent, string roleClass)
         {
             var text = new Label(SampleText) { name = roleClass ?? "nested-text" };
@@ -185,6 +193,10 @@ namespace Geurts.GameForge.UserInterface.Tests
             return text;
         }
 
+        /// <summary>Checks which font the test element resolves after a host or appearance change.</summary>
+        /// <param name="element">The specific element queried by the test.</param>
+        /// <param name="expected">The font the fixture expects to resolve.</param>
+        /// <param name="reason">The explanatory reason shown beside the affected control.</param>
         private static void AssertEffectiveFont(TextElement element, Font expected, string reason)
         {
             var definition = element.resolvedStyle.unityFontDefinition;
@@ -193,6 +205,9 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(Measure(element), Is.GreaterThan(0f), reason + ": text must remain measurable.");
         }
 
+        /// <summary>Measures the fixture&#x27;s sample text width for the existing font assertions.</summary>
+        /// <param name="element">The specific element queried by the test.</param>
+        /// <returns>The width reported by UI Toolkit for the sample text.</returns>
         private static float Measure(TextElement element) => element.MeasureTextSize(SampleText, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x;
     }
 
@@ -323,6 +338,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(events.currentSelectedGameObject, Is.Null, "Release cancels pending panel selection.");
         }
 
+        /// <summary>Creates the delayed EventSystem used to exercise the host&#x27;s focus retry.</summary>
+        /// <returns>The active fixture EventSystem.</returns>
         private EventSystem CreateLateEventSystem()
         {
             _eventsOwner = new GameObject("Late UI Foundations EventSystem", typeof(EventSystem));
@@ -331,6 +348,9 @@ namespace Geurts.GameForge.UserInterface.Tests
             return events;
         }
 
+        /// <summary>Finds the event handler belonging to this host&#x27;s runtime panel.</summary>
+        /// <param name="events">The current fixture EventSystem.</param>
+        /// <returns>The registered handler or null when it is unavailable.</returns>
         private PanelEventHandler FindMatchingHandler(EventSystem events)
         {
             foreach (var handler in events.GetComponentsInChildren<PanelEventHandler>())
@@ -401,6 +421,9 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_replacementCloseCalls, Is.Zero);
         }
 
+        /// <summary>Creates the authored screen used by the host fixture.</summary>
+        /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
+        /// <returns>The in-memory fixture screen.</returns>
         private static ScreenAsset NewScreen(string id)
         {
             var screen = ScriptableObject.CreateInstance<ScreenAsset>();
@@ -408,6 +431,9 @@ namespace Geurts.GameForge.UserInterface.Tests
             return screen;
         }
 
+        /// <summary>Calls the requested private stage of the owned test host.</summary>
+        /// <param name="method">The exact private fixture method name.</param>
+        /// <param name="arguments">Arguments supplied to the fixture method.</param>
         private void CallHost(string method, params object[] arguments)
         {
             typeof(UserInterfaceHost).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_host, arguments);

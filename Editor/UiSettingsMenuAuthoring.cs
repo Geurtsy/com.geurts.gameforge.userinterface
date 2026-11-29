@@ -169,8 +169,19 @@ namespace Geurts.GameForge.UserInterface.Editor
                 result.Created.Clear(); result.Changed.Clear(); result.Issues.Add(new ForgeAuthoringIssue("menu_commit_failed", error.Message, "Correct the setup and review again.")); return result;
             }
         }
+        /// <summary>Resolves the exact authored control selected for Settings menu wiring.</summary>
+        /// <param name="request">The selected Settings route and its authoring context.</param>
+        /// <returns>The matching control or null when absent.</returns>
         private static UiControlBinding SelectedControl(ForgeSettingsMenuRequest request) => (request.Screen as ScreenAsset)?.Controls.SingleOrDefault(control => control != null && control.ElementName == request.ControlName);
+        /// <summary>Finds scene listeners already assigned to the selected UI action.</summary>
+        /// <param name="request">The selected Settings route and its authoring context.</param>
+        /// <param name="action">The authored action whose scene route is inspected.</param>
+        /// <returns>The matching listeners from the request&#x27;s owner scene.</returns>
         private static UiActionListener[] Listeners(ForgeSettingsMenuRequest request, UiAction action) => request.Host != null && action != null && request.Host.gameObject.scene.IsValid() ? request.Host.gameObject.scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<UiActionListener>(true)).Where(listener => listener.Action == action).ToArray() : Array.Empty<UiActionListener>();
+        /// <summary>Collects the concrete persistent scene callback routes for an authored UI action.</summary>
+        /// <param name="request">The selected Settings route and its authoring context.</param>
+        /// <param name="action">The authored action whose scene route is inspected.</param>
+        /// <returns>The listener, callback index, target and method of each route.</returns>
         private static List<(UiActionListener listener, int index, UnityEngine.Object target, string method)> Routes(ForgeSettingsMenuRequest request, UiAction action)
         {
             var routes = new List<(UiActionListener, int, UnityEngine.Object, string)>();
@@ -184,6 +195,9 @@ namespace Geurts.GameForge.UserInterface.Editor
             }
             return routes;
         }
+        /// <summary>Captures the source state used to detect changes since Settings route review.</summary>
+        /// <param name="request">The selected Settings route and its authoring context.</param>
+        /// <returns>The current review fingerprint for this request.</returns>
         private static string Fingerprint(ForgeSettingsMenuRequest request)
         {
             var data = new StringBuilder(request.ControlName + "|" + request.ScreenId + "|" + request.ReplaceSelectedRoute);
@@ -196,6 +210,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             }
             using (var hash = SHA256.Create()) return Convert.ToBase64String(hash.ComputeHash(Encoding.UTF8.GetBytes(data.ToString())));
         }
+        /// <summary>Records the component, prefab overrides and owning scene after an explicit change.</summary>
+        /// <param name="component">The affected scene or prefab component.</param>
         private static void Record(Component component)
         { EditorUtility.SetDirty(component); if (PrefabUtility.IsPartOfPrefabInstance(component)) PrefabUtility.RecordPrefabInstancePropertyModifications(component); EditorSceneManager.MarkSceneDirty(component.gameObject.scene); }
         /// <summary>Creates an isolated Settings presentation using the supplied service, selection and appearance; the caller disposes its owned view.</summary>
@@ -208,12 +224,17 @@ namespace Geurts.GameForge.UserInterface.Editor
             var eligibility = ForgeSettingsAuthoring.MenuEligibility(out _); if (eligibility != null) throw new InvalidOperationException(eligibility.ToString());
             return new PreviewView(service, selection, appearance as UiTheme);
         }
+        /// <summary>Owns an isolated settings preview, its navigator and optional appearance resources.</summary>
         private sealed class PreviewView : IForgeSettingsPreviewView
         {
             public VisualElement Root { get; } = new VisualElement();
             private readonly ScreenNavigator _navigator;
             private readonly UiSettingsScreen _screen;
             private readonly UiAppearanceService _appearance;
+            /// <summary>Creates the contained preview for the selected settings and optional theme.</summary>
+            /// <param name="service">The Settings capability used by the isolated preview.</param>
+            /// <param name="selection">The selected Settings identities shown in the preview.</param>
+            /// <param name="theme">The optional authored theme shared with the preview.</param>
             public PreviewView(IForgeSettingsService service, IReadOnlyList<string> selection, UiTheme theme)
             {
                 Root.style.flexGrow = 1; Root.style.minHeight = 420;
@@ -221,6 +242,7 @@ namespace Geurts.GameForge.UserInterface.Editor
                 try { if (theme != null) _appearance = UiAppearanceService.CreatePreview(theme); _screen = new UiSettingsScreen(_navigator, service, "auto_settings_preview", _appearance, selection, true); _screen.Open(); }
                 catch { _screen?.Dispose(); _navigator.Dispose(); _appearance?.Dispose(); throw; }
             }
+            /// <summary>Disposes the preview screen, navigator and appearance before removing the preview root.</summary>
             public void Dispose() { _screen.Dispose(); _navigator.Dispose(); _appearance?.Dispose(); Root.RemoveFromHierarchy(); }
         }
     }

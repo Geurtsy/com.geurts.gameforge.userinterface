@@ -111,10 +111,26 @@ namespace Geurts.GameForge.UserInterface.Editor
                 }
             catch { draft.Dispose(); throw; }
         }
+        /// <summary>Adds a new action asset to the template draft.</summary>
+        /// <param name="draft">The owning draft for the proposed assets.</param>
+        /// <param name="folder">The project-relative destination folder.</param>
+        /// <param name="name">The name used to find or create the specific fixture item.</param>
+        /// <returns>The draft action used by the template controls.</returns>
         private static UiAction NewAction(UiCreationDraft draft, string folder, string name)
         {
             var action = ScriptableObject.CreateInstance<UiAction>(); draft.Add(action, folder + "/Actions/DATA_UserInterface_" + name + ".asset"); return action;
         }
+        /// <summary>Creates and configures a draft screen with its authored layout and button bindings.</summary>
+        /// <param name="draft">The owning draft for the proposed assets.</param>
+        /// <param name="folder">The project-relative destination folder.</param>
+        /// <param name="file">The descriptive filename segment for the screen asset.</param>
+        /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
+        /// <param name="title">The displayed workflow or screen title.</param>
+        /// <param name="description">The text describing the authored screen or generated asset.</param>
+        /// <param name="layout">The template layout path used to configure the authored screen.</param>
+        /// <param name="dismissible">Whether the user can dismiss this screen when it is a popup.</param>
+        /// <param name="buttons">The authored button bindings for this screen.</param>
+        /// <returns>The draft screen registered for creation.</returns>
         private static ScreenAsset NewScreen(UiCreationDraft draft, string folder, string file, string id, string title, string description, string layout, bool dismissible, params UiButtonBinding[] buttons)
         {
             var screen = ScriptableObject.CreateInstance<ScreenAsset>();
@@ -122,11 +138,17 @@ namespace Geurts.GameForge.UserInterface.Editor
             screen.ConfigurePresentation(title, description);
             draft.Add(screen, folder + "/Screens/DATA_UserInterface_" + file + "Screen.asset"); return screen;
         }
+        /// <summary>Checks whether the requested template destination can be prepared.</summary>
+        /// <param name="folder">The project-relative destination folder.</param>
+        /// <param name="reason">Receives the actionable admission error, or null when accepted.</param>
+        /// <returns>True if validation accepts the destination.</returns>
         internal static bool CanPrepare(string folder, out string reason)
         {
             try { ValidateFolder(folder); reason = null; return true; }
             catch (Exception error) { reason = error.Message; return false; }
         }
+        /// <summary>Rejects busy Editor states and invalid template destinations before authoring.</summary>
+        /// <param name="folder">The project-relative destination folder.</param>
         private static void ValidateFolder(string folder)
         {
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) throw new InvalidOperationException("Wait for Unity to finish compiling or importing, then prepare templates.");
@@ -141,6 +163,10 @@ namespace Geurts.GameForge.UserInterface.Editor
                 if (current.Exists && (current.Attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("Linked template destinations are unsupported.");
         }
 
+        /// <summary>Creates the template&#x27;s host prefab with the selected menu and panel settings.</summary>
+        /// <param name="folder">The project-relative destination folder.</param>
+        /// <param name="menu">The authoring menu that owns the screen or host.</param>
+        /// <param name="panel">The Panel Settings asset assigned to the host.</param>
         private static void CreateHost(string folder, MenuAsset menu, PanelSettings panel)
         {
             var root = new GameObject("UI_UserInterface_MenuHost");

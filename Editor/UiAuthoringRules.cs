@@ -29,6 +29,9 @@ namespace Geurts.GameForge.UserInterface.Editor
             else if (!(value is UiAuthoringAsset)) return new ForgeAuthoringObjectResult(value.name, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "No shared source rule applies to this object.");
             return ForgeAuthoringObjectResult.Checked(value, findings.Select(finding => finding.Target.Label == "Missing object" ? finding.ForObject(value, finding.Field == "Menu" ? "_menu" : finding.Field == "Default Value" ? "_defaultValue" : finding.Field) : finding).ToArray());
         }
+        /// <summary>Maps a domain finding to the shared Editor result with the original field and message.</summary>
+        /// <param name="finding">The shared source finding to attribute to this owner.</param>
+        /// <returns>The finding with User Interface ownership and remediation.</returns>
         private static ForgeAuthoringFinding Adapt(UiSourceRules.Finding finding) => ForgeAuthoringFinding.Detailed(finding.Section, finding.Field, finding.Message, ruleId: "source_configuration", ownerPackageId: "com.geurts.gameforge.userinterface", remedy: "Correct the indicated source using the owner rule detail; inspection changes nothing.");
 
         /// <summary>Separately reports operation evidence so clean metadata cannot certify layout factories or callback behavior.</summary>
@@ -85,6 +88,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         }
     }
 
+    /// <summary>Keeps UI preference validation attached to the current preference owner in the Editor.</summary>
     [InitializeOnLoad]
     internal static class UiPreferencesValidation
     {
@@ -92,14 +96,18 @@ namespace Geurts.GameForge.UserInterface.Editor
         private static UserInterfacePreferences _observed;
         private static int _depth;
         private static bool _logging;
+        /// <summary>Registers the initial validator and subscribes to Editor lifecycle boundaries.</summary>
         static UiPreferencesValidation() { Register(); EditorApplication.update += Observe; AssemblyReloadEvents.beforeAssemblyReload += Dispose; EditorApplication.quitting += Dispose; }
+        /// <summary>Replaces the active preference validation registration and disposes the old token.</summary>
         private static void Register() { var previous = _registration; _registration = ForgeSettingsValidationRegistry.Register<UserInterfacePreferences>(UiAuthoringRules.Preferences); previous?.Dispose(); }
+        /// <summary>Observes preference store replacement and refreshes registration when its owner changes.</summary>
         private static void Observe()
         {
             var current = (BrickHost.Current?.Find(UserInterfaceBrick.PackageId)?.Brick as UserInterfaceBrick)?.Preferences;
             if (ReferenceEquals(current, _observed) && (current == null || current.MaximumDepth == _depth && current.LogNavigation == _logging)) return;
             _observed = current; _depth = current?.MaximumDepth ?? 0; _logging = current?.LogNavigation ?? false; Register();
         }
+        /// <summary>Withdraws callbacks and releases the current preference validation registration.</summary>
         private static void Dispose() { EditorApplication.update -= Observe; AssemblyReloadEvents.beforeAssemblyReload -= Dispose; EditorApplication.quitting -= Dispose; _registration?.Dispose(); _registration = null; _observed = null; }
     }
 }

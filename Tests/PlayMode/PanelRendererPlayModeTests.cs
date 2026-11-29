@@ -128,6 +128,9 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(_host.Navigator.CurrentView.Q<Label>("menu-title").text, Is.EqualTo("Changed title"));
         }
 
+        /// <summary>Creates a screen definition for the native panel host fixture.</summary>
+        /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
+        /// <returns>The configured fixture screen asset.</returns>
         private static ScreenAsset Screen(string id)
         {
             var screen = ScriptableObject.CreateInstance<ScreenAsset>();
@@ -136,6 +139,9 @@ namespace Geurts.GameForge.UserInterface.Tests
             return screen;
         }
 
+        /// <summary>Invokes a private method on the fixture&#x27;s panel host.</summary>
+        /// <param name="method">The exact private fixture method name.</param>
+        /// <param name="args">Arguments supplied to the fixture method.</param>
         private void Call(string method, params object[] args)
             => typeof(UserInterfaceHost).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_host, args);
     }

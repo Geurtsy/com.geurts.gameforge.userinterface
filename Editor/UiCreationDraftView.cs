@@ -30,6 +30,10 @@ namespace Geurts.GameForge.UserInterface.Editor
         private bool _refreshing;
         private IVisualElementScheduledItem _refreshScheduled;
 
+        /// <summary>Builds the owned draft editor with explicit completion and cancellation callbacks.</summary>
+        /// <param name="draft">The owning draft for the proposed assets.</param>
+        /// <param name="completed">The callback receiving the successfully created asset.</param>
+        /// <param name="cancelled">The callback used when the draft is discarded.</param>
         internal UiCreationDraftView(UiCreationDraft draft, Action<ScriptableObject> completed, Action cancelled)
         {
             _draft = draft;
@@ -104,6 +108,9 @@ namespace Geurts.GameForge.UserInterface.Editor
             Refresh();
         }
 
+        /// <summary>Provides shared source and draft admission findings for a temporary asset.</summary>
+        /// <param name="entry">The temporary draft asset and its proposed destination.</param>
+        /// <returns>The current checks for the selected draft entry.</returns>
         private IEnumerable<ForgeAuthoringObjectResult> Evaluate(UiDraftAsset entry)
         {
             yield return UiAuthoringRules.Source(entry.Asset);
@@ -114,6 +121,7 @@ namespace Geurts.GameForge.UserInterface.Editor
             yield return UiAuthoringRules.OperationEvidence(entry.Asset);
         }
 
+        /// <summary>Updates draft findings, controls and the explanation beside the Create action.</summary>
         private void Refresh()
         {
             if (_disposed) return;
@@ -133,12 +141,15 @@ namespace Geurts.GameForge.UserInterface.Editor
             Changed?.Invoke();
         }
 
+        /// <summary>Queues a single pending refresh for validation or authoring changes.</summary>
         private void ScheduleRefresh()
         {
             if (_disposed || _refreshing || _refreshScheduled != null) return;
             _refreshScheduled = schedule.Execute(() => { _refreshScheduled = null; if (!_disposed) Refresh(); });
         }
 
+        /// <summary>Shows why draft creation is unavailable and how to correct the request.</summary>
+        /// <param name="reason">The explanatory reason shown beside the affected control.</param>
         private void ShowAdmission(string reason)
         {
             _result.text = "Unavailable: " + reason + " Correct the draft and try again. No files were written.";
@@ -164,5 +175,6 @@ namespace Geurts.GameForge.UserInterface.Editor
         }
     }
 
+    /// <summary>Hosts the shared themed inspector for temporary draft assets.</summary>
     internal sealed class UiDraftPanelEditor : ForgeThemedEditor { }
 }

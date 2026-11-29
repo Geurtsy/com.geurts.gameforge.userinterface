@@ -39,6 +39,9 @@ namespace Geurts.GameForge.UserInterface.Editor
             return reason == null;
         }
 
+        /// <summary>Checks whether a referenced component type requires the legacy UI Document.</summary>
+        /// <param name="type">The component type being checked for a UI Document dependency.</param>
+        /// <returns>True when the supplied type is a UI Document or derived type.</returns>
         private static bool RequiresDocument(Type type) => type != null && typeof(UIDocument).IsAssignableFrom(type);
 
         /// <summary>Replaces only the host's UI Document, preserving its configuration and recording one Undo operation. Does not save scenes or assets.</summary>

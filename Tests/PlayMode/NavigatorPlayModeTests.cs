@@ -316,11 +316,17 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(transfers, Is.EqualTo(1));
             Assert.That(outside.focusController.focusedElement, Is.SameAs(outside));
         }
+        /// <summary>Walks up to the row directly owned by the supplied view.</summary>
+        /// <param name="root">The root of the fixture tree being inspected.</param>
+        /// <param name="element">The specific element queried by the test.</param>
+        /// <returns>The owning row name or null when the element is outside the view.</returns>
         private static string RowName(VisualElement root, VisualElement element)
         {
             while (element != null && element.parent != root) element = element.parent;
             return element?.name;
         }
+        /// <summary>Builds the fixture menu with individually identifiable focus targets.</summary>
+        /// <returns>The menu root containing the test buttons.</returns>
         private static VisualElement CreateButtons()
         {
             var root = new VisualElement();
@@ -330,6 +336,9 @@ namespace Geurts.GameForge.UserInterface.Tests
             return root;
         }
 
+        /// <summary>Sends the selected direction of Tab navigation to the fixture target.</summary>
+        /// <param name="target">The focused element receiving the synthetic key event.</param>
+        /// <param name="reverse">Whether to send Shift+Tab instead of forward Tab.</param>
         private static void SendTab(VisualElement target, bool reverse)
         {
             var input = new Event { type = EventType.KeyDown, keyCode = KeyCode.Tab, character = '\t', modifiers = reverse ? EventModifiers.Shift : EventModifiers.None };

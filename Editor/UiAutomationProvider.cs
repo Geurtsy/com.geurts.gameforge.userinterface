@@ -27,6 +27,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             foreach (var value in components) { yield return Owned(UiAuthoringRules.Component(value)); yield return Owned(UiAuthoringRules.OperationEvidence(value)); }
             if (targets == null) yield return Owned(UiAuthoringRules.Preferences((BrickHost.Current?.Find(OwnerPackageId)?.Brick as UserInterfaceBrick)?.Preferences));
         }
+        /// <summary>Declares the supported explicit authoring operations using the same review and draft routes as the Editor.</summary>
+        /// <returns>The owning operations and their preview callbacks.</returns>
         protected override IEnumerable<ForgeOperation> Actions()
         {
             yield return new ForgeOperation("create_theme", "Create a named Theme through the existing reviewed draft backend.",

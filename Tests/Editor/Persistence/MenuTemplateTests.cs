@@ -404,10 +404,19 @@ namespace Geurts.GameForge.UserInterface.Tests
                 Assert.That(File.ReadAllBytes(sourcePaths[index]), Is.EqualTo(sourceBytes[index]), sourcePaths[index]);
         }
 
+        /// <summary>Loads the existing Settings demo layout used by the compatibility test.</summary>
+        /// <returns>The maintained Settings demo layout asset.</returns>
         private static VisualTreeAsset LegacySettingsLayout()
             => AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Packages/com.geurts.gameforge.userinterface/Runtime/Templates/SettingsDemo.uxml");
 
+        /// <summary>Finds the selected screen in the fixture&#x27;s authored menu.</summary>
+        /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
+        /// <returns>The single screen with the given identity.</returns>
         private ScreenAsset Screen(string id) => _menu.Screens.Single(screen => screen.Id == id);
+        /// <summary>Checks the authored action assigned to a specific template button.</summary>
+        /// <param name="screenId">The stable identity of the selected screen.</param>
+        /// <param name="button">The name of the authored button under test.</param>
+        /// <param name="action">The expected authored button operation.</param>
         private void AssertAction(string screenId, string button, UI_BUTTON_ACTION action)
         {
             var serialized = new SerializedObject(Screen(screenId));

@@ -192,6 +192,9 @@ namespace Geurts.GameForge.UserInterface.Tests
         [UnityTest]
         public IEnumerator UndoLeavesSourceDirtiedAfterInspectorTrackingUntouched() => UndoPreservesOtherInspectedSources(true);
 
+        /// <summary>Checks that target-aware Undo preserves dirty work in another inspected asset.</summary>
+        /// <param name="dirtyAfterTracking">Whether the unrelated fixture asset becomes dirty after it is tracked.</param>
+        /// <returns>The coroutine coordinating Editor and Play Mode transitions.</returns>
         private IEnumerator UndoPreservesOtherInspectedSources(bool dirtyAfterTracking)
         {
             UiPersistenceTestAsset unrelated = CreateAsset("OtherInspectedSource");
@@ -227,6 +230,9 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { UiAuthoringPersistence.Untrack(unrelated); UiAuthoringPersistence.Untrack(unchanged); }
         }
 
+        /// <summary>Applies a targeted fixture edit and waits for its owned persistence work.</summary>
+        /// <param name="change">The fixture edit that should trigger the targeted save.</param>
+        /// <returns>The coroutine observing the owned save boundary.</returns>
         private IEnumerator FlushTargetedChange(Action change)
         {
             EntityId expectedId = _asset.GetEntityId();
@@ -256,6 +262,9 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { ObjectChangeEvents.changesPublished -= Changed; }
         }
 
+        /// <summary>Creates one test authoring asset under the fixture&#x27;s owned path.</summary>
+        /// <param name="name">The name used to find or create the specific fixture item.</param>
+        /// <returns>The saved fixture source.</returns>
         private UiPersistenceTestAsset CreateAsset(string name)
         {
             var asset = ScriptableObject.CreateInstance<UiPersistenceTestAsset>();
