@@ -128,10 +128,24 @@ namespace Geurts.GameForge.UserInterface
             {
                 var conflicts = files.BeginExternalReview(); container.Clear();
                 var choices = new Dictionary<string, ForgeSettingValue>();
+                Dictionary<string, ForgeSettingDescriptor> definitions = null;
+                if (conflicts.Count > 1)
+                {
+                    // Reuse one view of the immutable definitions. Taking a snapshot also checks provider availability.
+                    var snapshot = _service.Snapshot();
+                    definitions = new Dictionary<string, ForgeSettingDescriptor>(snapshot.Count, StringComparer.Ordinal);
+                    foreach (var setting in snapshot)
+                        definitions.TryAdd(setting.Definition.Id, setting.Definition);
+                }
                 foreach (var conflict in conflicts)
                 {
-                    var row = new VisualElement(); var state = _service.Snapshot().FirstOrDefault(item => item.Definition.Id == conflict.Id);
-                    row.Add(new Label(state?.Definition.Label ?? conflict.Id));
+                    ForgeSettingDescriptor definition = null;
+                    if (definitions == null)
+                        definition = _service.Snapshot().FirstOrDefault(setting => setting.Definition.Id == conflict.Id)?.Definition;
+                    else if (conflict.Id != null)
+                        definitions.TryGetValue(conflict.Id, out definition);
+                    var row = new VisualElement();
+                    row.Add(new Label(definition?.Label ?? conflict.Id));
                     row.Add(new Label("Local: " + (conflict.Local?.Text ?? "Default") + " | File: " + (conflict.External?.Text ?? "Default")));
                     var select = new DropdownField("Use", new List<string> { "Choose a value", "Local", "File", "Default", "Custom" }, 0);
                     var custom = new TextField("Custom value"); custom.SetEnabled(false);
@@ -145,8 +159,8 @@ namespace Geurts.GameForge.UserInterface
                             else if (select.value == "Default") choices[conflict.Id] = null;
                             else if (select.value == "Custom")
                             {
-                                var value = ForgeSettingValue.Parse(state?.Definition.Default.Codec ?? conflict.Local?.Codec ?? conflict.External.Codec, custom.value);
-                                string error = state?.Definition.Validate(value); if (error != null) throw new ArgumentException(error);
+                                var value = ForgeSettingValue.Parse(definition?.Default.Codec ?? conflict.Local?.Codec ?? conflict.External.Codec, custom.value);
+                                string error = definition?.Validate(value); if (error != null) throw new ArgumentException(error);
                                 choices[conflict.Id] = value;
                             }
                             feedback.text = "";

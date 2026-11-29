@@ -243,6 +243,10 @@ namespace Geurts.GameForge.UserInterface.Tests
             }
         }
 
+        /// <summary>Configures the fixture accent role and its approved player color choices.</summary>
+        /// <param name="defaultColor">The developer-authored starting color for the accent role.</param>
+        /// <param name="playerSelectable">Whether the accent role exposes its approved choices to the player.</param>
+        /// <param name="choices">The supported choices presented by the control.</param>
         private void Configure(Color defaultColor, bool playerSelectable, params UiColorChoice[] choices)
         {
             _theme.Configure("test-theme", new[] { new UiColorRole(UI_COLOR_ROLE.ACCENT, defaultColor, playerSelectable, choices) },

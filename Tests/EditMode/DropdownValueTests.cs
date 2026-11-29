@@ -141,6 +141,10 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { UnityEngine.Object.DestroyImmediate(owner); UnityEngine.Object.DestroyImmediate(first); UnityEngine.Object.DestroyImmediate(second); }
         }
 
+        /// <summary>Creates a dropdown binding with explicit choices and an authored starting selection.</summary>
+        /// <param name="choices">The supported choices presented by the control.</param>
+        /// <param name="initial">The initial dropdown selection.</param>
+        /// <returns>The dropdown control definition for the fixture.</returns>
         private static UiControlBinding Dropdown(string[] choices, string initial) => new UiControlBinding
         { Kind = UI_CONTROL_KIND.DROPDOWN, ElementName = "quality", DropdownChoices = choices, DropdownDefault = initial };
     }

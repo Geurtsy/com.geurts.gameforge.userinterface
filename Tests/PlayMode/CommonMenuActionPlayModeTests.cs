@@ -190,6 +190,9 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(quitCalls, Is.Zero);
         }
 
+        /// <summary>Creates a fixture action and subscribes its explicit game callback.</summary>
+        /// <param name="callback">The test callback invoked by the authored action.</param>
+        /// <returns>The tracked action asset used by the test.</returns>
         private UiAction NewAction(Action callback)
         {
             var action = ScriptableObject.CreateInstance<UiAction>();
@@ -198,6 +201,10 @@ namespace Geurts.GameForge.UserInterface.Tests
             return action;
         }
 
+        /// <summary>Creates a fixture screen with the requested authored button actions.</summary>
+        /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
+        /// <param name="bindings">The authored fixture button bindings.</param>
+        /// <returns>The tracked screen asset used by the test.</returns>
         private ScreenAsset NewScreen(string id, params UiButtonBinding[] bindings)
         {
             var screen = ScriptableObject.CreateInstance<ScreenAsset>();
@@ -206,14 +213,25 @@ namespace Geurts.GameForge.UserInterface.Tests
             return screen;
         }
 
+        /// <summary>Registers a fixture screen and rejects any unexpected Quit callback.</summary>
+        /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
+        /// <param name="bindings">The authored fixture button bindings.</param>
         private void Register(string id, params UiButtonBinding[] bindings)
         {
             _navigator.Register(NewScreen(id, bindings).ToDefinition(_navigator, null, () => Assert.Fail("Unexpected quit request.")));
         }
 
+        /// <summary>Creates a button binding with an optional authored game callback.</summary>
+        /// <param name="name">The name used to find or create the specific fixture item.</param>
+        /// <param name="action">The expected authored button operation.</param>
+        /// <param name="hook">The optional game-owned callback asset for the button.</param>
+        /// <returns>The configured fixture button binding.</returns>
         private static UiButtonBinding Binding(string name, UI_BUTTON_ACTION action, UiAction hook = null)
             => new UiButtonBinding { ElementName = name, Action = action, GameAction = hook };
 
+        /// <summary>Submits the selected button through the fixture&#x27;s keyboard interaction.</summary>
+        /// <param name="button">The fixture button receiving the submit input.</param>
+        /// <returns>The coroutine that lets the UI process the submitted action.</returns>
         private static IEnumerator Submit(Button button)
         {
             Assert.That(button, Is.Not.Null);

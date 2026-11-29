@@ -76,6 +76,12 @@ namespace Geurts.GameForge.UserInterface.Editor
             return draft;
         }
 
+        /// <summary>Checks Editor state, naming and destination admission for a new data asset.</summary>
+        /// <param name="name">The name used to find or create the specific fixture item.</param>
+        /// <param name="folder">The project-relative destination folder.</param>
+        /// <param name="path">Receives the proposed project-relative asset path.</param>
+        /// <param name="reason">Receives the actionable admission error, or null when accepted.</param>
+        /// <returns>True if the proposed asset can be drafted.</returns>
         internal static bool CanCreateAt(string name, string folder, out string path, out string reason)
         {
             path = null;
@@ -104,6 +110,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             return reason == null;
         }
 
+        /// <summary>Rejects occupied paths and destinations outside the project asset area.</summary>
+        /// <param name="path">The relevant project-relative asset path.</param>
         internal static void CheckDestination(string path)
         {
             string fullPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", path));
@@ -121,6 +129,8 @@ namespace Geurts.GameForge.UserInterface.Editor
                 throw new IOException("That file already exists. Choose a different name; existing assets are never replaced.");
         }
 
+        /// <summary>Creates only missing asset folders needed by the admitted destination.</summary>
+        /// <param name="folder">The project-relative destination folder.</param>
         internal static void EnsureFolder(string folder)
         {
             if (AssetDatabase.IsValidFolder(folder)) return;

@@ -179,6 +179,10 @@ namespace Geurts.GameForge.UserInterface.Tests
             finally { UnityEngine.Object.DestroyImmediate(owner); }
         }
 
+        /// <summary>Creates and saves a fixture authoring asset under the owned test folder.</summary>
+        /// <typeparam name="T">The fixture object or callback value type selected by the test.</typeparam>
+        /// <param name="name">The name used to find or create the specific fixture item.</param>
+        /// <returns>The saved typed asset.</returns>
         private T Asset<T>(string name) where T : UiAuthoringAsset
         {
             var asset = ScriptableObject.CreateInstance<T>();
@@ -186,6 +190,10 @@ namespace Geurts.GameForge.UserInterface.Tests
             return asset;
         }
 
+        /// <summary>Saves and reloads the original asset to test its serialized authoring state.</summary>
+        /// <typeparam name="T">The fixture object or callback value type selected by the test.</typeparam>
+        /// <param name="asset">The typed fixture or draft asset.</param>
+        /// <returns>The reloaded typed asset.</returns>
         private static T SaveAndReload<T>(T asset) where T : UiAuthoringAsset
         {
             string path = AssetDatabase.GetAssetPath(asset);
@@ -195,9 +203,14 @@ namespace Geurts.GameForge.UserInterface.Tests
             return AssetDatabase.LoadAssetAtPath<T>(path);
         }
 
+        /// <summary>Reads the fixture callback used to observe user-initiated edits.</summary>
+        /// <typeparam name="T">The fixture object or callback value type selected by the test.</typeparam>
+        /// <param name="asset">The owned UI source whose saved or validation state is being observed.</param>
+        /// <returns>The typed serialized callback.</returns>
         private static UnityEvent<T> Callback<T>(UiAuthoringAsset asset)
             => (UnityEvent<T>)asset.GetType().GetField("_onUserChanged", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(asset);
 
+        /// <summary>Stores an authored action reference for the serialization fixture.</summary>
         [Serializable]
         private sealed class ActionReference { public UiAction GameAction; }
     }

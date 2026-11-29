@@ -42,11 +42,17 @@ namespace Geurts.GameForge.UserInterface.Tests
             _listener = _owner.AddComponent<UiActionListener>(); _listener.Configure(_action);
             _request = new ForgeSettingsMenuRequest { Host = _host, Menu = _menu, Screen = _screen, ControlName = "settings", Catalogue = Asset<UiSettingsTestCatalogue>("Resources/catalogue") };
         }
+        /// <summary>Creates a typed asset under the fixture&#x27;s owned authoring folder.</summary>
+        /// <typeparam name="T">The fixture object or callback value type selected by the test.</typeparam>
+        /// <param name="name">The name used to find or create the specific fixture item.</param>
+        /// <returns>The saved test asset.</returns>
         private T Asset<T>(string name) where T : ScriptableObject
         { var value = ScriptableObject.CreateInstance<T>(); AssetDatabase.CreateAsset(value, _folder + "/" + name + ".asset"); return value; }
         /// <summary>Restores the fixture's prior state and disposes only resources created by this test.</summary>
         [TearDown] public void Teardown()
         { typeof(UiSettingsMenuAuthoring).GetField("CommitCheckpoint", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, null); if (_scene.IsValid()) EditorSceneManager.ClosePreviewScene(_scene); if (!string.IsNullOrEmpty(_folder) && AssetDatabase.IsValidFolder(_folder)) AssetDatabase.DeleteAsset(_folder); Undo.ClearAll(); }
+        /// <summary>Reviews the current Settings menu request and requires successful admission.</summary>
+        /// <returns>The review used by the explicit commit tests.</returns>
         private ForgeSettingsMenuReview Review()
         { var result = _api.Inspect(_request); Assert.That(result.CanCommit, Is.True, string.Join("\n", result.Issues)); return result; }
         /// <summary>Rejects ambiguous new screen identities without changing the component's retained identity or catalogue.</summary>
@@ -69,6 +75,8 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(connection.ScreenId, Is.EqualTo("legacy-menu"));
             connection.Configure("current_menu", _request.Catalogue); Assert.That(connection.ScreenId, Is.EqualTo("current_menu"));
         }
+        /// <summary>Connects an existing persistent scene callback for legacy-route preservation tests.</summary>
+        /// <param name="host">The fixture menu host used by the existing route.</param>
         private void AddLegacyRoute(UserInterfaceHost host)
         {
             UnityEventTools.AddPersistentListener(_listener.OnInvoke, host.Reconnect);

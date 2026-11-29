@@ -86,6 +86,9 @@ namespace Geurts.GameForge.UserInterface.Editor
             return draft;
         }
 
+        /// <summary>Appends an authored screen to its menu and records the change for Undo.</summary>
+        /// <param name="menu">The authoring menu that owns the screen or host.</param>
+        /// <param name="screen">The authored screen attached to the selected menu.</param>
         private static void Append(MenuAsset menu, ScreenAsset screen)
         {
             Undo.IncrementCurrentGroup();
@@ -107,6 +110,10 @@ namespace Geurts.GameForge.UserInterface.Editor
                 throw new IOException("Created " + AssetDatabase.GetAssetPath(screen) + ", but the menu could not be saved. " + UiAuthoringPersistence.GetStatus(menu).Message + " The added reference remains available for retry or Undo.");
         }
 
+        /// <summary>Resolves an unused screen asset destination beside the selected menu.</summary>
+        /// <param name="menu">The authoring menu that owns the screen or host.</param>
+        /// <param name="screenId">The stable identity of the selected screen.</param>
+        /// <returns>The unique path for the new screen asset.</returns>
         private static string GetDestination(MenuAsset menu, string screenId)
         {
             string folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(menu)).Replace('\\', '/');

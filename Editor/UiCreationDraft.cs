@@ -15,6 +15,9 @@ namespace Geurts.GameForge.UserInterface.Editor
         public ScriptableObject Asset { get; }
         public string Folder { get; }
         public string Path => Folder + "/" + Asset.name + ".asset";
+        /// <summary>Retains an unsaved object and the proposed destination for explicit creation.</summary>
+        /// <param name="asset">The specific UI source under review.</param>
+        /// <param name="path">The relevant project-relative asset path.</param>
         internal UiDraftAsset(ScriptableObject asset, string path)
         {
             Asset = asset;
@@ -36,6 +39,7 @@ namespace Geurts.GameForge.UserInterface.Editor
         public IReadOnlyList<UiDraftAsset> Assets => _assets.AsReadOnly();
         public ScriptableObject Primary { get; internal set; }
         public bool Created { get; private set; }
+        /// <summary>Creates an empty draft that owns its temporary assets until completion or disposal.</summary>
         internal UiCreationDraft() { }
 
         /// <summary>Identifies owned temporary assets so Inspectors show draft feedback instead of automatic-save status.</summary>
@@ -43,6 +47,11 @@ namespace Geurts.GameForge.UserInterface.Editor
         /// <returns>True while the object belongs to an uncreated draft.</returns>
         public static bool IsDraft(Object asset) => asset && _draftObjects.Contains(asset) && !EditorUtility.IsPersistent(asset);
 
+        /// <summary>Adds a temporary asset to this draft and suppresses implicit saving.</summary>
+        /// <typeparam name="T">The Unity ScriptableObject type owned by the draft.</typeparam>
+        /// <param name="asset">The typed fixture or draft asset.</param>
+        /// <param name="path">The relevant project-relative asset path.</param>
+        /// <returns>The same asset available for draft composition.</returns>
         internal T Add<T>(T asset, string path) where T : ScriptableObject
         {
             asset.hideFlags = HideFlags.DontSave;
@@ -51,12 +60,18 @@ namespace Geurts.GameForge.UserInterface.Editor
             return asset;
         }
 
+        /// <summary>Records a template asset to copy only when the reviewed draft is committed.</summary>
+        /// <param name="source">The existing template asset selected for copying.</param>
+        /// <param name="path">The relevant project-relative asset path.</param>
         internal void CopyOnCreate(Object source, string path)
         {
             if (!source) throw new IOException("A required template layout is missing. Reimport UI Foundations.");
             _copies.Add(source, path);
         }
 
+        /// <summary>Registers the draft-specific validation and post-creation callback.</summary>
+        /// <param name="validate">The callback returning any current draft admission error.</param>
+        /// <param name="afterCreate">The optional callback executed after successful creation.</param>
         internal void Configure(Func<string> validate, Action afterCreate = null)
         { _validate = validate; _afterCreate = afterCreate; }
 
@@ -160,6 +175,9 @@ namespace Geurts.GameForge.UserInterface.Editor
             }
         }
 
+        /// <summary>Rejects nonpersistent object references unless they belong to the same draft.</summary>
+        /// <param name="asset">The specific UI source under review.</param>
+        /// <param name="owned">The objects already owned by this creation draft.</param>
         private static void ValidateReferences(ScriptableObject asset, HashSet<Object> owned)
         {
             using (var serialized = new SerializedObject(asset))
@@ -172,6 +190,9 @@ namespace Geurts.GameForge.UserInterface.Editor
             }
         }
 
+        /// <summary>Repoints serialized references to their created or copied asset counterparts.</summary>
+        /// <param name="asset">The specific UI source under review.</param>
+        /// <param name="remap">The map from temporary references to created assets.</param>
         private static void RemapReferences(ScriptableObject asset, Dictionary<Object, Object> remap)
         {
             using (var serialized = new SerializedObject(asset))
@@ -184,6 +205,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             }
         }
 
+        /// <summary>Applies the appropriate domain rules to a theme, screen or menu before creation.</summary>
+        /// <param name="asset">The specific UI source under review.</param>
         private static void ValidateMetadata(ScriptableObject asset)
         {
             if (asset is UiTheme theme)
@@ -204,6 +227,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             }
         }
 
+        /// <summary>Validates draft metadata and an authored screen&#x27;s actual layout tree before writing files.</summary>
+        /// <param name="asset">The specific UI source under review.</param>
         private static void ValidateContents(ScriptableObject asset)
         {
             ValidateMetadata(asset);
@@ -218,6 +243,8 @@ namespace Geurts.GameForge.UserInterface.Editor
     /// <summary>An ordinary source/layout admission finding before any files are written; callers show it inline.</summary>
     internal sealed class UiDraftAdmissionException : InvalidOperationException
     {
+        /// <summary>Retains the actionable reason for declining draft creation.</summary>
+        /// <param name="message">The result message shown to the author.</param>
         internal UiDraftAdmissionException(string message) : base(message) { }
     }
 }

@@ -179,15 +179,23 @@ namespace Geurts.GameForge.UserInterface.Tests
             }
         }
 
+        /// <summary>Creates a theme and tracks its asset path for cleanup.</summary>
+        /// <param name="name">The name used to find or create the specific fixture item.</param>
+        /// <returns>The fixture theme asset.</returns>
         private UiTheme Theme(string name)
         {
             _owned.Add(MenuThemeUtility.ThemeFolder + "/" + name + ".asset");
             return MenuThemeUtility.CreateTheme(name);
         }
 
+        /// <summary>Calls a private workflow method on the isolated authoring window.</summary>
+        /// <param name="window">The disposable User Interface window under test.</param>
+        /// <param name="method">The exact private fixture method name.</param>
         private static void Invoke(UserInterfaceWindow window, string method)
             => typeof(UserInterfaceWindow).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(window, null);
 
+        /// <summary>Submits the current draft through the isolated window&#x27;s actual creation route.</summary>
+        /// <param name="window">The disposable User Interface window under test.</param>
         private static void CommitDraft(UserInterfaceWindow window)
         {
             var view = typeof(UserInterfaceWindow).GetField("_draftView", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);

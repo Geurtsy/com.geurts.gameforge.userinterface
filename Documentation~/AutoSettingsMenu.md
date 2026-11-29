@@ -1,4 +1,4 @@
-# Auto Settings Menu — UI Foundations 0.15.2
+# Auto Settings Menu — UI Foundations 0.15.3
 ## Help: key mapping and conflict popups
 
 With Settings 0.9.0 or newer, the selected gameplay actions expose their original binding fields plus **Action / Additional bindings**. Add Binding captures another independent control; each alternate has Remove Binding. Inventory may use I, Tab, Q and 1 together. There is no preset slot count, subject to the Settings storage bounds. Original binding fields offer Change Binding and Remove Binding. Escape cancels capture.
@@ -23,11 +23,13 @@ Preview uses `UiSettingsScreen` and its normal row bindings with a caller-owned 
 
 See the [coordinated acceptance report](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/v0.5.0/Documentation~/SettingsUXValidation.md) for exact Git sources, Editor/PlayMode results, optional combinations and actual Mono/IL2CPP Medium/High player assertions. These published packages are not installed into existing consumers automatically.
 
+External file review uses one current Settings snapshot when conflicts require rows. Each row retains its own authored label, validation and explicit merge choice. Earlier appearance and integration evidence is retained in [0.15.2 validation](History/AIUsabilityValidation-0.15.2.json).
+
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.2",
+  "packageVersion": "0.15.3",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.inputsystem": "1.20.0",

@@ -178,15 +178,29 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(floatCalls[1], Is.EqualTo(.5f));
         }
 
+        /// <summary>Registers a fixture screen with the supplied typed control bindings.</summary>
+        /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
+        /// <param name="controls">The authored controls assigned to the fixture screen.</param>
         private void Register(string id, params UiControlBinding[] controls)
         {
             var screen = Asset<ScreenAsset>();
             screen.ConfigureControls(id, null, null, null, true, controls);
             _navigator.Register(screen.ToDefinition(_navigator));
         }
+        /// <summary>Creates a fixture toggle connected to the authored boolean value.</summary>
+        /// <returns>The authored control binding.</returns>
         private UiControlBinding Toggle() => new UiControlBinding { Kind = UI_CONTROL_KIND.TOGGLE, ElementName = "toggle", Caption = "Enable feature", ToggleValue = _toggleValue };
+        /// <summary>Creates a bounded fixture slider connected to the authored float value.</summary>
+        /// <returns>The authored control binding.</returns>
         private UiControlBinding Slider() => new UiControlBinding { Kind = UI_CONTROL_KIND.SLIDER, ElementName = "slider", Caption = "Amount", SliderValue = _sliderValue, SliderMinimum = 0, SliderMaximum = 1 };
+        /// <summary>Creates a temporary typed asset and records it for test cleanup.</summary>
+        /// <typeparam name="T">The fixture object or callback value type selected by the test.</typeparam>
+        /// <returns>The in-memory fixture asset.</returns>
         private T Asset<T>() where T : ScriptableObject { var asset = ScriptableObject.CreateInstance<T>(); _assets.Add(asset); return asset; }
+        /// <summary>Reads the typed callback from the owning scene listener.</summary>
+        /// <typeparam name="T">The fixture object or callback value type selected by the test.</typeparam>
+        /// <param name="listener">The scene listener supplying the serialized event.</param>
+        /// <returns>The user-change event used by the fixture.</returns>
         private static UnityEvent<T> Response<T>(Component listener)
             => (UnityEvent<T>)listener.GetType().GetField("_onUserChanged", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(listener);
     }

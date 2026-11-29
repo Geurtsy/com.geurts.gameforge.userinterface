@@ -19,7 +19,15 @@ namespace Geurts.GameForge.UserInterface.Tests
     public sealed class UiSourceComplianceTests
     {
         private const BindingFlags PrivateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
+        /// <summary>Reads a private field on an owned fixture object.</summary>
+        /// <param name="owner">The object or workflow whose state is being reported.</param>
+        /// <param name="name">The name used to find or create the specific fixture item.</param>
+        /// <returns>The current field value.</returns>
         private static object Field(object owner, string name) => owner.GetType().GetField(name, PrivateInstance).GetValue(owner);
+        /// <summary>Invokes a private fixture entry point with its specified arguments.</summary>
+        /// <param name="owner">The object or workflow whose state is being reported.</param>
+        /// <param name="name">The name used to find or create the specific fixture item.</param>
+        /// <param name="arguments">Arguments supplied to the fixture method.</param>
         private static void Invoke(object owner, string name, params object[] arguments) => owner.GetType().GetMethod(name, PrivateInstance).Invoke(owner, arguments);
 
         /// <summary>Asserts native Object Change Refreshes Hidden Draft Actions And Inactive Tab Without Polling using isolated fixture state.</summary>

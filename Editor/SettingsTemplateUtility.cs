@@ -29,12 +29,19 @@ namespace Geurts.GameForge.UserInterface.Editor
             return draft;
         }
 
+        /// <summary>Checks whether the ordered Settings template can be prepared at the requested location.</summary>
+        /// <param name="assetPath">The requested project-relative asset file path.</param>
+        /// <param name="reason">Receives the actionable admission error, or null when accepted.</param>
+        /// <returns>True if the request passes authoring admission.</returns>
         internal static bool CanPrepare(string assetPath, out string reason)
         {
             try { ValidatePath(assetPath); reason = null; return true; }
             catch (Exception error) { reason = error.Message; return false; }
         }
 
+        /// <summary>Checks Editor state, folder ownership and destination occupancy for a Settings template.</summary>
+        /// <param name="assetPath">The requested project-relative asset file path.</param>
+        /// <returns>The validated project-relative asset path.</returns>
         private static string ValidatePath(string assetPath)
         {
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
@@ -59,6 +66,8 @@ namespace Geurts.GameForge.UserInterface.Editor
             return parent;
         }
 
+        /// <summary>Builds the ordered Settings demo screen as an unsaved instance.</summary>
+        /// <returns>The configured Settings screen draft.</returns>
         internal static ScreenAsset NewScreen()
         {
             var screen = ScriptableObject.CreateInstance<ScreenAsset>();
