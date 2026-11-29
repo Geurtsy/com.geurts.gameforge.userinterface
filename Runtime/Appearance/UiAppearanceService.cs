@@ -25,6 +25,8 @@ namespace Geurts.GameForge.UserInterface
         /// <param name="theme">Caller-supplied UiTheme input selecting the theme for this operation.</param>
         /// <returns>The UiAppearanceService result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static UiAppearanceService CreatePreview(UiTheme theme) => new UiAppearanceService(theme);
+        /// <summary>Creates a store-free appearance preview that follows authored theme changes.</summary>
+        /// <param name="theme">The developer-authored theme to preview.</param>
         private UiAppearanceService(UiTheme theme)
         {
             Theme = theme ? theme : throw new ArgumentNullException(nameof(theme));
@@ -63,8 +65,7 @@ namespace Geurts.GameForge.UserInterface
         public Color GetColor(UI_COLOR_ROLE role)
         {
             var definition = Theme.FindColor(role);
-            string id = GetColorChoice(role);
-            var choice = FindChoice(definition, id);
+            var choice = ResolveColorChoice(definition);
             return choice != null ? choice.Color : definition != null && UiTheme.Finite(definition.DefaultColor) ? definition.DefaultColor : UiTheme.DefaultColor(role);
         }
 
@@ -74,29 +75,21 @@ namespace Geurts.GameForge.UserInterface
         public Font GetFont(UI_FONT_ROLE role)
         {
             var definition = Theme.FindFont(role);
-            var choice = FindChoice(definition, GetFontChoice(role));
+            var choice = ResolveFontChoice(definition);
             return choice != null ? choice.Font : definition?.DefaultFont;
         }
 
         /// <summary>Returns the selected approved id, or an empty string for the current developer default.</summary>
         /// <param name="role">Caller-supplied UI_COLOR_ROLE input selecting the role for this operation.</param>
         /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
-        public string GetColorChoice(UI_COLOR_ROLE role)
-        {
-            foreach (var entry in _selection.Colors)
-                if (entry.Role == role && FindChoice(Theme.FindColor(role), entry.ChoiceId) != null) return entry.ChoiceId;
-            return string.Empty;
-        }
+        public string GetColorChoice(UI_COLOR_ROLE role) =>
+            _selection.Colors.Count == 0 ? string.Empty : ResolveColorChoice(Theme.FindColor(role))?.Id ?? string.Empty;
 
         /// <summary>Returns the selected approved font id, or an empty string for the current developer default.</summary>
         /// <param name="role">Caller-supplied UI_FONT_ROLE input selecting the role for this operation.</param>
         /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
-        public string GetFontChoice(UI_FONT_ROLE role)
-        {
-            foreach (var entry in _selection.Fonts)
-                if (entry.Role == role && FindChoice(Theme.FindFont(role), entry.ChoiceId) != null) return entry.ChoiceId;
-            return string.Empty;
-        }
+        public string GetFontChoice(UI_FONT_ROLE role) =>
+            _selection.Fonts.Count == 0 ? string.Empty : ResolveFontChoice(Theme.FindFont(role))?.Id ?? string.Empty;
 
         /// <summary>Immediately saves and applies one approved color; empty id removes the override. Failure keeps the previous active choice.</summary>
         /// <param name="role">Caller-supplied UI_COLOR_ROLE input selecting the role for this operation.</param>
@@ -173,32 +166,89 @@ namespace Geurts.GameForge.UserInterface
             Changed = null;
         }
 
+        /// <summary>Resolves a saved color against the current role and its current approval rules.</summary>
+        /// <param name="definition">The unique authored role, when available.</param>
+        /// <returns>The approved color choice or null to use the developer default.</returns>
+        private UiColorChoice ResolveColorChoice(UiColorRole definition)
+        {
+            if (definition == null || !definition.PlayerSelectable) return null;
+            foreach (var entry in _selection.Colors)
+            {
+                if (entry.Role != definition.Role) continue;
+                var choice = FindChoice(definition, entry.ChoiceId);
+                if (choice != null) return choice;
+            }
+            return null;
+        }
+
+        /// <summary>Resolves a saved font against the current role and its current asset approvals.</summary>
+        /// <param name="definition">The unique authored role, when available.</param>
+        /// <returns>The approved font choice or null to use the developer default.</returns>
+        private UiFontChoice ResolveFontChoice(UiFontRole definition)
+        {
+            if (definition == null || !definition.PlayerSelectable) return null;
+            foreach (var entry in _selection.Fonts)
+            {
+                if (entry.Role != definition.Role) continue;
+                var choice = FindChoice(definition, entry.ChoiceId);
+                if (choice != null) return choice;
+            }
+            return null;
+        }
+
+        /// <summary>Finds the unique approved color choice and rejects ambiguous identifiers or display labels.</summary>
+        /// <param name="definition">The authored color role.</param>
+        /// <param name="id">The saved choice identifier to validate.</param>
+        /// <returns>The current choice or null when unapproved, missing or ambiguous.</returns>
         internal static UiColorChoice FindChoice(UiColorRole definition, string id)
         {
             if (definition == null || !definition.PlayerSelectable || !UiTheme.ValidId(id)) return null;
+            var choices = definition.Choices;
             UiColorChoice result = null;
-            foreach (var choice in definition.Choices)
-                if (choice != null && choice.Id == id)
-                { if (result != null || string.IsNullOrWhiteSpace(choice.Label) || choice.Label == "Default" || !UiTheme.Finite(choice.Color)) return null; result = choice; }
-            if (result != null)
-                foreach (var choice in definition.Choices)
-                    if (choice != null && !ReferenceEquals(choice, result) && choice.Label == result.Label) return null;
+            for (int index = 0; index < choices.Count; index++)
+            {
+                var choice = choices[index];
+                if (choice == null || choice.Id != id) continue;
+                if (result != null || string.IsNullOrWhiteSpace(choice.Label) || choice.Label == "Default" || !UiTheme.Finite(choice.Color)) return null;
+                result = choice;
+            }
+            if (result == null) return null;
+            for (int index = 0; index < choices.Count; index++)
+            {
+                var choice = choices[index];
+                if (choice != null && !ReferenceEquals(choice, result) && choice.Label == result.Label) return null;
+            }
             return result;
         }
 
+        /// <summary>Finds the unique approved imported font and rejects missing assets or ambiguous choices.</summary>
+        /// <param name="definition">The authored font role.</param>
+        /// <param name="id">The saved choice identifier to validate.</param>
+        /// <returns>The current choice or null when unapproved, missing or ambiguous.</returns>
         internal static UiFontChoice FindChoice(UiFontRole definition, string id)
         {
             if (definition == null || !definition.PlayerSelectable || !UiTheme.ValidId(id)) return null;
+            var choices = definition.Choices;
             UiFontChoice result = null;
-            foreach (var choice in definition.Choices)
-                if (choice != null && choice.Id == id)
-                { if (result != null || string.IsNullOrWhiteSpace(choice.Label) || choice.Label == "Default" || !choice.Font) return null; result = choice; }
-            if (result != null)
-                foreach (var choice in definition.Choices)
-                    if (choice != null && !ReferenceEquals(choice, result) && choice.Label == result.Label) return null;
+            for (int index = 0; index < choices.Count; index++)
+            {
+                var choice = choices[index];
+                if (choice == null || choice.Id != id) continue;
+                if (result != null || string.IsNullOrWhiteSpace(choice.Label) || choice.Label == "Default" || !choice.Font) return null;
+                result = choice;
+            }
+            if (result == null) return null;
+            for (int index = 0; index < choices.Count; index++)
+            {
+                var choice = choices[index];
+                if (choice != null && !ReferenceEquals(choice, result) && choice.Label == result.Label) return null;
+            }
             return result;
         }
 
+        /// <summary>Finds the single persisted choice record for the active theme.</summary>
+        /// <param name="appearance">The stored appearance envelope, when present.</param>
+        /// <returns>The matching theme record or null if missing or ambiguous.</returns>
         private UiThemeSelection FindSelection(UiAppearancePreferences appearance)
         {
             UiThemeSelection match = null;
@@ -208,6 +258,9 @@ namespace Geurts.GameForge.UserInterface
             return match;
         }
 
+        /// <summary>Copies only unique saved choices that are still approved by the current theme.</summary>
+        /// <param name="source">The previous or persisted choice record.</param>
+        /// <returns>A new theme record containing the approved overrides.</returns>
         private UiThemeSelection Sanitize(UiThemeSelection source)
         {
             var result = new UiThemeSelection { ThemeId = Theme.ThemeId };
@@ -225,6 +278,10 @@ namespace Geurts.GameForge.UserInterface
             return result;
         }
 
+        /// <summary>Saves candidate changes with the latest shared envelope before publishing them to attached views.</summary>
+        /// <param name="candidate">The validated preferences to save.</param>
+        /// <param name="message">The status shown after a successful save.</param>
+        /// <returns>Whether the store and active selection were updated successfully.</returns>
         private bool Save(UiThemeSelection candidate, string message)
         {
             if (_store == null) return Reject("Preview appearance does not save player preferences. Edit the selected theme explicitly to change its defaults.");
@@ -252,7 +309,13 @@ namespace Geurts.GameForge.UserInterface
             }
         }
 
+        /// <summary>Publishes a rejected preference action and leaves the active selection unchanged.</summary>
+        /// <param name="message">The reason shown to the player.</param>
+        /// <returns>False for the rejected operation.</returns>
         private bool Reject(string message) { LastError = message; Status = message; Notify(); return false; }
+        /// <summary>Reports a storage or preference failure in the view and Forge Diagnostics.</summary>
+        /// <param name="message">The user-facing failure description.</param>
+        /// <param name="error">The underlying failure.</param>
         private void SetFailure(string message, Exception error)
         {
             LastError = message;
@@ -260,6 +323,7 @@ namespace Geurts.GameForge.UserInterface
             ForgeLog.Warning(message + " " + error.Message, FORGE_AUDIENCE.DEVELOPER, Theme, "UserInterface");
         }
 
+        /// <summary>Revalidates stored choices after a developer theme edit and refreshes visible attachments.</summary>
         private void OnThemeChanged()
         {
             if (_disposed) return;
@@ -268,12 +332,14 @@ namespace Geurts.GameForge.UserInterface
             Refresh();
         }
 
+        /// <summary>Reapplies appearance to the current attachment snapshot and then publishes a change notice.</summary>
         private void Refresh()
         {
             foreach (var attachment in _attachments.ToArray()) Apply(attachment.Root);
             Notify();
         }
 
+        /// <summary>Notifies appearance observers independently so one failed callback leaves peers running.</summary>
         private void Notify()
         {
             var changed = Changed;
@@ -283,6 +349,9 @@ namespace Geurts.GameForge.UserInterface
                 catch (Exception error) { ForgeLog.Exception(error, Theme, "UserInterface"); }
         }
 
+        /// <summary>Applies semantic role styles to one element and recursively styles its descendants.</summary>
+        /// <param name="element">The current node in the authored or native control tree.</param>
+        /// <param name="fontRole">The inherited font role for text in this branch.</param>
         private void ApplyTree(VisualElement element, UI_FONT_ROLE fontRole)
         {
             if (element.ClassListContains("ggf-heading")) fontRole = UI_FONT_ROLE.HEADING;
@@ -322,9 +391,15 @@ namespace Geurts.GameForge.UserInterface
             for (int i = 0; i < element.hierarchy.childCount; i++) ApplyTree(element.hierarchy[i], fontRole);
         }
 
+        /// <summary>Recognizes buttons and styled input surfaces that need control appearance.</summary>
+        /// <param name="element">The element being styled.</param>
+        /// <returns>Whether the element should use control colors and borders.</returns>
         private static bool IsControl(VisualElement element) => element is Button || element.ClassListContains("ggf-control") ||
             element.ClassListContains("unity-base-field__input") || element.ClassListContains("unity-base-popup-field__input");
 
+        /// <summary>Finds the closest ancestor assigning a semantic text-color role.</summary>
+        /// <param name="element">The text or control receiving the color.</param>
+        /// <returns>The nearest marked role or the standard text role.</returns>
         private static UI_COLOR_ROLE InheritedTextRole(VisualElement element)
         {
             for (var current = element.parent; current != null; current = current.parent)
@@ -337,6 +412,9 @@ namespace Geurts.GameForge.UserInterface
             return UI_COLOR_ROLE.TEXT;
         }
 
+        /// <summary>Sets both Unity font properties consistently and restores the stylesheet cascade for a null font.</summary>
+        /// <param name="element">The text element receiving the override.</param>
+        /// <param name="font">The resolved imported font, when assigned.</param>
         private static void SetFont(VisualElement element, Font font)
         {
             // Unity resolves font definitions before the legacy Font property. Null removes
@@ -347,11 +425,16 @@ namespace Geurts.GameForge.UserInterface
             element.style.unityFont = font ? new StyleFont(font) : new StyleFont(StyleKeyword.Null);
         }
 
+        /// <summary>Applies the same semantic border color to all four sides of a styled element.</summary>
+        /// <param name="element">The element whose border is owned by appearance.</param>
+        /// <param name="color">The resolved color for that border.</param>
         private static void SetBorders(VisualElement element, Color color)
         { element.style.borderTopColor = color; element.style.borderRightColor = color; element.style.borderBottomColor = color; element.style.borderLeftColor = color; }
 
+        /// <summary>Rejects appearance operations after the service has released its owned views.</summary>
         private void ThrowIfDisposed() { if (_disposed) throw new ObjectDisposedException(nameof(UiAppearanceService)); }
 
+        /// <summary>Owns the input and scheduled appearance work for an attached visual tree.</summary>
         private sealed class Attachment : IDisposable
         {
             private readonly UiSpriteSkinBinding _sprites;
@@ -360,6 +443,9 @@ namespace Geurts.GameForge.UserInterface
             private IVisualElementScheduledItem _refreshItem;
             private IVisualElementScheduledItem _dropdownItem;
             internal VisualElement Root { get; }
+            /// <summary>Registers focus, hover and native dropdown handlers for the attached tree.</summary>
+            /// <param name="owner">The service that resolves theme roles.</param>
+            /// <param name="root">The tree receiving appearance.</param>
             internal Attachment(UiAppearanceService owner, VisualElement root)
             {
                 _owner = owner; Root = root;
@@ -373,10 +459,21 @@ namespace Geurts.GameForge.UserInterface
             }
             /// <summary>Refreshes this attachment's optional sprite artwork after semantic colours and fonts.</summary>
             internal void ApplySprites() { _sprites.Apply(); }
+            /// <summary>Schedules a semantic appearance refresh when focus enters the tree.</summary>
+            /// <param name="evt">The UI Toolkit focus entry event.</param>
             private void FocusChanged(FocusInEvent evt) { ScheduleRefresh(); }
+            /// <summary>Schedules a semantic appearance refresh when focus leaves the tree.</summary>
+            /// <param name="evt">The UI Toolkit focus exit event.</param>
             private void FocusChanged(FocusOutEvent evt) { ScheduleRefresh(); }
+            /// <summary>Enables hover styling for the affected controls in the attached tree.</summary>
+            /// <param name="evt">The pointer entry event providing the affected element.</param>
             private void PointerEntered(PointerOverEvent evt) { SetHover(evt.target as VisualElement, true); }
+            /// <summary>Clears hover styling for the affected controls in the attached tree.</summary>
+            /// <param name="evt">The pointer exit event providing the affected element.</param>
             private void PointerLeft(PointerOutEvent evt) { SetHover(evt.target as VisualElement, false); }
+            /// <summary>Updates hover classes on affected controls and reapplies appearance when any class changes.</summary>
+            /// <param name="element">The element reached by the pointer event.</param>
+            /// <param name="value">Whether the current path should have hover styling.</param>
             private void SetHover(VisualElement element, bool value)
             {
                 if (_owner == null) return;
@@ -386,13 +483,19 @@ namespace Geurts.GameForge.UserInterface
                     { current.EnableInClassList("ggf-hover", value); changed = true; }
                 if (changed) Refresh();
             }
+            /// <summary>Schedules discovery of a native dropdown opened through pointer input.</summary>
+            /// <param name="evt">The pointer press observed before native handlers.</param>
             private void CheckDropdowns(PointerDownEvent evt) { ScheduleDropdowns(); }
+            /// <summary>Schedules discovery of a native dropdown opened through keyboard navigation.</summary>
+            /// <param name="evt">The navigation submit event observed before native handlers.</param>
             private void CheckDropdowns(NavigationSubmitEvent evt) { ScheduleDropdowns(); }
+            /// <summary>Coalesces focus changes into one scheduled refresh of this attached tree.</summary>
             private void ScheduleRefresh()
             {
                 _refreshItem?.Pause();
                 _refreshItem = Root.schedule.Execute(() => { _refreshItem = null; Refresh(); });
             }
+            /// <summary>Defers dropdown discovery until the native scheduler has created and attached the popup.</summary>
             private void ScheduleDropdowns()
             {
                 _dropdownItem?.Pause();
@@ -402,7 +505,9 @@ namespace Geurts.GameForge.UserInterface
                     if (_owner != null) _dropdownItem = Root.schedule.Execute(ApplyDropdowns);
                 });
             }
+            /// <summary>Applies current appearance only while this attachment and its service are live.</summary>
             private void Refresh() { if (_owner != null && !_owner.IsDisposed) _owner.Apply(Root); }
+            /// <summary>Attaches appearance to newly opened native menus whose controls belong to this tree.</summary>
             private void ApplyDropdowns()
             {
                 _dropdownItem = null;
@@ -434,11 +539,16 @@ namespace Geurts.GameForge.UserInterface
                 _popups.Clear();
             }
 
+            /// <summary>Owns the appearance token and close callback for a native dropdown.</summary>
             private sealed class PopupAttachment : IDisposable
             {
                 private Attachment _parent;
                 private GenericDropdownMenu _menu;
                 private IDisposable _appearance;
+                /// <summary>Binds a popup's appearance lifetime to its native menu close event.</summary>
+                /// <param name="parent">The attachment whose control opened the popup.</param>
+                /// <param name="menu">The native dropdown menu owning the popup.</param>
+                /// <param name="appearance">The disposable theme attachment for the popup.</param>
                 internal PopupAttachment(Attachment parent, GenericDropdownMenu menu, IDisposable appearance)
                 { _parent = parent; _menu = menu; _appearance = appearance; menu.onClose += Dispose; }
                 /// <summary>Removes the native menu subscription and its appearance attachment once.</summary>

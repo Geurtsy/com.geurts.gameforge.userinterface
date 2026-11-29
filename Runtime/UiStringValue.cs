@@ -43,10 +43,16 @@ namespace Geurts.GameForge.UserInterface
         }
         /// <summary>Restores the authored default and synchronizes controls without user-change callbacks.</summary>
         public void ResetValue() { Ensure(); _state.Set(_defaultValue, false); }
+        /// <summary>Rejects null values at the string channel boundary.</summary>
+        /// <param name="value">The string to validate.</param>
         private static void RequireValue(string value) { if (value == null) throw new ArgumentNullException(nameof(value), "UI string values must not be null."); }
+        /// <summary>Validates the default and initializes the string channel for this Play session.</summary>
         private void Ensure() { RequireValue(_defaultValue); _state.Ensure(_defaultValue); }
+        /// <summary>Subscribes once to authored default changes for this string asset.</summary>
         private void OnEnable() { Changed -= RefreshDefault; Changed += RefreshDefault; }
+        /// <summary>Stops observing authored default changes while this asset is disabled.</summary>
         private void OnDisable() { Changed -= RefreshDefault; }
+        /// <summary>Applies an authored string default only while the session still follows defaults.</summary>
         private void RefreshDefault() { Ensure(); if (!_state.HasExplicitValue) _state.Set(_defaultValue, false); }
     }
 }

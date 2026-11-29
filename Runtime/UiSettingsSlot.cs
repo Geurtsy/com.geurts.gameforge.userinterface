@@ -26,6 +26,7 @@ namespace Geurts.GameForge.UserInterface
             _message.style.whiteSpace = WhiteSpace.Normal; container.Add(_message);
             _poll = container.schedule.Execute(Connect).Every(500); Connect();
         }
+        /// <summary>Follows the current registry and rebinds this slot when its provider changes.</summary>
         private void Connect()
         {
             if (_disposed) return;
@@ -43,6 +44,7 @@ namespace Geurts.GameForge.UserInterface
             }
             Refresh();
         }
+        /// <summary>Creates this slot's row when the selected definition becomes available.</summary>
         private void Refresh()
         {
             if (_disposed) return;
@@ -51,6 +53,7 @@ namespace Geurts.GameForge.UserInterface
             if (!_service.Snapshot().Any(state => state.Definition.Id == _id)) { _message.text = "Definition unavailable: " + _id; return; }
             _binding = new UiSettingsBinding(_service, _id); _container.Add(_binding.Root); _message.style.display = DisplayStyle.None;
         }
+        /// <summary>Releases only this slot's bound control and restores its availability message.</summary>
         private void ReleaseBinding() { if (_binding != null) { _binding.Root.RemoveFromHierarchy(); _binding.Dispose(); _binding = null; } _message.style.display = DisplayStyle.Flex; }
         /// <summary>Releases this view's callbacks and owned row without clearing shared staged values.</summary>
         public void Dispose()

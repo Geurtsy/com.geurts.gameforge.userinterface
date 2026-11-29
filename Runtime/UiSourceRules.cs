@@ -14,6 +14,10 @@ namespace Geurts.GameForge.UserInterface
             public string Section { get; }
             public string Field { get; }
             public string Message { get; }
+            /// <summary>Captures the exact authoring field and message for a source rule failure.</summary>
+            /// <param name="section">The Inspector section identifying the issue.</param>
+            /// <param name="field">The affected authoring field.</param>
+            /// <param name="message">The diagnostic shown to the developer.</param>
             public Finding(string section, string field, string message) { Section = section; Field = field; Message = message; }
         }
 

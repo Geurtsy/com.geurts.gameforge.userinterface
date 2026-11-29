@@ -96,7 +96,11 @@ namespace Geurts.GameForge.UserInterface
             Refresh("Demo reset to this layout's defaults. Real settings and Appearance preferences are unchanged.");
         }
 
+        /// <summary>Initializes demo controls when this panel joins a UI Toolkit panel.</summary>
+        /// <param name="evt">The panel attachment event.</param>
         private void Attached(AttachToPanelEvent evt) { if (evt.target == this) Initialize(); }
+        /// <summary>Detaches the demo's owned control callbacks so a later attachment can bind once.</summary>
+        /// <param name="evt">The panel detachment event.</param>
         private void Detached(DetachFromPanelEvent evt)
         {
             if (evt.target != this) return;
@@ -105,8 +109,13 @@ namespace Geurts.GameForge.UserInterface
             if (_quality != null) _quality.UnregisterValueChangedCallback(QualityChanged);
             _bound = false;
         }
+        /// <summary>Refreshes the summary when the demo quality field changes.</summary>
+        /// <param name="evt">The local quality dropdown change.</param>
         private void QualityChanged(ChangeEvent<string> evt) { Changed(); }
+        /// <summary>Reports revised demo values as view-local state.</summary>
         private void Changed() { Refresh("Demo values changed locally. Close this view to discard them; nothing is saved."); }
+        /// <summary>Updates the demo value summary and its status message.</summary>
+        /// <param name="status">The current demo status shown beneath the controls.</param>
         private void Refresh(string status)
         {
             _values.text = "Master volume: " + Mathf.RoundToInt(_master.value) + "%\nMusic volume: " +

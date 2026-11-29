@@ -31,6 +31,9 @@ namespace Geurts.GameForge.UserInterface
             using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { stream.Write(bytes, 0, bytes.Length); stream.Flush(true); }
             return true;
         }
+        /// <summary>Opens the platform file picker for preset import or export and releases native buffers.</summary>
+        /// <param name="save">Whether to choose a new export path instead of an import file.</param>
+        /// <returns>The selected path or null when the picker is cancelled.</returns>
         private static string Select(bool save)
         {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
@@ -80,11 +83,21 @@ namespace Geurts.GameForge.UserInterface
             internal IntPtr CustomData, Hook, TemplateName, Reserved;
             internal int ReservedValue, FlagsEx;
         }
+        /// <summary>Invokes the Windows open dialog with the bounded preset file buffer.</summary>
+        /// <param name="value">The native open dialog parameters and output buffer.</param>
+        /// <returns>Whether the user selected a file.</returns>
         [DllImport("comdlg32.dll", EntryPoint = "GetOpenFileNameW", CharSet = CharSet.Unicode, SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetOpenFileName(ref OpenFileName value);
+        /// <summary>Invokes the Windows save dialog for a user-selected export path.</summary>
+        /// <param name="value">The native save dialog parameters and output buffer.</param>
+        /// <returns>Whether the user selected a destination.</returns>
         [DllImport("comdlg32.dll", EntryPoint = "GetSaveFileNameW", CharSet = CharSet.Unicode, SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetSaveFileName(ref OpenFileName value);
+        /// <summary>Reads the last Windows common-dialog failure status.</summary>
+        /// <returns>The native error code or zero when the dialog was cancelled.</returns>
         [DllImport("comdlg32.dll")] private static extern uint CommDlgExtendedError();
+        /// <summary>Gets the active Windows window for parenting the file picker.</summary>
+        /// <returns>The window handle, when an active window is available.</returns>
         [DllImport("user32.dll")] private static extern IntPtr GetActiveWindow();
 #endif
     }

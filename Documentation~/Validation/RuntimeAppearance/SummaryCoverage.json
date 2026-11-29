@@ -1,0 +1,27 @@
+{
+  "Scope": "All 37 User Interface runtime C# files under Windows Editor preprocessor symbols. Checks summary presence and syntax.",
+  "Packages": [
+    {
+      "Owner": "com.geurts.gameforge.userinterface",
+      "Version": "0.15.1",
+      "Commit": "68980b589575157fccf279dee8afb729d0e6001a",
+      "Files": 37,
+      "Declarations": {
+        "class": {
+          "Count": 65,
+          "MissingSummary": 0
+        },
+        "constructor": {
+          "Count": 36,
+          "MissingSummary": 0
+        },
+        "method": {
+          "Count": 343,
+          "MissingSummary": 0
+        }
+      }
+    }
+  ],
+  "ParseErrors": [],
+  "Findings": []
+}

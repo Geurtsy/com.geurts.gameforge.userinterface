@@ -43,9 +43,13 @@ namespace Geurts.GameForge.UserInterface
         }
         /// <summary>Restores the authored default and synchronizes controls without invoking user-change callbacks.</summary>
         public void ResetValue() { Ensure(); _state.Set(_defaultValue, false); }
+        /// <summary>Initializes the boolean channel for the current Play session from its authored default.</summary>
         private void Ensure() { _state.Ensure(_defaultValue); }
+        /// <summary>Subscribes once to authored default changes for this boolean asset.</summary>
         private void OnEnable() { Changed -= RefreshDefault; Changed += RefreshDefault; }
+        /// <summary>Stops observing authored default changes while this asset is disabled.</summary>
         private void OnDisable() { Changed -= RefreshDefault; }
+        /// <summary>Applies an authored boolean default only while the session still follows defaults.</summary>
         private void RefreshDefault() { Ensure(); if (!_state.HasExplicitValue) _state.Set(_defaultValue, false); }
     }
 }

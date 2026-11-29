@@ -44,6 +44,8 @@ namespace Geurts.GameForge.UserInterface
         /// <summary>Opens above the current screen, preserving its input and pause ownership.</summary>
         /// <returns>The open result described above.</returns>
         public bool Open() => !_disposed && _navigator.OpenPopup(_id);
+        /// <summary>Builds the searchable preset browser, editable metadata and explicitly confirmed actions.</summary>
+        /// <returns>A fresh visual tree for the preset library.</returns>
         private VisualElement Create()
         {
             var root = new ScrollView(); root.AddToClassList("geurts-settings-presets"); root.style.flexGrow = 1;
@@ -111,6 +113,8 @@ namespace Geurts.GameForge.UserInterface
             _feedback = new Label(); _feedback.style.whiteSpace = WhiteSpace.Normal; root.Add(_feedback);
             root.Add(new Button(Refresh) { text = "Refresh Library" }); root.Add(new Button(() => _navigator.Close()) { text = "Back to Settings" }); _appearanceAttachment = UiSettingsPresentation.Attach(root, _appearance); Refresh(); return root;
         }
+        /// <summary>Updates fields and available backups for the selected preset and clears pending confirmations.</summary>
+        /// <param name="selection">The current list selection reported by UI Toolkit.</param>
         private void Select(IEnumerable<object> selection)
         {
             _selected = selection.OfType<ForgeSettingsPreset>().FirstOrDefault(); _deleteConfirmation.style.display = DisplayStyle.None;
@@ -120,10 +124,15 @@ namespace Geurts.GameForge.UserInterface
             if (_backup != null && !_selected.Protected && _service is IForgeSettingsPresetRecovery recovery)
                 try { _backup.choices = recovery.PresetBackups(_selected.Id).ToList(); if (_backup.choices.Count > 0) _backup.SetValueWithoutNotify(_backup.choices[0]); } catch (Exception error) { _feedback.text = error.Message; }
         }
+        /// <summary>Reloads the current bounded page and resets the previous selection.</summary>
         private void Refresh()
         { _selected = null; _rows.Clear(); _rows.AddRange(_presets.ListPresets(_search, _offset, 50)); _list.ClearSelection(); _list.Rebuild(); _page.text = "Page " + (_offset / 50 + 1); }
+        /// <summary>Rejects library actions that require a preset when no row is selected.</summary>
         private void RequireSelection() { if (_selected == null) throw new InvalidOperationException("Select a preset first."); }
+        /// <summary>Runs a requested library action when Settings is idle and reports its outcome.</summary>
+        /// <param name="action">The explicit operation returning its status message.</param>
         private void Run(Func<string> action) { try { if (_service.IsBusy) throw new InvalidOperationException("Wait for Apply to finish."); _feedback.text = action(); } catch (Exception error) { _feedback.text = error.Message; } }
+        /// <summary>Detaches this library view's appearance and selection observers.</summary>
         private void Release() { _appearanceAttachment?.Dispose(); _appearanceAttachment = null; if (_list != null) _list.selectionChanged -= Select; _list = null; _selected = null; }
         /// <summary>Releases only the owned library screen and callbacks.</summary>
         public void Dispose() { if (_disposed) return; _disposed = true; Release(); if (!_navigator.IsDisposed) _navigator.Withdraw(_id); }

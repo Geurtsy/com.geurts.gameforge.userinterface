@@ -49,18 +49,23 @@ namespace Geurts.GameForge.UserInterface
         /// <param name="menu">Caller-supplied MenuAsset input selecting the menu for this operation.</param>
         public void Configure(MenuAsset menu) { _menu = menu; if (Application.isPlaying && isActiveAndEnabled) RefreshMenu(); }
 
+        /// <summary>Clears the quit flag and reconnects the enabled host during play.</summary>
         private void OnEnable()
         {
             _quitting = false;
             if (Application.isPlaying) Reconnect();
         }
+        /// <summary>Adds a Panel Renderer only when the host has no existing UI surface.</summary>
         private void Reset()
         {
             // Existing documents remain usable until their owner explicitly upgrades them.
             if (!GetComponent<PanelRenderer>() && !GetComponent<UIDocument>()) gameObject.AddComponent<PanelRenderer>();
         }
+        /// <summary>Retries connection after other scene startup has had a chance to register providers.</summary>
         private void Start() { if (Application.isPlaying) Reconnect(); }
+        /// <summary>Prevents new UI connections while Unity is quitting.</summary>
         private void OnApplicationQuit() { _quitting = true; }
+        /// <summary>Releases the host's registry, view, input and surface bindings on disable.</summary>
         private void OnDisable()
         {
             if (_registry != null) _registry.Changed -= RegistryChanged;
@@ -83,8 +88,11 @@ namespace Geurts.GameForge.UserInterface
             }
             RegistryChanged();
         }
+        /// <summary>Reports whether the enabled host can reconnect in Play Mode.</summary>
+        /// <returns>Whether play is active and this host is enabled.</returns>
         private bool CanReconnect() => Application.isPlaying && isActiveAndEnabled;
 
+        /// <summary>Releases stale UI ownership and attaches to the current running provider when needed.</summary>
         private void RegistryChanged()
         {
             if (_attaching || _quitting || !isActiveAndEnabled) return;
@@ -104,6 +112,7 @@ namespace Geurts.GameForge.UserInterface
             ? _panelRenderer.enabled && _panelRenderer.panelSettings && _panelRoot != null && _panelRoot.panel != null
             : _document && _document.enabled && _document.panelSettings && _document.rootVisualElement != null;
 
+        /// <summary>Selects the supported renderer or existing document and observes native renderer reloads.</summary>
         private void BindSurface()
         {
             var renderer = GetComponent<PanelRenderer>();
@@ -119,12 +128,17 @@ namespace Geurts.GameForge.UserInterface
             finally { _bindingSurface = false; }
         }
 
+        /// <summary>Detaches the renderer reload callback and clears cached surface ownership.</summary>
         private void UnbindSurface()
         {
             if (_panelRenderer) _panelRenderer.UnregisterUIReloadCallback(PanelReloaded);
             _panelRenderer = null; _panelRoot = null; _panelVersion = -1; _document = null; _surfaceBound = false;
         }
 
+        /// <summary>Records a changed renderer root and schedules view recreation while retaining navigation state.</summary>
+        /// <param name="renderer">The native renderer reporting the reload.</param>
+        /// <param name="root">The current native visual tree.</param>
+        /// <param name="version">The renderer's reload version.</param>
         private void PanelReloaded(PanelRenderer renderer, VisualElement root, int version)
         {
             if (_panelRoot == root && _panelVersion == version) return;
@@ -135,6 +149,9 @@ namespace Geurts.GameForge.UserInterface
             else Reconnect();
         }
 
+        /// <summary>Creates this host's views on the current surface and restores optional navigation history.</summary>
+        /// <param name="service">The running provider that owns the navigator and theme service.</param>
+        /// <param name="snapshot">The retained history, when the previous views are being replaced.</param>
         private void Attach(UserInterfaceService service, ScreenNavigator.NavigationSnapshot snapshot)
         {
             BindSurface();
@@ -184,14 +201,20 @@ namespace Geurts.GameForge.UserInterface
             finally { _attaching = false; }
         }
 
+        /// <summary>Observes an authored menu or screen for deferred live refresh.</summary>
+        /// <param name="source">The source asset used by the current navigation views.</param>
         private void Observe(UiAuthoringAsset source) { _sources.Add(source); source.Changed += RefreshMenu; }
+        /// <summary>Queues one live menu rebuild for the host's frame boundary.</summary>
         private void RefreshMenu() { _refreshRequested = true; }
+        /// <summary>Admits the Escape pause request only when navigation and console ownership allow it.</summary>
+        /// <param name="context">The performed pause shortcut context.</param>
         private void PauseRequested(InputAction.CallbackContext context)
         {
             if (!_menu || !_menu.EscapeOpensPause || Navigator == null || Navigator.ScreenCount + Navigator.PopupCount != 0 || _changedFrame == Time.frameCount) return;
             if (DeveloperConsoleActive()) return;
             _pauseRequested = true;
         }
+        /// <summary>Rebuilds queued views, settles native keyboard focus and processes eligible pause requests at the frame boundary.</summary>
         private void LateUpdate()
         {
             if (_refreshRequested && !_attaching && _service != null && !_service.IsDisposed)
@@ -211,11 +234,14 @@ namespace Geurts.GameForge.UserInterface
 
         // uGUI creates a panel's keyboard recipient in its Update, after early document focus can occur.
         // Retry briefly after navigation without taking focus from another UI or the developer console.
+        /// <summary>Checks the configured God console before claiming pause input or panel focus.</summary>
+        /// <returns>Whether the configured developer console currently owns input.</returns>
         private static bool DeveloperConsoleActive()
         {
             var console = DeveloperConsoleBridge.CurrentConsole;
             return console && console.IsActive;
         }
+        /// <summary>Connects the native keyboard recipient for this panel when it is available and unclaimed.</summary>
         private void ConnectInitialPanelFocus()
         {
             if (_panelFocusAttempts <= 0) return;
@@ -240,6 +266,7 @@ namespace Geurts.GameForge.UserInterface
             }
             _panelFocusHandlers.Clear();
         }
+        /// <summary>Validates configured gameplay action maps while reserving the UI map for navigation.</summary>
         private void ValidateInputMaps()
         {
             if (!_gameplayActions) return;
@@ -249,6 +276,7 @@ namespace Geurts.GameForge.UserInterface
                 if (string.IsNullOrWhiteSpace(name) || _gameplayActions.FindActionMap(name) == null) throw new InvalidOperationException("Gameplay map not found: " + name);
             }
         }
+        /// <summary>Synchronizes pause callbacks, native focus retries and gameplay input suspension after navigation.</summary>
         private void NavigationChanged()
         {
             _changedFrame = Time.frameCount;
@@ -276,8 +304,11 @@ namespace Geurts.GameForge.UserInterface
             foreach (var name in _gameplayMaps ?? Array.Empty<string>()) maps.Add(_gameplayActions.FindActionMap(name, true));
             _inputLease = ForgeInputSuspension.Acquire(maps);
         }
+        /// <summary>Releases this host's live views and reports that its UI provider stopped.</summary>
         private void ServiceStopped() { Release(); Status = "UI Foundations stopped. Enable it in Game Forge God to reconnect."; }
+        /// <summary>Releases the host's gameplay input suspension lease once.</summary>
         private void ReleaseInput() { var lease = _inputLease; _inputLease = null; lease?.Dispose(); }
+        /// <summary>Releases view, asset, input and service ownership while settling host callbacks.</summary>
         private void Release()
         {
             _panelFocusAttempts = 0;
@@ -302,6 +333,8 @@ namespace Geurts.GameForge.UserInterface
                     try { listener(); } catch (Exception error) { ForgeLog.Exception(error, this, "UserInterface"); }
         }
 
+        /// <summary>Invokes an authored game action and reports a consumer failure through Diagnostics.</summary>
+        /// <param name="action">The optional game-owned UI action.</param>
         private void InvokeGameAction(UiAction action)
         {
             if (!action) return;
@@ -333,6 +366,7 @@ namespace Geurts.GameForge.UserInterface
         /// <summary>Replaces all menu history with the authored main screen; game transitions remain game-owned actions.</summary>
         /// <returns>Whether the registered main screen opened.</returns>
         public bool ReturnToMain() => Navigator != null && !Navigator.IsDisposed && Navigator.Replace("main");
+        /// <summary>Reconnects enabled hosts after scene load when Unity retains objects across Play sessions.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void ReconnectRetainedHosts()
         {

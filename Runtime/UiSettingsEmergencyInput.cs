@@ -12,6 +12,7 @@ namespace Geurts.GameForge.UserInterface
         private bool _gamepadStart = default;
         private InputAction _open;
         private UiSettingsConnection _connection;
+        /// <summary>Registers the independent recovery input for the enabled component lifetime.</summary>
         private void OnEnable()
         {
             _connection = GetComponent<UiSettingsConnection>();
@@ -19,7 +20,10 @@ namespace Geurts.GameForge.UserInterface
             if (_gamepadStart) _open.AddBinding("<Gamepad>/start");
             _open.performed += Open; _open.Enable();
         }
+        /// <summary>Opens the configured Settings connection when its recovery input is performed during play.</summary>
+        /// <param name="context">The performed input callback context.</param>
         private void Open(InputAction.CallbackContext context) { if (Application.isPlaying && isActiveAndEnabled) _connection.OpenSettings(); }
+        /// <summary>Unsubscribes and disposes the component-owned recovery input.</summary>
         private void OnDisable() { if (_open == null) return; _open.performed -= Open; _open.Dispose(); _open = null; }
     }
 }

@@ -147,6 +147,13 @@ namespace Geurts.GameForge.UserInterface
             });
         }
 
+        /// <summary>Binds an authored control or creates its supported native equivalent and records its owned cleanup.</summary>
+        /// <param name="view">The current menu root.</param>
+        /// <param name="actions">The optional parent for controls generated from bindings.</param>
+        /// <param name="binding">The authored control configuration.</param>
+        /// <param name="navigator">The navigator handling button actions.</param>
+        /// <param name="quitApplication">The caller's quit operation.</param>
+        /// <param name="owned">The subscriptions and view-local resets for this view.</param>
         private void BindControl(VisualElement view, VisualElement actions, UiControlBinding binding,
             ScreenNavigator navigator, Action quitApplication, ViewBindings owned)
         {
@@ -289,6 +296,11 @@ namespace Geurts.GameForge.UserInterface
             }
         }
 
+        /// <summary>Requires a native layout control to match its authored binding.</summary>
+        /// <param name="element">The element found in the native layout.</param>
+        /// <param name="binding">The control configuration identifying the expected element.</param>
+        /// <typeparam name="T">The expected UI Toolkit element type.</typeparam>
+        /// <returns>The element cast to its required type.</returns>
         private static T RequireType<T>(VisualElement element, UiControlBinding binding) where T : VisualElement
             => element as T ?? throw new InvalidOperationException("Control " + binding.ElementName + " must be a " + typeof(T).Name + ", but the UXML contains " + element.GetType().Name + ".");
 
@@ -317,6 +329,10 @@ namespace Geurts.GameForge.UserInterface
             return errors;
         }
 
+        /// <summary>Finds a unique named element across the native layout hierarchy.</summary>
+        /// <param name="root">The current search subtree.</param>
+        /// <param name="name">The exact authored element name.</param>
+        /// <param name="result">The retained match used to detect duplicate names.</param>
         private static void FindNamed(VisualElement root, string name, ref VisualElement result)
         {
             if (root.name == name)
@@ -327,13 +343,19 @@ namespace Geurts.GameForge.UserInterface
             for (int i = 0; i < root.hierarchy.childCount; i++) FindNamed(root.hierarchy[i], name, ref result);
         }
 
+        /// <summary>Owns subscriptions and view-local reset callbacks for one created menu tree.</summary>
         private sealed class ViewBindings : IDisposable
         {
             private readonly List<IDisposable> _tokens = new List<IDisposable>();
             private readonly List<Action> _localResets = new List<Action>();
             internal bool IsDisposed { get; private set; }
+            /// <summary>Retains a subscription until this view is released.</summary>
+            /// <param name="token">The callback or setting binding to dispose.</param>
             internal void Add(IDisposable token) { _tokens.Add(token); }
+            /// <summary>Registers a reset for a control whose state belongs only to this view.</summary>
+            /// <param name="reset">The callback that restores the captured default.</param>
             internal void AddLocalReset(Action reset) { _localResets.Add(reset); }
+            /// <summary>Restores the defaults of controls that keep their state inside the live view.</summary>
             internal void ResetLocalControls()
             {
                 if (IsDisposed) return;
@@ -350,14 +372,22 @@ namespace Geurts.GameForge.UserInterface
             }
         }
 
+        /// <summary>Wraps one callback detachment in a disposable view-owned token.</summary>
         private sealed class CallbackRelease : IDisposable
         {
             private Action _release;
+            /// <summary>Retains an unsubscription until the view releases this token.</summary>
+            /// <param name="release">The callback detachment to perform once.</param>
             internal CallbackRelease(Action release) { _release = release; }
             /// <summary>Unsubscribes once, including when a Unity channel object has already been destroyed.</summary>
             public void Dispose() { var release = _release; _release = null; release?.Invoke(); }
         }
 
+        /// <summary>Dispatches an authored menu action and invokes its game callback after a successful transition.</summary>
+        /// <param name="binding">The authored button action.</param>
+        /// <param name="navigator">The navigator owning this view.</param>
+        /// <param name="quitApplication">The caller's quit operation.</param>
+        /// <param name="owned">The current view's local bindings.</param>
         private static void Execute(UiControlBinding binding, ScreenNavigator navigator, Action quitApplication, ViewBindings owned)
         {
             if (navigator.IsDisposed) return;
@@ -387,6 +417,10 @@ namespace Geurts.GameForge.UserInterface
         }
 
         // Close only through the nearest pause view; underlying screen history belongs to its caller.
+        /// <summary>Closes entries through the nearest pause view while preserving the history beneath it.</summary>
+        /// <param name="navigator">The active navigator.</param>
+        /// <param name="pauseId">The registered pause view identity.</param>
+        /// <returns>Whether a pause entry was reached and closed.</returns>
         internal static bool ResumeNavigation(ScreenNavigator navigator, string pauseId)
         {
             if (navigator == null || navigator.IsDisposed || string.IsNullOrWhiteSpace(pauseId) || !navigator.Contains(pauseId)) return false;
@@ -400,6 +434,8 @@ namespace Geurts.GameForge.UserInterface
             return false;
         }
 
+        /// <summary>Builds the scrollable native fallback layout and its generated-control container.</summary>
+        /// <returns>A fresh standalone menu tree.</returns>
         private static VisualElement CreateDefaultLayout()
         {
             var root = new ScrollView { name = "menu-scroll" };
