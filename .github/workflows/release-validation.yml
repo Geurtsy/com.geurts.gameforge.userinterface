@@ -7,9 +7,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Reject unrelated failures and stale visual waivers
+      - name: Reject invalid release evidence
         shell: pwsh
-        run: python Tools~/Tests/test_visual_waiver.py
+        run: python Tools~/Tests/test_release_evidence.py
       - name: Verify current guides, capabilities and matching Unity evidence
         shell: pwsh
         run: '& ./Tools~/Validate-Release.ps1 -RequireUnityEvidence'

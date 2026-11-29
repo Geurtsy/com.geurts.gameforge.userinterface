@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.2
+
+- Resolve the candidate from its exact Git revision and require clean compiler and executable owner evidence.
+- Recheck the UI navigation, sprite presentation and reviewed action recipe on Unity 6000.6.10f1.
+
 ## [0.15.1] - 2026-11-29
 
 - Resolve an approved appearance choice once per color or font read and traverse the authored role and choice collections directly.
