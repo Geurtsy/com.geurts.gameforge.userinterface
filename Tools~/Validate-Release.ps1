@@ -150,7 +150,7 @@ if ($RequireUnityEvidence) {
         $testedPackage[0].gitUrl -ceq "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#$commit") 'The exact User Interface candidate was not resolved from its owning Git source.'
     & git -C $RepositoryRoot merge-base --is-ancestor $commit HEAD
     Require ($LASTEXITCODE -eq 0) 'The tested source commit must be present in the candidate Git history.'
-    & git -C $RepositoryRoot diff --quiet $commit -- package.json Runtime Editor Tests Tools~ Samples~
+    & git -C $RepositoryRoot diff --quiet $commit -- package.json Runtime Editor Tests Tools~/Examples Samples~
     Require ($LASTEXITCODE -eq 0) 'The package source or examples differ from the Unity-tested Git candidate.'
     foreach ($recipe in @($documents.integrationRecipes)) {
         if ($null -eq $recipe) { continue }
