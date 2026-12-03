@@ -108,6 +108,67 @@ namespace Geurts.GameForge.UserInterface.Tests
             }
         }
 
+        /// <summary>Checks manual control admission, late definition availability, and release through God notifications.</summary>
+        /// <returns>The isolated Play Mode lifecycle checks.</returns>
+        [UnityTest]
+        public IEnumerator ManualSlotFollowsRegistryAndLateDefinitionEvents()
+        {
+            bool previousEnabled = EditorSettings.enterPlayModeOptionsEnabled;
+            var previousOptions = EditorSettings.enterPlayModeOptions;
+            EditorSettings.enterPlayModeOptionsEnabled = true;
+            EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+            try
+            {
+                yield return new EnterPlayMode(expectDomainReload: false);
+                BrickHost.Shutdown();
+                var root = new VisualElement();
+                var unrelated = new Label("Unrelated view content");
+                root.Add(unrelated);
+                using (var slot = new UiSettingsSlot(root, "game.test"))
+                {
+                    BrickHost.Initialize();
+                    var first = new SettingsPeer();
+                    first.Provider.Visible = false;
+                    Assert.That(BrickHost.Current.Register(first), Is.True);
+                    Assert.That(first.Provider.SnapshotReads, Is.EqualTo(1));
+                    Assert.That(root.Q<IntegerField>("value"), Is.Null);
+                    BrickHost.Current.Reconcile();
+                    Assert.That(first.Provider.SnapshotReads, Is.EqualTo(1));
+
+                    first.Provider.Visible = true;
+                    first.Provider.Publish();
+                    var field = root.Q<IntegerField>("value");
+                    Assert.That(field, Is.Not.Null);
+                    Assert.That(first.Provider.SnapshotReads, Is.EqualTo(2));
+                    first.Provider.Stage("game.test", ForgeSettingValue.Integer(4));
+                    Assert.That(root.Q<IntegerField>("value"), Is.SameAs(field));
+                    Assert.That(field.value, Is.EqualTo(4));
+
+                    BrickHost.Shutdown();
+                    Assert.That(first.Provider.Observers, Is.Zero);
+                    Assert.That(first.Provider.HasPending, Is.True);
+                    Assert.That(root.Q<IntegerField>("value"), Is.Null);
+                    BrickHost.Initialize();
+                    var replacement = new SettingsPeer();
+                    Assert.That(BrickHost.Current.Register(replacement), Is.True);
+                    Assert.That(root.Q<IntegerField>("value").value, Is.EqualTo(1));
+
+                    slot.Dispose();
+                    Assert.That(replacement.Provider.Observers, Is.Zero);
+                    Assert.That(root.childCount, Is.EqualTo(1));
+                    Assert.That(root[0], Is.SameAs(unrelated));
+                    BrickHost.Current.Unregister(replacement.Id);
+                    Assert.That(root.childCount, Is.EqualTo(1));
+                }
+                yield return new ExitPlayMode();
+            }
+            finally
+            {
+                EditorSettings.enterPlayModeOptions = previousOptions;
+                EditorSettings.enterPlayModeOptionsEnabled = previousEnabled;
+            }
+        }
+
         /// <summary>Supplies a controllable optional capability through the actual registry fixture.</summary>
         private sealed class SettingsPeer : IBrick
         {
