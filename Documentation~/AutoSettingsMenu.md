@@ -1,4 +1,4 @@
-# Auto Settings Menu — UI Foundations 0.15.4
+# Auto Settings Menu — UI Foundations 0.15.5
 ## Help: key mapping and conflict popups
 
 With Settings 0.9.0 or newer, the selected gameplay actions expose their original binding fields plus **Action / Additional bindings**. Add Binding captures another independent control; each alternate has Remove Binding. Inventory may use I, Tab, Q and 1 together. There is no preset slot count, subject to the Settings storage bounds. Original binding fields offer Change Binding and Remove Binding. Escape cancels capture.
@@ -13,7 +13,7 @@ For code integration use UiSettingsBinding(service, settingId) and UiSettingsPre
 
 With compatible Settings and God 0.49.0 installed and enabled, open the **Settings System** panel. Create/connect settings, then choose **Auto Settings Menu**. Select its runtime catalogue, existing UI host and menu entry, choose appearance, refresh the preview, review the connection and select **Connect to My Menu**. Save the edited scene or prefab. Apply and Cancel use the same Settings draft as manually placed settings controls.
 
-The selected catalogue determines visible rows; hidden settings still participate in global validation and dependencies. Existing connections without a catalogue retain their all-settings behavior. The separate Settings Demo remains available. Both Panel Renderer and retained UI Document hosts are supported.
+The selected catalogue determines visible rows; hidden settings still participate in global validation and dependencies. A Settings change notification refreshes the generated rows from one current snapshot. Manually placed controls keep their own subscriptions. Existing connections without a catalogue retain their all-settings behavior. The separate Settings Demo remains available. Both Panel Renderer and retained UI Document hosts are supported.
 
 `UiSettingsMenuAuthoring` implements God's optional `IForgeSettingsMenuAuthoring` interface. Automation and the Settings panel use the same `Inspect` and `Commit` operations with an explicit `ForgeSettingsMenuRequest`; it does not require a concrete Settings assembly. Reviews name the selected navigation and persistent callbacks. Exact repeated wiring is a no-op. A conflicting route requires the explicit reviewed replacement option; an action shared with another owner or entry must be separated first. Unrelated callbacks remain intact.
 
@@ -29,7 +29,7 @@ External file review uses one current Settings snapshot when conflicts require r
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.4",
+  "packageVersion": "0.15.5",
   "dependencies": {
     "com.geurts.gameforge.god": "0.49.0",
     "com.unity.inputsystem": "1.20.0",

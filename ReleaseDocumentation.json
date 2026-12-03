@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.4",
-  "previousVersion": "0.15.3",
+  "packageVersion": "0.15.5",
+  "previousVersion": "0.15.4",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "Documentation~/Authoring.md",
@@ -20,7 +20,8 @@
     "Documentation~/History/AIUsabilityValidation-0.15.0.json",
     "Documentation~/History/AIUsabilityValidation-0.15.1.json",
     "Documentation~/History/AIUsabilityValidation-0.15.2.json",
-    "Documentation~/History/AIUsabilityValidation-0.15.3.json"
+    "Documentation~/History/AIUsabilityValidation-0.15.3.json",
+    "Documentation~/History/AIUsabilityValidation-0.15.4.json"
   ],
   "examples": [
     {

@@ -163,6 +163,50 @@ namespace Geurts.GameForge.UserInterface.Tests
             }
             Assert.That(service.Observers, Is.Zero);
         }
+        /// <summary>Refreshes 32 generated bindings from one snapshot and retains each row control through staging and cancellation.</summary>
+        [Test]
+        public void GeneratedRowsShareOneSnapshotPerNotification()
+        {
+            var service = new Service(definitionCount: 128);
+            var root = new VisualElement();
+            using (var navigator = new ScreenNavigator(root))
+            using (var screen = new UiSettingsScreen(navigator, service))
+            {
+                Assert.That(screen.Open(), Is.True);
+                var list = root.Q<ListView>();
+                Assert.That(list.itemsSource.Count, Is.EqualTo(128));
+                var containers = new VisualElement[32];
+                try
+                {
+                    // Materialize rows through the same callbacks the native ListView uses while scrolling.
+                    for (int index = 0; index < containers.Length; index++)
+                    {
+                        containers[index] = list.makeItem();
+                        list.bindItem(containers[index], index);
+                    }
+                    var control = containers[0].Q<IntegerField>("value");
+                    Assert.That(control.value, Is.EqualTo(1));
+                    int before = service.SnapshotReads;
+                    service.Stage("game.test", ForgeSettingValue.Integer(5));
+                    Assert.That(service.SnapshotReads - before, Is.EqualTo(1));
+                    Assert.That(containers[0].Q<IntegerField>("value"), Is.SameAs(control));
+                    Assert.That(control.value, Is.EqualTo(5));
+                    Assert.That(containers[31].Q<IntegerField>("value").value, Is.EqualTo(1));
+                    before = service.SnapshotReads;
+                    service.Cancel();
+                    Assert.That(service.SnapshotReads - before, Is.EqualTo(1));
+                    Assert.That(control.value, Is.EqualTo(1));
+                    Assert.That(service.Submissions, Is.EqualTo(1));
+                }
+                finally
+                {
+                    for (int index = 0; index < containers.Length; index++)
+                        if (containers[index] != null) list.unbindItem(containers[index], index);
+                }
+            }
+            Assert.That(service.Observers, Is.Zero);
+        }
+
         /// <summary>Two independently placed rows share a draft, while hydration and cancellation never submit another edit.</summary>
         [Test] public void TwoViewsHydrateSilentlyAndShareOneDraft()
         {
@@ -233,14 +277,27 @@ namespace Geurts.GameForge.UserInterface.Tests
                 navigator.Close(); Assert.That(navigator.CurrentId, Is.EqualTo("caller"));
             }
         }
-        /// <summary>Models one optional Settings definition with a controllable pending value and recorded submissions.</summary>
+        /// <summary>Models optional Settings definitions with a controllable pending value and recorded submissions.</summary>
         private sealed class Service : IForgeSettingsService
         {
             private readonly ForgeSettingDescriptor _definition = new ForgeSettingDescriptor("game.test", "game.owner", "Test setting", "Typed value used by two views", ForgeSettingValue.Integer(1), "Game", minimum: 0, maximum: 10);
+            private readonly ForgeSettingDescriptor[] _definitions;
             private ForgeSettingValue _pending;
+            private string _pendingId;
             private Action _changed;
-            internal int Submissions, Observers, PresenterCount;
+            internal int Submissions, Observers, PresenterCount, SnapshotReads;
             internal bool Visible = true;
+
+            /// <summary>Creates the primary editable definition and optional extra generated rows.</summary>
+            /// <param name="definitionCount">Total settings in the fixture snapshot.</param>
+            internal Service(int definitionCount = 1)
+            {
+                _definitions = new ForgeSettingDescriptor[definitionCount];
+                _definitions[0] = _definition;
+                for (int index = 1; index < definitionCount; index++)
+                    _definitions[index] = new ForgeSettingDescriptor("game.extra-" + index, "game.owner", "Additional setting " + index,
+                        "Extra generated row", ForgeSettingValue.Integer(1), "Game", order: index, minimum: 0, maximum: 10);
+            }
             /// <summary>Publishes the current fixture state to connected UI observers.</summary>
             internal void Publish() => _changed?.Invoke();
             public bool IsBusy => false;
@@ -251,12 +308,25 @@ namespace Geurts.GameForge.UserInterface.Tests
             public IReadOnlyList<ForgeSettingsRequest> Requests => Array.Empty<ForgeSettingsRequest>();
             /// <summary>Reads the available fixture setting and its current pending value.</summary>
             /// <returns>The test snapshot, empty while the definition is hidden.</returns>
-            public IReadOnlyList<ForgeSettingState> Snapshot() => Visible ? new[] { new ForgeSettingState(_definition, _definition.Default, _definition.Default, _pending, _definition.Default, true, false, true, true, false, "", 1) } : Array.Empty<ForgeSettingState>();
+            public IReadOnlyList<ForgeSettingState> Snapshot()
+            {
+                SnapshotReads++;
+                if (!Visible) return Array.Empty<ForgeSettingState>();
+                var result = new ForgeSettingState[_definitions.Length];
+                for (int index = 0; index < result.Length; index++)
+                {
+                    var definition = _definitions[index];
+                    var pending = definition.Id == _pendingId ? _pending : null;
+                    result[index] = new ForgeSettingState(definition, definition.Default, definition.Default, pending, definition.Default,
+                        true, false, true, true, false, "", 1);
+                }
+                return result;
+            }
             /// <summary>Stages the supplied fixture value and notifies connected controls.</summary>
             /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
             /// <param name="value">The typed value staged by the fixture.</param>
             /// <returns>An empty error result for the fixture&#x27;s accepted submission.</returns>
-            public string Stage(string id, ForgeSettingValue value) { Submissions++; _pending = value; _changed?.Invoke(); return null; }
+            public string Stage(string id, ForgeSettingValue value) { Submissions++; _pendingId = id; _pending = value; _changed?.Invoke(); return null; }
             /// <summary>Stages the authored default through the same fixture submission route.</summary>
             /// <param name="id">The stable identity of the screen, setting or selected authored control.</param>
             /// <returns>An empty error result for the reset.</returns>
