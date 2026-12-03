@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.10",
+  "packageVersion": "0.15.11",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -146,7 +146,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git manual setting slots, late definition changes, registry replacement, generated Settings regressions, integration recipe, and default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact Git Editor fixture shared with the other two candidates, owning integration recipe and default compiler diagnostics.",
     "unverified": [
       "Windows player, physical input and consumer adoption were outside this Editor scope."
     ]
