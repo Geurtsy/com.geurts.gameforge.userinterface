@@ -146,7 +146,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Git-resolved UI Editor checks and owning recipe, Settings external-merge review, native compiler replay and a warmed dialog allocation comparison.",
+    "scope": "Unity 6000.6.10f1 exact Git Editor and Play Mode checks for native UI Toolkit panel lifecycle, registry replacement, optional Settings bindings, native navigation and default compiler diagnostics.",
     "unverified": [
       "Windows player, physical input and consumer adoption were outside this Editor scope."
     ]
