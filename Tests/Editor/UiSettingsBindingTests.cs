@@ -111,7 +111,7 @@ namespace Geurts.GameForge.UserInterface.Tests
         /// <summary>Supplies a controllable optional capability through the actual registry fixture.</summary>
         private sealed class SettingsPeer : IBrick
         {
-            public string Id => "com.geurts.gameforge.ui.settings_fixture";
+            public string Id => "com.geurts.gameforge.ui.settings-fixture";
             public string DisplayName => "UI Settings fixture";
             public string Version => "1.0.0";
             public string[] Dependencies => new[] { BrickHost.GodId };
