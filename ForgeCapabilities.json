@@ -146,7 +146,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git Auto Settings Menu search, immutable definition replacement, generated row creation, provider membership, integration recipe and default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact Git Auto Settings Menu value notifications, current draft, definition replacement, availability filtering, integration recipe and default compiler diagnostics.",
     "unverified": [
       "Windows player, physical input and consumer adoption were outside this Editor scope."
     ]
