@@ -24,6 +24,8 @@ namespace Geurts.GameForge.UserInterface
         private readonly bool _preview;
         private Label _empty;
         private readonly List<ForgeSettingState> _rows = new List<ForgeSettingState>();
+        private (ForgeSettingDescriptor Definition, bool Available)[] _rowInputs;
+        private List<int> _rowSourceIndices;
         private readonly HashSet<UiSettingsBinding> _visible = new HashSet<UiSettingsBinding>();
         private VisualElement _root;
         private ListView _list;
@@ -93,8 +95,24 @@ namespace Geurts.GameForge.UserInterface
         {
             if (_list == null) return;
             var snapshot = _service.Snapshot();
-            var exposed = snapshot.Where(state => (_selection == null || _selection.Contains(state.Definition.Id)) && state.Definition.Exposed && (!state.Definition.DeveloperOnly || UnityEngine.Debug.isDebugBuild) && !(state.Definition.HideUnavailable && !state.Available)).ToList();
-            var categories = exposed.Select(state => state.Definition).OrderBy(definition => definition.CategoryOrder).ThenBy(definition => definition.Category, StringComparer.Ordinal).GroupBy(definition => definition.Category).ToArray();
+            if (!force && MatchesRowInputs(snapshot))
+            {
+                RefreshRetainedRows(snapshot);
+                return;
+            }
+
+            var inputs = new (ForgeSettingDescriptor Definition, bool Available)[snapshot.Count];
+            var exposed = new List<int>();
+            for (int index = 0; index < inputs.Length; index++)
+            {
+                var state = snapshot[index];
+                var definition = state.Definition;
+                inputs[index] = (definition, state.Available);
+                if ((_selection == null || _selection.Contains(definition.Id)) && definition.Exposed &&
+                    (!definition.DeveloperOnly || UnityEngine.Debug.isDebugBuild) && (!definition.HideUnavailable || state.Available))
+                    exposed.Add(index);
+            }
+            var categories = exposed.Select(index => snapshot[index].Definition).OrderBy(definition => definition.CategoryOrder).ThenBy(definition => definition.Category, StringComparer.Ordinal).GroupBy(definition => definition.Category).ToArray();
             var keys = new[] { "" }.Concat(categories.Select(group => group.Key)).ToList();
             var labels = new[] { "All categories" }.Concat(categories.Select(group => group.First().CategoryLabel)).ToList();
             if (!_categoryKeys.SequenceEqual(keys) || !_categories.choices.SequenceEqual(labels))
@@ -104,22 +122,48 @@ namespace Geurts.GameForge.UserInterface
                 _categories.choices = labels;
                 _categories.SetValueWithoutNotify(labels[_categoryKeys.IndexOf(_category)]);
             }
-            var next = exposed.Where(state =>
-                (string.IsNullOrEmpty(_category) || state.Definition.Category == _category)
-                && MatchesSearch(state.Definition))
-                .OrderBy(state => state.Definition.CategoryOrder).ThenBy(state => state.Definition.Category, StringComparer.Ordinal).ThenBy(state => state.Definition.Order).ToList();
-            // Ordinary edits must not destroy the focused field or cancel an in-progress binding capture.
-            if (!force && _rows.Select(row => row.Definition).SequenceEqual(next.Select(row => row.Definition)))
+            var next = exposed.Where(index =>
+                (string.IsNullOrEmpty(_category) || snapshot[index].Definition.Category == _category)
+                && MatchesSearch(snapshot[index].Definition))
+                .OrderBy(index => snapshot[index].Definition.CategoryOrder).ThenBy(index => snapshot[index].Definition.Category, StringComparer.Ordinal).ThenBy(index => snapshot[index].Definition.Order).ToList();
+            _rowInputs = inputs;
+            _rowSourceIndices = next;
+            if (!force && _rows.Select(row => row.Definition).SequenceEqual(next.Select(index => snapshot[index].Definition)))
             {
-                // Keep the states current for controls materialized by later scrolling.
-                for (int index = 0; index < next.Count; index++) _rows[index] = next[index];
-                RefreshVisible(snapshot);
+                RefreshRetainedRows(snapshot);
                 return;
             }
-            _rows.Clear(); _rows.AddRange(next);
+
+            _rows.Clear();
+            foreach (int index in next) _rows.Add(snapshot[index]);
             _empty.style.display = _rows.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             _list.Rebuild();
         }
+
+        /// <summary>Checks whether the latest snapshot can reuse the current category and row order.</summary>
+        /// <param name="snapshot">The current provider-ordered Settings state.</param>
+        /// <returns>True when definitions, source order, and availability that affects visibility match the last projection.</returns>
+        private bool MatchesRowInputs(IReadOnlyList<ForgeSettingState> snapshot)
+        {
+            if (_rowInputs == null || _rowInputs.Length != snapshot.Count) return false;
+            for (int index = 0; index < _rowInputs.Length; index++)
+            {
+                var state = snapshot[index];
+                var input = _rowInputs[index];
+                if (!ReferenceEquals(input.Definition, state.Definition) ||
+                    (input.Definition.HideUnavailable && input.Available != state.Available)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Updates recycled and visible row data while keeping the existing native controls and their focus.</summary>
+        /// <param name="snapshot">The current snapshot from which the retained row slots were selected.</param>
+        private void RefreshRetainedRows(IReadOnlyList<ForgeSettingState> snapshot)
+        {
+            for (int index = 0; index < _rowSourceIndices.Count; index++) _rows[index] = snapshot[_rowSourceIndices[index]];
+            RefreshVisible(snapshot);
+        }
+
         /// <summary>Matches the same complete searchable text across the ordered authoring fields.</summary>
         /// <param name="definition">The immutable definition for one catalogue setting.</param>
         /// <returns>Whether the definition matches the current case-insensitive search.</returns>
@@ -246,6 +290,8 @@ namespace Geurts.GameForge.UserInterface
             _categories = null;
             _categoryKeys.Clear();
             _searchText = null;
+            _rowInputs = null;
+            _rowSourceIndices = null;
             _root = null;
         }
         /// <summary>Releases this registration and presenter; never alters unrelated menu assets or preferences.</summary>

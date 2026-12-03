@@ -157,6 +157,17 @@ namespace Geurts.GameForge.UserInterface.Tests
                 Assert.That(categories.choices, Is.EqualTo(new[] { "All categories" }));
                 service.Visible = true; service.Publish(); Assert.That(list.itemsSource.Count, Is.EqualTo(1));
                 Assert.That(categories.choices, Does.Contain("Game"));
+
+                service.ReplacePrimaryDefinition(new ForgeSettingDescriptor("game.test", "game.owner", "Test setting",
+                    "Hide this setting while its provider is unavailable", ForgeSettingValue.Integer(1), "Game", hideUnavailable: true));
+                Assert.That(list.itemsSource.Count, Is.EqualTo(1));
+                service.Available = false; service.Publish();
+                Assert.That(list.itemsSource.Count, Is.Zero);
+                Assert.That(categories.choices, Is.EqualTo(new[] { "All categories" }));
+                service.Available = true; service.Publish();
+                Assert.That(list.itemsSource.Count, Is.EqualTo(1));
+                Assert.That(categories.choices, Does.Contain("Game"));
+
                 service.Visible = false; service.Publish(); Assert.That(list.itemsSource.Count, Is.Zero);
                 Assert.That(categories.choices, Is.EqualTo(new[] { "All categories" }));
                 Assert.That(service.Submissions, Is.Zero, "Provider hydration must never stage a value.");
@@ -324,7 +335,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             private string _pendingId;
             private Action _changed;
             internal int Submissions, Observers, PresenterCount, SnapshotReads;
-            internal bool Visible = true;
+            internal bool Visible = true, Available = true;
 
             /// <summary>Creates the primary editable definition and optional extra generated rows.</summary>
             /// <param name="definitionCount">Total settings in the fixture snapshot.</param>
@@ -363,7 +374,7 @@ namespace Geurts.GameForge.UserInterface.Tests
                     var definition = _definitions[index];
                     var pending = definition.Id == _pendingId ? _pending : null;
                     result[index] = new ForgeSettingState(definition, definition.Default, definition.Default, pending, definition.Default,
-                        true, false, true, true, false, "", 1);
+                        true, false, true, Available, false, "", 1);
                 }
                 return result;
             }
