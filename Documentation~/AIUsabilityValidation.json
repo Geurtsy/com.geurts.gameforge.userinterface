@@ -1,18 +1,18 @@
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.7",
-  "testedSourceCommit": "2a37b8ab4dd459cf1ce05b6778a0559c84149b5f",
+  "packageVersion": "0.15.8",
+  "testedSourceCommit": "d96b69bc495d1127ed73a05f3e68d4ce7229c6f4",
   "unityVersion": "6000.6.10f1",
-  "commandmentsVersion": "0.81.123",
-  "commandmentsCommit": "e8003281d43a9a1e66b5d7919dda4922606aa40f",
+  "commandmentsVersion": "0.81.133",
+  "commandmentsCommit": "aeaa0808d05456782c74538776106eaffd7af0a9",
   "publicationReady": true,
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.userinterface",
       "source": "git",
-      "version": "0.15.7",
-      "commit": "2a37b8ab4dd459cf1ce05b6778a0559c84149b5f",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#2a37b8ab4dd459cf1ce05b6778a0559c84149b5f"
+      "version": "0.15.8",
+      "commit": "d96b69bc495d1127ed73a05f3e68d4ce7229c6f4",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#d96b69bc495d1127ed73a05f3e68d4ce7229c6f4"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -24,9 +24,9 @@
     {
       "packageId": "com.geurts.gameforge.god",
       "source": "git",
-      "version": "0.50.0",
-      "commit": "75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#75acf7bded1e21749c9d7c2cf7c5bcfb96f58937"
+      "version": "0.50.1",
+      "commit": "a88642380e1c3cfe98f0849f9f0a095d8d93f116",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a88642380e1c3cfe98f0849f9f0a095d8d93f116"
     },
     {
       "packageId": "com.geurts.gameforge.objectpooling",
@@ -42,14 +42,16 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 4,
+  "passed": 6,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisposingSettingsBeneathAnotherPopupPreservesTheOtherOwner",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.GeneratedRowsShareOneSnapshotPerNotification",
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.GeneratedSearchUsesReplacementDefinitionText",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.OpenScreenTracksProviderMembershipWithoutReopening",
-    "Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews"
+    "Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews",
+    "Geurts.GameForge.UserInterface.Tests.SettingsSearchProbe.MeasureSearchFiltering"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -66,7 +68,7 @@
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "2a37b8ab4dd459cf1ce05b6778a0559c84149b5f",
+    "testedSourceCommit": "d96b69bc495d1127ed73a05f3e68d4ce7229c6f4",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "assemblies": [
@@ -123,7 +125,7 @@
       {
         "assembly": "Geurts.GameForge.UI.NativeValidation",
         "diagnostics": 0,
-        "sourceCount": 3,
+        "sourceCount": 4,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -320,29 +322,111 @@
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "generatedSettingsRows": {
-    "baselineCommit": "705ad28238dd798e7ddf1bdd3f186f0a169b20dd",
+  "settingsSearchPerformance": {
+    "baselineCommit": "5ee9f00f5a69885f5a666a1aeab2b1a38e8a4bce",
     "fixtureDefinitions": 128,
-    "materializedRows": 32,
-    "recycledBindings": 2,
-    "additionalSnapshotReadsOnMaterialization": {
-      "baseline": 32,
-      "candidate": 0
-    },
-    "additionalSnapshotReadsOnRecycling": {
-      "baseline": 2,
-      "candidate": 0
-    },
-    "snapshotReadsPerStageOrCancelNotification": 1,
-    "checks": [
-      "Current draft hydration after recycling",
-      "Control identity during edits",
-      "Restoration on cancel",
-      "Provider membership"
+    "filtersPerSample": 12,
+    "warmSamples": 7,
+    "baselineMedianAllocationEvents": 5460,
+    "candidateMedianAllocationEvents": 2388,
+    "baselineSamples": [
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 0,
+        "allocationEvents": 5460
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 1,
+        "allocationEvents": 5460
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 2,
+        "allocationEvents": 5460
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 3,
+        "allocationEvents": 5460
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 4,
+        "allocationEvents": 5460
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 5,
+        "allocationEvents": 5460
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 6,
+        "allocationEvents": 5460
+      }
     ],
-    "scope": "Matched native ListView makeItem and bindItem callbacks in detached EditMode trees. Baseline probe adapts the same regression workload to assert the original counts."
+    "candidateSamples": [
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 0,
+        "allocationEvents": 2388
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 1,
+        "allocationEvents": 2388
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 2,
+        "allocationEvents": 2388
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 3,
+        "allocationEvents": 2388
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 4,
+        "allocationEvents": 2388
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 5,
+        "allocationEvents": 2388
+      },
+      {
+        "definitions": 128,
+        "filters": 12,
+        "sample": 6,
+        "allocationEvents": 2388
+      }
+    ],
+    "checks": [
+      "Case-insensitive phrases spanning fields",
+      "Replacement definition at the same setting ID",
+      "Search term inclusion",
+      "Cleared filter",
+      "No unintended settings submission"
+    ],
+    "scope": "Matched detached Unity UI Toolkit trees use the same nonempty filters and catalogue. The probe measures the existing refresh entry point on the caller thread after warm-up."
   },
   "unverified": [
-    "Consumer frame time, physical scrolling input, and live package adoption were outside the fixture."
+    "The benchmark covers filtering in a detached Editor fixture. Consumer frame time, rendered appearance and live package adoption are outside the measurement."
   ]
 }

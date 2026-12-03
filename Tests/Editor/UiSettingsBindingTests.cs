@@ -216,6 +216,35 @@ namespace Geurts.GameForge.UserInterface.Tests
             Assert.That(service.Observers, Is.Zero);
         }
 
+        /// <summary>Preserves phrase matching across fields and observes replacement metadata for the same setting ID.</summary>
+        [Test]
+        public void GeneratedSearchUsesReplacementDefinitionText()
+        {
+            var service = new Service();
+            var root = new VisualElement();
+            using var navigator = new ScreenNavigator(root);
+            using var screen = new UiSettingsScreen(navigator, service);
+            Assert.That(screen.Open(), Is.True);
+            var list = root.Q<ListView>();
+            var search = typeof(UiSettingsScreen).GetField("_search", BindingFlags.Instance | BindingFlags.NonPublic);
+            var refresh = (Action<bool>)typeof(UiSettingsScreen).GetMethod("RefreshRows", BindingFlags.Instance | BindingFlags.NonPublic)
+                .CreateDelegate(typeof(Action<bool>), screen);
+
+            search.SetValue(screen, "SETTING gAmE tYpEd");
+            refresh(true);
+            Assert.That(list.itemsSource.Count, Is.EqualTo(1), "A phrase may include three authored fields.");
+            service.ReplacePrimaryDefinition(new ForgeSettingDescriptor("game.test", "game.owner", "Camera mode",
+                "Select follow style", ForgeSettingValue.Integer(1), "Display", searchTerms: "visibility"));
+            Assert.That(list.itemsSource.Count, Is.Zero, "A replacement definition must not retain the old search text.");
+            search.SetValue(screen, "sTyLe ViSiBiLiTy");
+            refresh(true);
+            Assert.That(list.itemsSource.Count, Is.EqualTo(1), "Search terms remain part of phrase matching.");
+            search.SetValue(screen, "");
+            refresh(true);
+            Assert.That(list.itemsSource.Count, Is.EqualTo(1));
+            Assert.That(service.Submissions, Is.Zero);
+        }
+
         /// <summary>Two independently placed rows share a draft, while hydration and cancellation never submit another edit.</summary>
         [Test] public void TwoViewsHydrateSilentlyAndShareOneDraft()
         {
@@ -309,6 +338,13 @@ namespace Geurts.GameForge.UserInterface.Tests
             }
             /// <summary>Publishes the current fixture state to connected UI observers.</summary>
             internal void Publish() => _changed?.Invoke();
+            /// <summary>Replaces one immutable definition while retaining the fixture's setting identity.</summary>
+            /// <param name="definition">The new descriptor supplied by the Settings fixture.</param>
+            internal void ReplacePrimaryDefinition(ForgeSettingDescriptor definition)
+            {
+                _definitions[0] = definition;
+                Publish();
+            }
             public bool IsBusy => false;
             public bool HasPending => _pending != null;
             public long Revision => 1;

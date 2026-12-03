@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Geurts.GameForge.God;
@@ -28,6 +29,7 @@ namespace Geurts.GameForge.UserInterface
         private ListView _list;
         private Label _status;
         private Button _apply, _cancel, _review;
+        private ConditionalWeakTable<ForgeSettingDescriptor, string> _searchText;
         private string _search = "";
         private string _category = "";
         private DropdownField _categories;
@@ -104,7 +106,7 @@ namespace Geurts.GameForge.UserInterface
             }
             var next = exposed.Where(state =>
                 (string.IsNullOrEmpty(_category) || state.Definition.Category == _category)
-                && (string.IsNullOrEmpty(_search) || (state.Definition.Label + " " + state.Definition.CategoryLabel + " " + state.Definition.Description + " " + state.Definition.SearchTerms).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0))
+                && MatchesSearch(state.Definition))
                 .OrderBy(state => state.Definition.CategoryOrder).ThenBy(state => state.Definition.Category, StringComparer.Ordinal).ThenBy(state => state.Definition.Order).ToList();
             // Ordinary edits must not destroy the focused field or cancel an in-progress binding capture.
             if (!force && _rows.Select(row => row.Definition).SequenceEqual(next.Select(row => row.Definition)))
@@ -118,6 +120,19 @@ namespace Geurts.GameForge.UserInterface
             _empty.style.display = _rows.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             _list.Rebuild();
         }
+        /// <summary>Matches the same complete searchable text across the ordered authoring fields.</summary>
+        /// <param name="definition">The immutable definition for one catalogue setting.</param>
+        /// <returns>Whether the definition matches the current case-insensitive search.</returns>
+        private bool MatchesSearch(ForgeSettingDescriptor definition)
+        {
+            if (string.IsNullOrEmpty(_search)) return true;
+            // Weak identity keys let replaced definitions go even while the view stays open.
+            _searchText ??= new ConditionalWeakTable<ForgeSettingDescriptor, string>();
+            string searchable = _searchText.GetValue(definition, static source =>
+                source.Label + " " + source.CategoryLabel + " " + source.Description + " " + source.SearchTerms);
+            return searchable.IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         /// <summary>Uses the screen's current snapshot to hydrate existing controls without rebuilding them.</summary>
         /// <param name="snapshot">The same state read used to select the current catalogue rows.</param>
         private void RefreshVisible(IReadOnlyList<ForgeSettingState> snapshot)
@@ -220,7 +235,19 @@ namespace Geurts.GameForge.UserInterface
         { if (container.userData is UiSettingsBinding binding) { binding.Dispose(); _visible.Remove(binding); } container.userData = null; container.Clear(); }
         /// <summary>Releases the open Settings view and its row bindings while retaining the shared draft.</summary>
         private void ReleaseView()
-        { if (_root == null) return; _service.Changed -= RefreshState; _appearanceAttachment?.Dispose(); _appearanceAttachment = null; foreach (var binding in _visible) binding.Dispose(); _visible.Clear(); _list = null; _categories = null; _categoryKeys.Clear(); _root = null; }
+        {
+            if (_root == null) return;
+            _service.Changed -= RefreshState;
+            _appearanceAttachment?.Dispose();
+            _appearanceAttachment = null;
+            foreach (var binding in _visible) binding.Dispose();
+            _visible.Clear();
+            _list = null;
+            _categories = null;
+            _categoryKeys.Clear();
+            _searchText = null;
+            _root = null;
+        }
         /// <summary>Releases this registration and presenter; never alters unrelated menu assets or preferences.</summary>
         public void Dispose()
         {

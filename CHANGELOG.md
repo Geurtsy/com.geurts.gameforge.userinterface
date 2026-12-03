@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.8
+
+- Reuse searchable text across filters in the Auto Settings Menu.
+
 ## 0.15.7
 
 - Reuse the current Settings snapshot when creating or recycling generated rows. Keep visible controls and newly bound rows synchronized with the shared draft.
