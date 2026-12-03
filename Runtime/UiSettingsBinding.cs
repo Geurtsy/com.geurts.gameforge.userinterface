@@ -18,20 +18,31 @@ namespace Geurts.GameForge.UserInterface
         private readonly Label _status;
         private readonly VisualElement _input;
         private readonly List<IDisposable> _bindings = new List<IDisposable>();
-        private readonly Action<ForgeSettingValue> _hydrate;
+        private readonly Action<ForgeSettingState> _hydrate;
         private readonly Button _reset;
         private readonly Action _resetAction;
         private bool _disposed;
         private readonly bool _supported;
+        private readonly bool _observeChanges;
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         public VisualElement Root { get; }
+        internal string SettingId => _id;
 
         /// <summary>Creates an unattached row; manually authored layouts can insert this same row at any chosen position.</summary>
         /// <param name="service">Optional shared Settings service.</param>
         /// <param name="settingId">Stable identity of the setting to bind or edit.</param>
         public UiSettingsBinding(IForgeSettingsService service, string settingId)
+            : this(service, settingId, true) { }
+
+        /// <summary>Allows an owning screen to supply updates from its shared snapshot.</summary>
+        /// <param name="service">Settings service used for initial reads and explicit row actions.</param>
+        /// <param name="settingId">Stable definition identity.</param>
+        /// <param name="observeChanges">Whether the row also subscribes directly to Settings changes.</param>
+        internal UiSettingsBinding(IForgeSettingsService service, string settingId, bool observeChanges)
         {
-            _service = service ?? throw new ArgumentNullException(nameof(service)); _id = settingId;
+            _service = service ?? throw new ArgumentNullException(nameof(service));
+            _id = settingId;
+            _observeChanges = observeChanges;
             var state = Read() ?? throw new ArgumentException("Unknown setting: " + settingId); var definition = state.Definition;
             _supported = definition.Default.Type != FORGE_SETTING_TYPE.STRUCTURED;
             Root = new VisualElement { name = "setting-" + settingId }; Root.AddToClassList("geurts-settings-row");
@@ -40,32 +51,36 @@ namespace Geurts.GameForge.UserInterface
             switch (definition.Default.Type)
             {
                 case FORGE_SETTING_TYPE.BOOLEAN:
-                    var toggle = new Toggle { name = "value" }; _input = toggle; _hydrate = value => toggle.SetValueWithoutNotify(value.AsBoolean()); Root.Add(toggle);
+                    var toggle = new Toggle { name = "value" }; _input = toggle; _hydrate = stateNow => toggle.SetValueWithoutNotify(stateNow.DisplayValue.AsBoolean()); Root.Add(toggle);
                     _bindings.Add(UiControls.BindToggle(Root, "value", value => Stage(ForgeSettingValue.Boolean(value)))); break;
                 case FORGE_SETTING_TYPE.INTEGER:
                     if (definition.UiHint == "slider")
                     {
                         var slider = new SliderInt((int)definition.Minimum, (int)definition.Maximum) { name = "value", showInputField = true };
-                        _input = slider; _hydrate = value => slider.SetValueWithoutNotify(value.AsInteger()); Root.Add(slider);
+                        _input = slider; _hydrate = stateNow => slider.SetValueWithoutNotify(stateNow.DisplayValue.AsInteger()); Root.Add(slider);
                         _bindings.Add(UiControls.BindValue(slider, value => Stage(ForgeSettingValue.Integer(value)))); break;
                     }
-                    var integer = new IntegerField { name = "value", isDelayed = true }; _input = integer; _hydrate = value => integer.SetValueWithoutNotify(value.AsInteger()); Root.Add(integer);
+                    var integer = new IntegerField { name = "value", isDelayed = true }; _input = integer; _hydrate = stateNow => integer.SetValueWithoutNotify(stateNow.DisplayValue.AsInteger()); Root.Add(integer);
                     _bindings.Add(UiControls.BindValue(integer, value => Stage(ForgeSettingValue.Integer(value)))); break;
                 case FORGE_SETTING_TYPE.FLOAT:
                     if (definition.UiHint == "slider")
                     {
                         var slider = new Slider((float)definition.Minimum, (float)definition.Maximum) { name = "value", showInputField = true };
-                        _input = slider; _hydrate = value => slider.SetValueWithoutNotify((float)value.AsNumber()); Root.Add(slider);
+                        _input = slider; _hydrate = stateNow => slider.SetValueWithoutNotify((float)stateNow.DisplayValue.AsNumber()); Root.Add(slider);
                         _bindings.Add(UiControls.BindValue(slider, value => Stage(ForgeSettingValue.Float(value)))); break;
                     }
-                    var number = new DoubleField { name = "value", isDelayed = true }; _input = number; _hydrate = value => number.SetValueWithoutNotify(value.AsNumber()); Root.Add(number);
+                    var number = new DoubleField { name = "value", isDelayed = true }; _input = number; _hydrate = stateNow => number.SetValueWithoutNotify(stateNow.DisplayValue.AsNumber()); Root.Add(number);
                     _bindings.Add(UiControls.BindValue(number, value => { try { Stage(ForgeSettingValue.Float(value)); } catch (ArgumentException error) { _status.text = error.Message; } })); break;
                 case FORGE_SETTING_TYPE.CHOICE:
                     var choice = new DropdownField { name = "value", choices = definition.Choices.ToList() }; _input = choice;
-                    _hydrate = value => { choice.SetValueWithoutNotify(definition.Choices.Contains(value.Text) ? value.Text : "Unavailable: " + value.Text); }; Root.Add(choice);
+                    _hydrate = stateNow =>
+                    {
+                        string value = stateNow.DisplayValue.Text;
+                        choice.SetValueWithoutNotify(definition.Choices.Contains(value) ? value : "Unavailable: " + value);
+                    }; Root.Add(choice);
                     _bindings.Add(UiControls.BindDropdown(Root, "value", value => Stage(ForgeSettingValue.String(value, true)))); break;
                 case FORGE_SETTING_TYPE.STRING:
-                    var text = new TextField { name = "value", isDelayed = true, maxLength = definition.MaximumLength }; _input = text; _hydrate = value => text.SetValueWithoutNotify(value.Text); Root.Add(text);
+                    var text = new TextField { name = "value", isDelayed = true, maxLength = definition.MaximumLength }; _input = text; _hydrate = stateNow => text.SetValueWithoutNotify(stateNow.DisplayValue.Text); Root.Add(text);
                     _bindings.Add(UiControls.BindValue(text, value => Stage(ForgeSettingValue.String(value)))); break;
                 default:
                     if (definition.Default.Codec == "InputBindingList" && service is IForgeSettingsCapture additionalCapture && additionalCapture.CanCapture(_id))
@@ -73,11 +88,11 @@ namespace Geurts.GameForge.UserInterface
                         var control = new VisualElement(); var current = new Label(); var rows = new VisualElement(); control.Add(current); control.Add(rows);
                         control.Add(new Button(() => Capture(additionalCapture)) { text = "Add Binding", name = "add_binding" });
                         _input = control; _supported = true;
-                        _hydrate = value =>
+                        _hydrate = stateNow =>
                         {
-                            var stateNow = Read(); current.text = "Current: " + AdditionalLabel(stateNow?.Effective ?? stateNow?.Committed ?? definition.Default);
+                            current.text = "Current: " + AdditionalLabel(stateNow.Effective ?? stateNow.Committed ?? definition.Default);
                             rows.Clear();
-                            var fields = value.Text.Split('|'); if (fields.Length != 2) throw new ArgumentException("Invalid alternate binding list.");
+                            var fields = stateNow.DisplayValue.Text.Split('|'); if (fields.Length != 2) throw new ArgumentException("Invalid alternate binding list.");
                             var entries = fields[1].Length == 0 ? Array.Empty<string>() : fields[1].Split(';');
                             if (entries.Length == 0) rows.Add(new Label("No additional bindings."));
                             foreach (string entry in entries)
@@ -105,16 +120,16 @@ namespace Geurts.GameForge.UserInterface
                             Stage(ForgeSettingValue.Structured("InputBinding", string.Join("|", fields)));
                         }) { text = "Remove Binding", name = "remove_binding" });
                         _input = control; _supported = true;
-                        _hydrate = value =>
+                        _hydrate = stateNow =>
                         {
-                            var stateNow = Read(); var active = stateNow?.Effective ?? stateNow?.Committed ?? definition.Default;
-                            label.text = "Current: " + BindingLabel(active) + "\nSelected: " + BindingLabel(value);
+                            var active = stateNow.Effective ?? stateNow.Committed ?? definition.Default;
+                            label.text = "Current: " + BindingLabel(active) + "\nSelected: " + BindingLabel(stateNow.DisplayValue);
                         };
                     }
                     else
                     {
                         var structured = UiSettingsStructuredViews.Create(definition, Stage);
-                        if (structured != null) { _input = structured.Root; _hydrate = structured.Refresh; _bindings.Add(structured); _supported = true; }
+                        if (structured != null) { _input = structured.Root; _hydrate = stateNow => structured.Refresh(stateNow.DisplayValue); _bindings.Add(structured); _supported = true; }
                         else { _input = new Label("A renderer for " + definition.Default.Codec + " must be registered by the owner."); _hydrate = value => { }; }
                     }
                     Root.Add(_input); break;
@@ -123,7 +138,8 @@ namespace Geurts.GameForge.UserInterface
             _status = new Label { name = "setting-status" }; _status.style.whiteSpace = WhiteSpace.Normal; Root.Add(_status);
             _resetAction = () => { string error = _service.Reset(_id); if (error != null) _status.text = error; };
             _reset = new Button(_resetAction) { text = "Reset to Default", name = "reset-default" }; Root.Add(_reset);
-            _service.Changed += Refresh; Refresh();
+            if (_observeChanges) _service.Changed += Refresh;
+            Refresh(state);
         }
         /// <summary>Captures through the shared service; cancellation and teardown leave accepted bindings untouched.</summary>
         private async void Capture(IForgeSettingsCapture capture)
@@ -156,9 +172,16 @@ namespace Geurts.GameForge.UserInterface
         /// <summary>Synchronizes the control, availability and save status from the current Settings snapshot.</summary>
         private void Refresh()
         {
-            if (_disposed) return; var state = Read();
+            if (!_disposed) Refresh(Read());
+        }
+
+        /// <summary>Hydrates this row from the state already read by its owner.</summary>
+        /// <param name="state">Current immutable state, or null when its definition is unavailable.</param>
+        internal void Refresh(ForgeSettingState state)
+        {
+            if (_disposed) return;
             if (state == null) { _input.SetEnabled(false); _status.text = "Definition unavailable."; return; }
-            try { _hydrate(state.DisplayValue); } catch (Exception error) { _input.SetEnabled(false); _status.text = "Cannot display the current value: " + error.Message; return; }
+            try { _hydrate(state); } catch (Exception error) { _input.SetEnabled(false); _status.text = "Cannot display the current value: " + error.Message; return; }
             _input.SetEnabled(state.Available && _supported && !_service.IsBusy); _reset.SetEnabled(!_service.IsBusy);
             Root.style.display = !state.Available && state.Definition.HideUnavailable ? DisplayStyle.None : DisplayStyle.Flex;
             string source = state.Pending != null ? (state.PendingDefault ? "Pending Default. " : "Pending override. ") : (state.FollowsDefault ? "Following Default. " : "Explicit override. ");
@@ -167,6 +190,6 @@ namespace Geurts.GameForge.UserInterface
         }
         /// <summary>Removes only this view's bindings and leaves shared pending state intact.</summary>
         public void Dispose()
-        { if (_disposed) return; _disposed = true; _lifetime.Cancel(); _service.Changed -= Refresh; _reset.clicked -= _resetAction; foreach (var binding in _bindings) binding.Dispose(); _bindings.Clear(); }
+        { if (_disposed) return; _disposed = true; _lifetime.Cancel(); if (_observeChanges) _service.Changed -= Refresh; _reset.clicked -= _resetAction; foreach (var binding in _bindings) binding.Dispose(); _bindings.Clear(); }
     }
 }

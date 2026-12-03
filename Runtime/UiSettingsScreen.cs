@@ -70,7 +70,7 @@ namespace Geurts.GameForge.UserInterface
             _list = new ListView { itemsSource = _rows, virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight, selectionType = SelectionType.None };
             _list.style.flexGrow = 1; _list.style.minHeight = 200;
             _list.makeItem = () => new VisualElement();
-            _list.bindItem = (container, index) => { Unbind(container); var binding = new UiSettingsBinding(_service, _rows[index].Definition.Id); _visible.Add(binding); container.userData = binding; container.Add(binding.Root); UiSettingsPresentation.Decorate(binding.Root); _appearance?.Apply(binding.Root); };
+            _list.bindItem = (container, index) => { Unbind(container); var binding = new UiSettingsBinding(_service, _rows[index].Definition.Id, observeChanges: false); _visible.Add(binding); container.userData = binding; container.Add(binding.Root); UiSettingsPresentation.Decorate(binding.Root); _appearance?.Apply(binding.Root); };
             _list.unbindItem = (container, _) => Unbind(container);
             _root.Add(_list);
             _empty = new Label("This catalogue has no visible settings. Add definitions, enable Show in Auto Settings Menu and check provider availability."); _empty.style.whiteSpace = WhiteSpace.Normal; _root.Add(_empty);
@@ -83,14 +83,15 @@ namespace Geurts.GameForge.UserInterface
             if (_presets != null) actions.Add(new Button(() => _presets.Open()) { text = "Presets" });
             actions.Add(new Button(RequestClose) { text = "Back" }); _root.Add(actions);
             _appearanceAttachment = UiSettingsPresentation.Attach(_root, _appearance);
-            _service.Changed += RefreshState; RefreshRows(); RefreshState(); return _root;
+            _service.Changed += RefreshState; RefreshRows(); RefreshStatus(); return _root;
         }
         /// <summary>Refreshes filtered catalogue rows and preserves focused controls when the definitions are unchanged.</summary>
         /// <param name="force">Whether to rebuild rows even when their definitions match.</param>
         private void RefreshRows(bool force = true)
         {
             if (_list == null) return;
-            var exposed = _service.Snapshot().Where(state => (_selection == null || _selection.Contains(state.Definition.Id)) && state.Definition.Exposed && (!state.Definition.DeveloperOnly || UnityEngine.Debug.isDebugBuild) && !(state.Definition.HideUnavailable && !state.Available)).ToList();
+            var snapshot = _service.Snapshot();
+            var exposed = snapshot.Where(state => (_selection == null || _selection.Contains(state.Definition.Id)) && state.Definition.Exposed && (!state.Definition.DeveloperOnly || UnityEngine.Debug.isDebugBuild) && !(state.Definition.HideUnavailable && !state.Available)).ToList();
             var categories = exposed.Select(state => state.Definition).OrderBy(definition => definition.CategoryOrder).ThenBy(definition => definition.Category, StringComparer.Ordinal).GroupBy(definition => definition.Category).ToArray();
             var keys = new[] { "" }.Concat(categories.Select(group => group.Key)).ToList();
             var labels = new[] { "All categories" }.Concat(categories.Select(group => group.First().CategoryLabel)).ToList();
@@ -106,16 +107,41 @@ namespace Geurts.GameForge.UserInterface
                 && (string.IsNullOrEmpty(_search) || (state.Definition.Label + " " + state.Definition.CategoryLabel + " " + state.Definition.Description + " " + state.Definition.SearchTerms).IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0))
                 .OrderBy(state => state.Definition.CategoryOrder).ThenBy(state => state.Definition.Category, StringComparer.Ordinal).ThenBy(state => state.Definition.Order).ToList();
             // Ordinary edits must not destroy the focused field or cancel an in-progress binding capture.
-            if (!force && _rows.Select(row => row.Definition).SequenceEqual(next.Select(row => row.Definition))) return;
+            if (!force && _rows.Select(row => row.Definition).SequenceEqual(next.Select(row => row.Definition)))
+            {
+                RefreshVisible(snapshot);
+                return;
+            }
             _rows.Clear(); _rows.AddRange(next);
             _empty.style.display = _rows.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             _list.Rebuild();
         }
+        /// <summary>Uses the screen's current snapshot to hydrate existing controls without rebuilding them.</summary>
+        /// <param name="snapshot">The same state read used to select the current catalogue rows.</param>
+        private void RefreshVisible(IReadOnlyList<ForgeSettingState> snapshot)
+        {
+            if (_visible.Count == 0) return;
+            var states = new Dictionary<string, ForgeSettingState>(snapshot.Count, StringComparer.Ordinal);
+            foreach (var state in snapshot) states.TryAdd(state.Definition.Id, state);
+            foreach (var binding in _visible.ToArray())
+            {
+                states.TryGetValue(binding.SettingId, out var state);
+                binding.Refresh(state);
+            }
+        }
+
         /// <summary>Synchronizes Settings availability, pending state and the latest review notice.</summary>
         private void RefreshState()
         {
             if (_root == null) return;
             RefreshRows(false);
+            RefreshStatus();
+        }
+
+        /// <summary>Updates pending actions and notice text without reading the catalogue again.</summary>
+        private void RefreshStatus()
+        {
+            if (_root == null) return;
             _apply.SetEnabled(!_service.IsBusy && _service.HasPending); _cancel.SetEnabled(!_service.IsBusy && _service.HasPending);
             _status.text = _service.IsBusy ? "Applying changes..." : _service.HasPending ? "Unapplied changes" : "No pending edits";
             if (_preview) _status.text = "Preview: " + _status.text;
@@ -157,7 +183,7 @@ namespace Geurts.GameForge.UserInterface
             if (_disposed) return;
             if (choice == FORGE_SETTINGS_CHOICE.RETRY) await _service.RetrySaveAsync();
             if (choice == FORGE_SETTINGS_CHOICE.REVIEW || request.Kind == FORGE_SETTINGS_REQUEST.CONFLICT) _service.DismissRequest(request.Id);
-            RefreshRows(); RefreshState();
+            RefreshRows(); RefreshStatus();
         }
         /// <summary>Routes closing this Settings popup through the pending-edit decision.</summary>
         private void RequestClose() => RequestExit(() => { if (!_navigator.IsDisposed && _navigator.CurrentId == _id) _navigator.Close(); });
