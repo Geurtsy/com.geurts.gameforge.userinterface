@@ -1,14 +1,14 @@
 # Geurts Game Forge User Interface Foundations
 
-**0.15.3** reads one Settings snapshot when building external-merge conflict rows and completes the core source documentation summaries. Earlier appearance measurements remain in the [0.15.2 evidence](Documentation~/History/AIUsabilityValidation-0.15.2.json).
+**0.15.4** reconnects the UI host and optional Settings screen through God registry events. The external-merge snapshot measurements remain in the [0.15.3 evidence](Documentation~/History/AIUsabilityValidation-0.15.3.json).
 
 **0.15.0:** Stacked editable keybinding conflicts and alternate binding rows. Five focused UI checks pass, with zero default-policy compiler diagnostics across the shared 80-assembly fixture. See [mapping behavior and setup](Documentation~/AutoSettingsMenu.md#help-key-mapping-and-conflict-popups).
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
+This release requires **God 0.49.0**. Optional peer integrations retain their existing boundaries.
 
-Version **0.15.3 preview**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.6.3f1**. Initial input scope is mouse and keyboard.
+Version **0.15.4 preview**. UI Toolkit menus, screen stacks, modal dialogs, focus, reusable controls and shared appearance for Unity **6000.6.3f1**. Initial input scope is mouse and keyboard.
 
 New menu hosts use Unity's **Panel Renderer**. For an existing host with Unity's UI Document migration warning, select its **User Interface Host** component and choose **Upgrade to Panel Renderer** in Edit Mode. Open prefab assets in Prefab Mode first. The explicit operation retains Menu/Theme references and the old component's panel, UXML, ordering, enabled state and world-space configuration; it supports Undo and does not save unrelated scene changes. Legacy hosts continue to work until upgraded. Nested document hierarchies, incompatible sorting values and scripts depending on the old component require manual integration first.
 
@@ -16,7 +16,7 @@ Use **UI Foundations > Add screens to a menu** to select a Menu asset, enter a s
 
 **Initial preview:** available from its own Git repository through the God catalogue. Physical input remains unverified. Visual checks are not performed or required. See the current [authoring acceptance record](Documentation~/AuthoringValidation.md) and historical [validation checkpoints](Documentation~/Validation.md) for completed checks and remaining gates.
 
-God **0.38.3** is the only required Geurts brick; its neutral contracts support optional Settings integration. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
+God **0.49.0** is the only required Geurts brick; its neutral contracts support optional Settings integration. Install separately licensed Odin Inspector and Quantum Console, God, then this package. Unity Input System **1.20.0** and uGUI **2.0.0** are required; uGUI supplies the native EventSystem bridge shared with Quantum Console. The menu UI uses UI Toolkit. Audio, Settings, Save and Load, Scene Loading and Diagnostics are optional and are not package dependencies. No Codex plugin or AI connection is required.
 
 ## Optional real Settings integration
 
@@ -80,9 +80,9 @@ See [integrated setup and current validation](Documentation~/IntegratedSetup.md)
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.3",
+  "packageVersion": "0.15.4",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.3",
+    "com.geurts.gameforge.god": "0.49.0",
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.uielements": "1.0.0"

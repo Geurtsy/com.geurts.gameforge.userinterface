@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,12 +11,118 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.UserInterface.Tests
 {
     /// <summary>Optional UI contract tests compile with God alone and never require the Settings implementation.</summary>
     public sealed class UiSettingsBindingTests
     {
+        /// <summary>Verifies host and optional Settings rebinding through God without a frame poll.</summary>
+        /// <returns>The isolated Play Mode lifecycle checks.</returns>
+        [UnityTest]
+        public IEnumerator SceneSettingsConnectionFollowsRegistryAndProviderEvents()
+        {
+            bool previousEnabled = EditorSettings.enterPlayModeOptionsEnabled;
+            var previousOptions = EditorSettings.enterPlayModeOptions;
+            EditorSettings.enterPlayModeOptionsEnabled = true;
+            EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+            try
+            {
+                yield return new EnterPlayMode(expectDomainReload: false);
+                BrickHost.Shutdown();
+                var panel = ScriptableObject.CreateInstance<PanelSettings>();
+                var theme = ScriptableObject.CreateInstance<UiTheme>();
+                var main = ScriptableObject.CreateInstance<ScreenAsset>();
+                var menu = ScriptableObject.CreateInstance<MenuAsset>();
+                var owner = new GameObject("CTRL_UiRegistryFixture");
+                owner.SetActive(false);
+                try
+                {
+                    main.ConfigureControls("main", null, null, "back", true,
+                        new[] { new UiControlBinding { ElementName = "back", Kind = UI_CONTROL_KIND.BUTTON, Caption = "Back", Action = UI_BUTTON_ACTION.BACK } });
+                    menu.Configure(theme, new[] { main }, "main");
+                    owner.AddComponent<PanelRenderer>().panelSettings = panel;
+                    var host = owner.AddComponent<UserInterfaceHost>();
+                    host.Configure(menu);
+                    var connection = owner.AddComponent<UiSettingsConnection>();
+                    owner.SetActive(true);
+                    yield return null;
+                    Assert.That(host.Navigator, Is.Null);
+
+                    BrickHost.Initialize();
+                    var registry = BrickHost.Current;
+                    var navigator = host.Navigator;
+                    Assert.That(navigator, Is.Not.Null, host.Status);
+                    Assert.That(navigator.CurrentId, Is.EqualTo("main"));
+                    connection.OpenSettings();
+                    Assert.That(navigator.CurrentId, Is.EqualTo("main"));
+
+                    var first = new SettingsPeer();
+                    registry.Register(first);
+                    connection.OpenSettings();
+                    Assert.That(navigator.CurrentId, Is.EqualTo(connection.ScreenId));
+                    first.Provider.Stage("game.test", ForgeSettingValue.Integer(2));
+                    navigator.Register(new ScreenDefinition("other-owner", () => new VisualElement()));
+                    navigator.OpenPopup("other-owner");
+                    registry.Unregister(first.Id);
+                    Assert.That(navigator.CurrentId, Is.EqualTo("other-owner"));
+                    Assert.That(navigator.Contains(connection.ScreenId), Is.False);
+                    Assert.That(first.Provider.HasPending, Is.True);
+                    Assert.That(first.Provider.Observers, Is.Zero);
+                    Assert.That(first.Provider.PresenterCount, Is.Zero);
+
+                    BrickHost.Shutdown();
+                    Assert.That(host.Navigator, Is.Null);
+                    Assert.That(navigator.IsDisposed, Is.True);
+                    BrickHost.Initialize();
+                    Assert.That(BrickHost.Current, Is.Not.SameAs(registry));
+                    Assert.That(host.Navigator, Is.Not.Null.And.Not.SameAs(navigator));
+                    Assert.That(host.Navigator.CurrentId, Is.EqualTo("main"));
+
+                    var replacement = new SettingsPeer();
+                    BrickHost.Current.Register(replacement);
+                    connection.OpenSettings();
+                    Assert.That(host.Navigator.CurrentId, Is.EqualTo(connection.ScreenId));
+                    Assert.That(replacement.Provider.PresenterCount, Is.EqualTo(1));
+                    connection.enabled = false;
+                    connection.OpenSettings();
+                    Assert.That(host.Navigator.CurrentId, Is.EqualTo("main"));
+                    Assert.That(replacement.Provider.PresenterCount, Is.Zero);
+
+                    host.enabled = false;
+                    BrickHost.Initialize();
+                    Assert.That(host.Navigator, Is.Null);
+                }
+                finally
+                {
+                    foreach (UnityEngine.Object value in new UnityEngine.Object[] { owner, menu, main, theme, panel })
+                        UnityEngine.Object.Destroy(value);
+                }
+                yield return new ExitPlayMode();
+            }
+            finally
+            {
+                EditorSettings.enterPlayModeOptions = previousOptions;
+                EditorSettings.enterPlayModeOptionsEnabled = previousEnabled;
+            }
+        }
+
+        /// <summary>Supplies a controllable optional capability through the actual registry fixture.</summary>
+        private sealed class SettingsPeer : IBrick
+        {
+            public string Id => "com.geurts.gameforge.ui.settings_fixture";
+            public string DisplayName => "UI Settings fixture";
+            public string Version => "1.0.0";
+            public string[] Dependencies => new[] { BrickHost.GodId };
+            internal Service Provider { get; } = new Service();
+            /// <summary>Registers the fixture Settings capability without starting project services.</summary>
+            /// <param name="context">The actual God registry's owner context.</param>
+            public void Start(BrickContext context) => context.Provide<IForgeSettingsService>(Provider);
+            /// <summary>Lets God withdraw the fixture Settings capability through its normal lifecycle.</summary>
+            public void Stop() { }
+        }
+
         /// <summary>Optional Settings withdrawal removes its hidden view without closing an unrelated popup or blocking reconnection.</summary>
         [Test] public void DisposingSettingsBeneathAnotherPopupPreservesTheOtherOwner()
         {

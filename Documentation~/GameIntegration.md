@@ -66,9 +66,9 @@ Run the installed `Unity.exe` with `-batchmode -nographics -disable-audio -proje
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.3",
+  "packageVersion": "0.15.4",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.3",
+    "com.geurts.gameforge.god": "0.49.0",
     "com.unity.inputsystem": "1.20.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.uielements": "1.0.0"
