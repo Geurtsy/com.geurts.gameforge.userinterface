@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.7
+
+- Reuse the current Settings snapshot when creating or recycling generated rows. Keep visible controls and newly bound rows synchronized with the shared draft.
+- Route integration checks to the Commandments proportionate-testing policy.
+
 ## 0.15.6
 
 - Carry native scrollbar context through the sprite skin refresh and skip opted-out subtrees. Keep live state and owned-style restoration.

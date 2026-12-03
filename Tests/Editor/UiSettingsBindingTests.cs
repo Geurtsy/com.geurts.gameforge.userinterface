@@ -163,7 +163,7 @@ namespace Geurts.GameForge.UserInterface.Tests
             }
             Assert.That(service.Observers, Is.Zero);
         }
-        /// <summary>Refreshes 32 generated bindings from one snapshot and retains each row control through staging and cancellation.</summary>
+        /// <summary>Materializes 32 generated rows without extra snapshots and retains current draft state when a row recycles.</summary>
         [Test]
         public void GeneratedRowsShareOneSnapshotPerNotification()
         {
@@ -179,19 +179,28 @@ namespace Geurts.GameForge.UserInterface.Tests
                 try
                 {
                     // Materialize rows through the same callbacks the native ListView uses while scrolling.
+                    int before = service.SnapshotReads;
                     for (int index = 0; index < containers.Length; index++)
                     {
                         containers[index] = list.makeItem();
                         list.bindItem(containers[index], index);
                     }
+                    Assert.That(service.SnapshotReads - before, Is.Zero, "Rows use the snapshot already read by the screen.");
                     var control = containers[0].Q<IntegerField>("value");
                     Assert.That(control.value, Is.EqualTo(1));
-                    int before = service.SnapshotReads;
+                    before = service.SnapshotReads;
                     service.Stage("game.test", ForgeSettingValue.Integer(5));
                     Assert.That(service.SnapshotReads - before, Is.EqualTo(1));
                     Assert.That(containers[0].Q<IntegerField>("value"), Is.SameAs(control));
                     Assert.That(control.value, Is.EqualTo(5));
                     Assert.That(containers[31].Q<IntegerField>("value").value, Is.EqualTo(1));
+                    before = service.SnapshotReads;
+                    list.bindItem(containers[0], 31);
+                    Assert.That(containers[0].Q<IntegerField>("value").value, Is.EqualTo(1));
+                    list.bindItem(containers[0], 0);
+                    control = containers[0].Q<IntegerField>("value");
+                    Assert.That(control.value, Is.EqualTo(5));
+                    Assert.That(service.SnapshotReads - before, Is.Zero, "Recycled rows use the current draft from the screen.");
                     before = service.SnapshotReads;
                     service.Cancel();
                     Assert.That(service.SnapshotReads - before, Is.EqualTo(1));
