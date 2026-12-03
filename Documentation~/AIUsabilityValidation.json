@@ -8,6 +8,13 @@
   "publicationReady": true,
   "testedPackageSources": [
     {
+      "packageId": "com.geurts.gameforge.userinterface",
+      "source": "git",
+      "version": "0.15.4",
+      "commit": "8b09124e4687ae4bd5fe929af115ea8810087328",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#8b09124e4687ae4bd5fe929af115ea8810087328"
+    },
+    {
       "packageId": "com.geurts.gameforge.compatibility",
       "source": "git",
       "version": "0.6.3",
@@ -27,13 +34,6 @@
       "version": "0.8.9",
       "commit": "52ab43ae347b3b78e7f8a50af67648c23302b0c4",
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#52ab43ae347b3b78e7f8a50af67648c23302b0c4"
-    },
-    {
-      "packageId": "com.geurts.gameforge.userinterface",
-      "source": "git",
-      "version": "0.15.4",
-      "commit": "8b09124e4687ae4bd5fe929af115ea8810087328",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#8b09124e4687ae4bd5fe929af115ea8810087328"
     }
   ],
   "localDependencyProfile": {
