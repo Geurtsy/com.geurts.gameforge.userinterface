@@ -215,8 +215,9 @@ namespace Geurts.GameForge.UserInterface
                     // Closed-view release runs inside navigation. Retire its definition on the next safe draft event.
                     foreach (string identity in _registered.Where(identity => !_navigator.Contains(identity)).ToArray())
                     { _navigator.Unregister(identity); _registered.Remove(identity); }
-                    var states = _service.Snapshot().ToDictionary(state => state.Definition.Id, StringComparer.Ordinal);
-                    var conflicts = _service.Validate().Where(conflict => conflict.Settings.Count > 0
+                    var validation = _service.Validate();
+                    var states = validation.Count > 0 ? _service.Snapshot().ToDictionary(state => state.Definition.Id, StringComparer.Ordinal) : null;
+                    var conflicts = states == null ? Array.Empty<ForgeSettingsConflict>() : validation.Where(conflict => conflict.Settings.Count > 0
                         && conflict.Settings.All(identity => states.TryGetValue(identity, out var state) && state.Available
                             && (state.Definition.Default.Codec == "InputBinding" || state.Definition.Default.Codec == "InputBindingList"))).ToArray();
                     var current = new HashSet<string>(conflicts.Select(Key), StringComparer.Ordinal);

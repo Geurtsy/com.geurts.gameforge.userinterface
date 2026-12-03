@@ -1,6 +1,6 @@
 # Geurts Game Forge User Interface Foundations
 
-**0.15.5** refreshes the open Auto Settings Menu and its bound rows from a single current Settings snapshot per change notification. The external-merge snapshot measurements remain in the [0.15.3 evidence](Documentation~/History/AIUsabilityValidation-0.15.3.json).
+**0.15.5** refreshes the open Auto Settings Menu and its bound rows from a single current Settings snapshot when row definitions are unchanged. The external-merge snapshot measurements remain in the [0.15.3 evidence](Documentation~/History/AIUsabilityValidation-0.15.3.json).
 
 **0.15.0:** Stacked editable keybinding conflicts and alternate binding rows. Five focused UI checks pass, with zero default-policy compiler diagnostics across the shared 80-assembly fixture. See [mapping behavior and setup](Documentation~/AutoSettingsMenu.md#help-key-mapping-and-conflict-popups).
 

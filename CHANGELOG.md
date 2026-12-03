@@ -2,7 +2,7 @@
 
 ## 0.15.5
 
-- Share a single Settings snapshot across generated menu rows on a Settings notification. Retain focused controls, input capture and standalone bindings.
+- Share a single Settings snapshot across existing generated menu rows on routine Settings notifications. Skip the conflict presenter's snapshot when validation finds no conflicts. Retain focused controls, input capture and standalone bindings.
 
 ## 0.15.4
 
