@@ -34,11 +34,12 @@ namespace Geurts.GameForge.UserInterface
         public UiSettingsBinding(IForgeSettingsService service, string settingId)
             : this(service, settingId, true, null) { }
 
-        /// <summary>Creates a generated row from its screen's current snapshot and leaves notifications to the screen.</summary>
+        /// <summary>Creates a row from a supplied snapshot, with optional standalone notifications.</summary>
         /// <param name="service">Settings service used for explicit row actions.</param>
-        /// <param name="state">Current state of the row's setting from the screen snapshot.</param>
-        internal UiSettingsBinding(IForgeSettingsService service, ForgeSettingState state)
-            : this(service, state.Definition.Id, false, state) { }
+        /// <param name="state">Current state of the row's setting from the owning view's snapshot.</param>
+        /// <param name="observeChanges">Whether this row receives change notifications directly.</param>
+        internal UiSettingsBinding(IForgeSettingsService service, ForgeSettingState state, bool observeChanges = false)
+            : this(service, state.Definition.Id, observeChanges, state) { }
 
         /// <summary>Builds a row from a supplied state or by looking up its standalone setting identity.</summary>
         /// <param name="service">Settings service used for reads and explicit row actions.</param>

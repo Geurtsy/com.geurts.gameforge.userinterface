@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.10
+
+- Connect manually placed Settings controls from God and Settings notifications. Reuse the first snapshot when creating the control.
+
 ## 0.15.9
 
 - Retain the Auto Settings Menu category and row order when values change. Rebuild when catalogue visibility, definitions, or filters change.

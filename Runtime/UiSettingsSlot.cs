@@ -12,8 +12,8 @@ namespace Geurts.GameForge.UserInterface
         private readonly VisualElement _container;
         private readonly string _id;
         private readonly Label _message = new Label("Settings provider unavailable.");
-        private readonly IVisualElementScheduledItem _poll;
         private BrickRegistry _registry;
+        private Action _unsubscribeCapabilities;
         private IForgeSettingsService _service;
         private UiSettingsBinding _binding;
         private bool _disposed;
@@ -24,16 +24,20 @@ namespace Geurts.GameForge.UserInterface
         {
             _container = container ?? throw new ArgumentNullException(nameof(container)); _id = settingId;
             _message.style.whiteSpace = WhiteSpace.Normal; container.Add(_message);
-            _poll = container.schedule.Execute(Connect).Every(500); Connect();
+            BrickHost.CurrentChanged += Connect;
+            try { Connect(); }
+            catch { Dispose(); throw; }
         }
         /// <summary>Follows the current registry and rebinds this slot when its provider changes.</summary>
         private void Connect()
         {
             if (_disposed) return;
-            if (!ReferenceEquals(_registry, BrickHost.Current))
+            var current = BrickHost.Current;
+            if (!ReferenceEquals(_registry, current))
             {
-                if (_registry != null) _registry.Changed -= Connect;
-                _registry = BrickHost.Current; if (_registry != null) _registry.Changed += Connect;
+                _unsubscribeCapabilities?.Invoke();
+                _registry = current;
+                _unsubscribeCapabilities = _registry?.Subscribe<CapabilityChanged>(OnCapabilityChanged);
             }
             IForgeSettingsService service = null; _registry?.TryGet(out service);
             if (!ReferenceEquals(service, _service))
@@ -44,22 +48,33 @@ namespace Geurts.GameForge.UserInterface
             }
             Refresh();
         }
+
+        /// <summary>Reconnects only when the optional Settings service is published or withdrawn.</summary>
+        /// <param name="change">The registry notification identifying the changed capability.</param>
+        private void OnCapabilityChanged(CapabilityChanged change)
+        {
+            if (change.Contract == typeof(IForgeSettingsService)) Connect();
+        }
+
         /// <summary>Creates this slot's row when the selected definition becomes available.</summary>
         private void Refresh()
         {
             if (_disposed) return;
             if (_service == null) { _message.text = "Settings provider unavailable. Enable Settings to use " + _id + "."; return; }
             if (_binding != null) return;
-            if (!_service.Snapshot().Any(state => state.Definition.Id == _id)) { _message.text = "Definition unavailable: " + _id; return; }
-            _binding = new UiSettingsBinding(_service, _id); _container.Add(_binding.Root); _message.style.display = DisplayStyle.None;
+            var state = _service.Snapshot().FirstOrDefault(candidate => candidate.Definition.Id == _id);
+            if (state == null) { _message.text = "Definition unavailable: " + _id; return; }
+            _binding = new UiSettingsBinding(_service, state, observeChanges: true);
+            _container.Add(_binding.Root); _message.style.display = DisplayStyle.None;
         }
         /// <summary>Releases only this slot's bound control and restores its availability message.</summary>
         private void ReleaseBinding() { if (_binding != null) { _binding.Root.RemoveFromHierarchy(); _binding.Dispose(); _binding = null; } _message.style.display = DisplayStyle.Flex; }
         /// <summary>Releases this view's callbacks and owned row without clearing shared staged values.</summary>
         public void Dispose()
         {
-            if (_disposed) return; _disposed = true; _poll.Pause();
-            if (_registry != null) _registry.Changed -= Connect;
+            if (_disposed) return; _disposed = true;
+            BrickHost.CurrentChanged -= Connect;
+            _unsubscribeCapabilities?.Invoke(); _unsubscribeCapabilities = null;
             if (_service != null) _service.Changed -= Refresh;
             ReleaseBinding(); _message.RemoveFromHierarchy(); _service = null; _registry = null;
         }
