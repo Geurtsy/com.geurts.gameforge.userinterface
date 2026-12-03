@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.5",
+  "packageVersion": "0.15.6",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -146,7 +146,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git Settings refresh with 32 generated rows, standalone binding and provider lifecycle, native panel navigation, and default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact Git sprite refresh performance, nested scrollbar and opt-out restoration, native panel events and scheduled refresh, and default compiler diagnostics.",
     "unverified": [
       "Windows player, physical input and consumer adoption were outside this Editor scope."
     ]

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.6
+
+- Carry native scrollbar context through the sprite skin refresh and skip opted-out subtrees. Keep live state and owned-style restoration.
+
 ## 0.15.5
 
 - Share a single Settings snapshot across existing generated menu rows on routine Settings notifications. Skip the conflict presenter's snapshot when validation finds no conflicts. Retain focused controls, input capture and standalone bindings.

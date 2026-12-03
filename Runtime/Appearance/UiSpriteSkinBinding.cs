@@ -41,12 +41,13 @@ namespace Geurts.GameForge.UserInterface
         {
             if (_disposed) return;
             var skin = _skin();
-            if ((skin == null || !skin.HasArtwork) && _originals.Count == 0)
+            bool hasArtwork = skin?.HasArtwork ?? false;
+            if (!hasArtwork && _originals.Count == 0)
             { _refresh?.Pause(); _refresh = null; return; }
             _visited.Clear();
-            if (skin != null && skin.HasArtwork)
+            if (hasArtwork)
             {
-                Visit(_root, skin);
+                Visit(_root, skin, null);
                 // UI Toolkit exposes no enabled-state/hierarchy notification for arbitrary descendants.
                 // A panel-owned 100ms refresh covers SetEnabled and added controls without per-frame work.
                 if (_refresh == null) _refresh = _root.schedule.Execute(Apply).Every(100);
@@ -59,13 +60,13 @@ namespace Geurts.GameForge.UserInterface
         }
 
         /// <summary>Applies only assigned roles, retaining original inline values for eventual restoration.</summary>
-        private void Visit(VisualElement element, UiSpriteSkin skin)
+        private void Visit(VisualElement element, UiSpriteSkin skin, Scroller scroller)
         {
-            var states = FindStates(element, skin, out var interaction);
-            bool pressed = Contains(interaction, _pressed);
-            bool hovered = Contains(interaction, _hovered);
-            bool focused = Contains(interaction, element.panel?.focusController?.focusedElement as VisualElement);
-            var sprite = states?.Resolve(interaction.enabledInHierarchy, pressed, hovered, focused);
+            if (element.ClassListContains("ggf-no-skin")) return;
+            scroller = element as Scroller ?? scroller;
+            var states = FindStates(element, skin, scroller, out var interaction);
+            var sprite = states?.Resolve(interaction.enabledInHierarchy, Contains(interaction, _pressed),
+                Contains(interaction, _hovered), Contains(interaction, element.panel?.focusController?.focusedElement as VisualElement));
             if (sprite)
             {
                 _visited.Add(element);
@@ -80,20 +81,14 @@ namespace Geurts.GameForge.UserInterface
                 element.style.unitySliceTop = Mathf.RoundToInt(border.w);
                 element.style.unitySliceScale = 1;
             }
-            for (int index = 0; index < element.hierarchy.childCount; index++) Visit(element.hierarchy[index], skin);
+            for (int index = 0; index < element.hierarchy.childCount; index++)
+                Visit(element.hierarchy[index], skin, scroller);
         }
 
-        /// <summary>Maps native scrollbar parts before generic buttons; custom layouts may opt out per subtree.</summary>
-        private UiSpriteStates FindStates(VisualElement element, UiSpriteSkin skin, out VisualElement interaction)
+        /// <summary>Maps native parts against their nearest scrollbar before considering generic roles.</summary>
+        private static UiSpriteStates FindStates(VisualElement element, UiSpriteSkin skin, Scroller scroller, out VisualElement interaction)
         {
             interaction = element;
-            Scroller scroller = null;
-            for (var ancestor = element; ancestor != null; ancestor = ancestor.parent)
-            {
-                if (ancestor.ClassListContains("ggf-no-skin")) return null;
-                if (scroller == null && ancestor is Scroller found) scroller = found;
-                if (ancestor == _root) break;
-            }
             if (scroller != null)
             {
                 var scrollbar = scroller.direction == SliderDirection.Horizontal ? skin.HorizontalScrollbar : skin.VerticalScrollbar;
