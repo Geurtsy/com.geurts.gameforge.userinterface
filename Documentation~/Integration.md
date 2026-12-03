@@ -1,4 +1,4 @@
-# Integration and Codex workflow — 0.15.6
+# Integration and Codex workflow — 0.15.7
 ## Ownership
 The Settings presenter supports stacked editable binding-conflict dialogs and InputBindingList rows from Settings 0.9.0. Setup, current/selected labels, cancellation and ownership are documented in [Auto Settings Menu](AutoSettingsMenu.md#help-key-mapping-and-conflict-popups).
 
@@ -85,13 +85,13 @@ Read this README and the project's current validated Geurts documentation first.
 
 For Editor automation, use Unity APIs or SerializedObject to author assets. `ApplyModifiedProperties` marks serialized changes; for direct method/property mutation, use `Undo.RecordObject`, `EditorUtility.SetDirty`, then `UiAuthoringPersistence.MarkChanged` if immediate automatic source-save status is needed. Do not edit Unity YAML or call global `AssetDatabase.SaveAssets` to force this package's persistence. Runtime player preference APIs do not require Editor code.
 
-Before installing into a live project, validate in a separate God+UI fixture with licensed dependencies supplied locally. Run the EditMode/PlayMode suites using the namespace filter `Geurts.GameForge.UserInterface`. Reproduce native runtime input, restart and stripping gates as described in [Validation](Validation.md). Keep generated validation tools, screenshots and licensed assets out of the distributable package.
+For a changed integration, use a separate God+UI fixture with licensed dependencies supplied locally. Apply the active Commandments [Automation Technique](https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/main/GeurtsTechniques/GeurtsGameForgeAutomationTechnique.md#proportionate-testing) to select the smallest check that covers the affected behavior and any required compile or delivery gate. Keep generated validation tools and licensed assets out of the distributable package.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.6",
+  "packageVersion": "0.15.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.49.0",
     "com.unity.inputsystem": "1.20.0",

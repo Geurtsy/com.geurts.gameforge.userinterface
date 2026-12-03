@@ -1,4 +1,4 @@
-# Auto Settings Menu — UI Foundations 0.15.6
+# Auto Settings Menu — UI Foundations 0.15.7
 ## Help: key mapping and conflict popups
 
 With Settings 0.9.0 or newer, the selected gameplay actions expose their original binding fields plus **Action / Additional bindings**. Add Binding captures another independent control; each alternate has Remove Binding. Inventory may use I, Tab, Q and 1 together. There is no preset slot count, subject to the Settings storage bounds. Original binding fields offer Change Binding and Remove Binding. Escape cancels capture.
@@ -29,7 +29,7 @@ External file review uses one current Settings snapshot when conflicts require r
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.6",
+  "packageVersion": "0.15.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.49.0",
     "com.unity.inputsystem": "1.20.0",

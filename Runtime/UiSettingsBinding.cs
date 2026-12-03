@@ -32,18 +32,26 @@ namespace Geurts.GameForge.UserInterface
         /// <param name="service">Optional shared Settings service.</param>
         /// <param name="settingId">Stable identity of the setting to bind or edit.</param>
         public UiSettingsBinding(IForgeSettingsService service, string settingId)
-            : this(service, settingId, true) { }
+            : this(service, settingId, true, null) { }
 
-        /// <summary>Allows an owning screen to supply updates from its shared snapshot.</summary>
-        /// <param name="service">Settings service used for initial reads and explicit row actions.</param>
+        /// <summary>Creates a generated row from its screen's current snapshot and leaves notifications to the screen.</summary>
+        /// <param name="service">Settings service used for explicit row actions.</param>
+        /// <param name="state">Current state of the row's setting from the screen snapshot.</param>
+        internal UiSettingsBinding(IForgeSettingsService service, ForgeSettingState state)
+            : this(service, state.Definition.Id, false, state) { }
+
+        /// <summary>Builds a row from a supplied state or by looking up its standalone setting identity.</summary>
+        /// <param name="service">Settings service used for reads and explicit row actions.</param>
         /// <param name="settingId">Stable definition identity.</param>
-        /// <param name="observeChanges">Whether the row also subscribes directly to Settings changes.</param>
-        internal UiSettingsBinding(IForgeSettingsService service, string settingId, bool observeChanges)
+        /// <param name="observeChanges">Whether the row subscribes directly to Settings changes.</param>
+        /// <param name="initialState">Current state supplied by a screen, or null for a standalone row.</param>
+        private UiSettingsBinding(IForgeSettingsService service, string settingId, bool observeChanges, ForgeSettingState initialState)
         {
             _service = service ?? throw new ArgumentNullException(nameof(service));
             _id = settingId;
             _observeChanges = observeChanges;
-            var state = Read() ?? throw new ArgumentException("Unknown setting: " + settingId); var definition = state.Definition;
+            var state = initialState ?? Read() ?? throw new ArgumentException("Unknown setting: " + settingId);
+            var definition = state.Definition;
             _supported = definition.Default.Type != FORGE_SETTING_TYPE.STRUCTURED;
             Root = new VisualElement { name = "setting-" + settingId }; Root.AddToClassList("geurts-settings-row");
             Root.Add(new Label(definition.Label) { tooltip = definition.Description });

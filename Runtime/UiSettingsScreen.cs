@@ -70,7 +70,7 @@ namespace Geurts.GameForge.UserInterface
             _list = new ListView { itemsSource = _rows, virtualizationMethod = CollectionVirtualizationMethod.DynamicHeight, selectionType = SelectionType.None };
             _list.style.flexGrow = 1; _list.style.minHeight = 200;
             _list.makeItem = () => new VisualElement();
-            _list.bindItem = (container, index) => { Unbind(container); var binding = new UiSettingsBinding(_service, _rows[index].Definition.Id, observeChanges: false); _visible.Add(binding); container.userData = binding; container.Add(binding.Root); UiSettingsPresentation.Decorate(binding.Root); _appearance?.Apply(binding.Root); };
+            _list.bindItem = (container, index) => { Unbind(container); var binding = new UiSettingsBinding(_service, _rows[index]); _visible.Add(binding); container.userData = binding; container.Add(binding.Root); UiSettingsPresentation.Decorate(binding.Root); _appearance?.Apply(binding.Root); };
             _list.unbindItem = (container, _) => Unbind(container);
             _root.Add(_list);
             _empty = new Label("This catalogue has no visible settings. Add definitions, enable Show in Auto Settings Menu and check provider availability."); _empty.style.whiteSpace = WhiteSpace.Normal; _root.Add(_empty);
@@ -109,6 +109,8 @@ namespace Geurts.GameForge.UserInterface
             // Ordinary edits must not destroy the focused field or cancel an in-progress binding capture.
             if (!force && _rows.Select(row => row.Definition).SequenceEqual(next.Select(row => row.Definition)))
             {
+                // Keep the states current for controls materialized by later scrolling.
+                for (int index = 0; index < next.Count; index++) _rows[index] = next[index];
                 RefreshVisible(snapshot);
                 return;
             }
