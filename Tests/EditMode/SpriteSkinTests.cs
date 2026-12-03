@@ -90,6 +90,35 @@ namespace Geurts.GameForge.UserInterface.Tests
             }
         }
 
+        /// <summary>Uses the nearest scrollbar and restores nested styles when their subtree opts out.</summary>
+        [Test]
+        public void NestedScrollbarRestoresArtworkWhenItsAncestorOptsOut()
+        {
+            var outer = new ScrollView(ScrollViewMode.Vertical);
+            var inner = new ScrollView(ScrollViewMode.Horizontal);
+            var container = new VisualElement();
+            outer.verticalScroller.hierarchy.Add(container);
+            container.Add(inner);
+            _theme.ConfigureSpriteSkin(new UiSpriteSkin(new UiSpriteStates(_disabled),
+                horizontalScrollbar: new UiScrollbarSprites(new UiSpriteStates(_normal), null),
+                verticalScrollbar: new UiScrollbarSprites(new UiSpriteStates(_pressed), null)));
+            var outerTrack = outer.verticalScroller.slider.Q(className: "unity-base-slider__tracker");
+            var innerTrack = inner.horizontalScroller.slider.Q(className: "unity-base-slider__tracker");
+
+            using (_appearance.Attach(outer))
+            {
+                Assert.That(outerTrack.style.backgroundImage.value.sprite, Is.SameAs(_pressed));
+                Assert.That(innerTrack.style.backgroundImage.value.sprite, Is.SameAs(_normal));
+                container.AddToClassList("ggf-no-skin");
+                _appearance.Apply(outer);
+                Assert.That(innerTrack.style.backgroundImage.keyword, Is.EqualTo(StyleKeyword.Null));
+                Assert.That(outerTrack.style.backgroundImage.value.sprite, Is.SameAs(_pressed));
+                container.RemoveFromClassList("ggf-no-skin");
+                _appearance.Apply(outer);
+                Assert.That(innerTrack.style.backgroundImage.value.sprite, Is.SameAs(_normal));
+            }
+        }
+
         /// <summary>Verifies shared-theme changes, opt-out, dynamic descendants and colour preservation after disposal.</summary>
         [Test]
         public void SharedMenusAndDynamicControlsPreserveOptOutAndReleaseOwnership()
