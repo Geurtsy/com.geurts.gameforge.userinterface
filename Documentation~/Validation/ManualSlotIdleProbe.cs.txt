@@ -1,0 +1,93 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using Geurts.GameForge.God;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.UserInterface.Tests
+{
+    /// <summary>Counts idle Settings snapshot reads while manual slots wait on an attached runtime panel.</summary>
+    public sealed class ManualSlotIdleProbe
+    {
+        private const int SlotCount = 32;
+        private const double SampleSeconds = 1.25;
+
+        /// <summary>Measures idle work after the existing provider is connected but before a slot's definition exists.</summary>
+        /// <returns>The batch Play Mode observation using the real Unity panel scheduler.</returns>
+        [UnityTest]
+        public IEnumerator MeasureManualSlotIdleReads()
+        {
+            Assert.That(Application.isBatchMode && File.Exists(".geurts-ui-registry-fixture"), Is.True);
+            bool previousEnabled = EditorSettings.enterPlayModeOptionsEnabled;
+            var previousOptions = EditorSettings.enterPlayModeOptions;
+            EditorSettings.enterPlayModeOptionsEnabled = true;
+            EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+            try
+            {
+                yield return new EnterPlayMode(expectDomainReload: false);
+                var panel = ScriptableObject.CreateInstance<PanelSettings>();
+                var owner = new GameObject("CTRL_ManualSettingsIdleFixture");
+                var slots = new List<UiSettingsSlot>();
+                IBrick peer = null;
+                try
+                {
+                    var document = owner.AddComponent<UIDocument>();
+                    document.panelSettings = panel;
+                    yield return null;
+                    var root = document.rootVisualElement;
+                    Assert.That(root?.panel, Is.Not.Null);
+                    root.style.width = 480;
+                    root.style.height = 840;
+                    var peerType = Type.GetType(
+                        "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests+SettingsPeer, Assembly-CSharp-Editor", true);
+                    peer = (IBrick)Activator.CreateInstance(peerType, nonPublic: true);
+                    Assert.That(BrickHost.Current.Register(peer), Is.True);
+                    var provider = peerType.GetProperty("Provider", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(peer);
+                    var reads = provider.GetType().GetField("SnapshotReads", BindingFlags.Instance | BindingFlags.NonPublic);
+                    for (int index = 0; index < SlotCount; index++)
+                    {
+                        var container = new VisualElement();
+                        container.style.width = 240;
+                        container.style.height = 20;
+                        root.Add(container);
+                        slots.Add(new UiSettingsSlot(container, "game.unavailable"));
+                        Assert.That(container.Q<Label>().text, Does.Contain("Definition unavailable"));
+                    }
+
+                    // Warm the panel once before measuring the real scheduler on a quiet open screen.
+                    double settle = Time.realtimeSinceStartupAsDouble + 0.6;
+                    while (Time.realtimeSinceStartupAsDouble < settle) yield return null;
+                    int before = (int)reads.GetValue(provider);
+                    Assert.That(before, Is.GreaterThanOrEqualTo(SlotCount));
+                    double start = Time.realtimeSinceStartupAsDouble;
+                    while (Time.realtimeSinceStartupAsDouble - start < SampleSeconds) yield return null;
+                    int readsDuringSample = (int)reads.GetValue(provider) - before;
+                    double elapsed = Time.realtimeSinceStartupAsDouble - start;
+                    Console.WriteLine(FormattableString.Invariant($"forge-manual-settings-idle,{SlotCount},{elapsed:F4},{readsDuringSample}"));
+                    Assert.That(root.Query<IntegerField>().Build().ToList(), Is.Empty);
+                }
+                finally
+                {
+                    foreach (var slot in slots) slot.Dispose();
+                    if (peer != null) BrickHost.Current?.Unregister(peer.Id);
+                    Object.Destroy(owner);
+                    Object.Destroy(panel);
+                }
+                yield return new ExitPlayMode();
+            }
+            finally
+            {
+                EditorSettings.enterPlayModeOptions = previousOptions;
+                EditorSettings.enterPlayModeOptionsEnabled = previousEnabled;
+            }
+        }
+    }
+}

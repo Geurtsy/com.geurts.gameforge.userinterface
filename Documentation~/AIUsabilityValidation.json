@@ -1,18 +1,18 @@
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.9",
-  "testedSourceCommit": "7b8361609b0e94e7b4b0f31e83642413efc54322",
+  "packageVersion": "0.15.10",
+  "testedSourceCommit": "37de54038cb67da52d2f09288fde0bc4e2234420",
   "unityVersion": "6000.6.10f1",
-  "commandmentsVersion": "0.81.141",
-  "commandmentsCommit": "8ad9c3f36829910600251772451759db0ec263d2",
+  "commandmentsVersion": "0.81.152",
+  "commandmentsCommit": "f45e809f24224b7b259bdc9bfd26a38f826eb81e",
   "publicationReady": true,
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.userinterface",
       "source": "git",
-      "version": "0.15.9",
-      "commit": "7b8361609b0e94e7b4b0f31e83642413efc54322",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#7b8361609b0e94e7b4b0f31e83642413efc54322"
+      "version": "0.15.10",
+      "commit": "37de54038cb67da52d2f09288fde0bc4e2234420",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#37de54038cb67da52d2f09288fde0bc4e2234420"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -24,9 +24,9 @@
     {
       "packageId": "com.geurts.gameforge.god",
       "source": "git",
-      "version": "0.50.2",
-      "commit": "b8cc552833eb930524597c73eaef25c050c409e8",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b8cc552833eb930524597c73eaef25c050c409e8"
+      "version": "0.50.4",
+      "commit": "5c43ee19291ebd958ed52d3a3ea87e9508bb7f20",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#5c43ee19291ebd958ed52d3a3ea87e9508bb7f20"
     },
     {
       "packageId": "com.geurts.gameforge.objectpooling",
@@ -42,16 +42,17 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 6,
+  "passed": 7,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisposingSettingsBeneathAnotherPopupPreservesTheOtherOwner",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.GeneratedRowsShareOneSnapshotPerNotification",
-    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.GeneratedSearchUsesReplacementDefinitionText",
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.ManualSlotFollowsRegistryAndLateDefinitionEvents",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.OpenScreenTracksProviderMembershipWithoutReopening",
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.SceneSettingsConnectionFollowsRegistryAndProviderEvents",
     "Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews",
-    "Geurts.GameForge.UserInterface.Tests.SettingsRowRefreshProbe.MeasureValueOnlyNotifications"
+    "Geurts.GameForge.UserInterface.Tests.ManualSlotIdleProbe.MeasureManualSlotIdleReads"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -68,7 +69,7 @@
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "7b8361609b0e94e7b4b0f31e83642413efc54322",
+    "testedSourceCommit": "37de54038cb67da52d2f09288fde0bc4e2234420",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "assemblies": [
@@ -150,7 +151,7 @@
         "sourceCount": 37,
         "ownerSources": [
           "Runtime/UiSettingsBinding.cs",
-          "Runtime/UiSettingsScreen.cs"
+          "Runtime/UiSettingsSlot.cs"
         ]
       },
       {
@@ -322,156 +323,24 @@
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "settingsNotificationPerformance": {
-    "baselineCommit": "b724f664240012a3c6cffb83119065d5582c582f",
-    "candidateCommit": "7b8361609b0e94e7b4b0f31e83642413efc54322",
-    "fixtureDefinitions": 128,
-    "materializedRows": 32,
-    "notificationsPerSample": 24,
-    "warmSamples": 7,
-    "baselineMedianAllocationEvents": 7464,
-    "candidateMedianAllocationEvents": 5760,
-    "baselineSamples": [
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 0,
-        "allocationEvents": 7464,
-        "elapsedTicks": 120046,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 1,
-        "allocationEvents": 7464,
-        "elapsedTicks": 104479,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 2,
-        "allocationEvents": 7464,
-        "elapsedTicks": 122307,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 3,
-        "allocationEvents": 7464,
-        "elapsedTicks": 116596,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 4,
-        "allocationEvents": 7464,
-        "elapsedTicks": 163601,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 5,
-        "allocationEvents": 7464,
-        "elapsedTicks": 161809,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 6,
-        "allocationEvents": 7464,
-        "elapsedTicks": 118648,
-        "ticksPerSecond": 10000000
-      }
-    ],
-    "candidateSamples": [
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 0,
-        "allocationEvents": 5760,
-        "elapsedTicks": 41829,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 1,
-        "allocationEvents": 5760,
-        "elapsedTicks": 41903,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 2,
-        "allocationEvents": 5760,
-        "elapsedTicks": 84519,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 3,
-        "allocationEvents": 5760,
-        "elapsedTicks": 71985,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 4,
-        "allocationEvents": 5760,
-        "elapsedTicks": 61973,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 5,
-        "allocationEvents": 5760,
-        "elapsedTicks": 42325,
-        "ticksPerSecond": 10000000
-      },
-      {
-        "definitions": 128,
-        "materializedRows": 32,
-        "notifications": 24,
-        "sample": 6,
-        "allocationEvents": 5760,
-        "elapsedTicks": 71398,
-        "ticksPerSecond": 10000000
-      }
-    ],
-    "checks": [
-      "One Settings snapshot per notification",
-      "Existing control identity and value",
-      "Recycled current draft",
-      "Availability-driven category removal and restoration",
-      "Replacement definition at the same setting ID"
-    ],
-    "scope": "Matched detached Unity UI Toolkit fixtures exercise the real Settings Changed subscription and generated ListView row callbacks. Each sample alternates valid draft values with an unchanged catalogue.",
-    "measurementBasis": "Calibrated current-thread GC.Alloc event counts, with elapsed ticks retained."
+  "manualSlotIdleReads": {
+    "baselineCommit": "4403e2c3ff96eeed3f006aa132e8df5ac3de50fb",
+    "candidateCommit": "37de54038cb67da52d2f09288fde0bc4e2234420",
+    "scope": "Attached runtime UI Toolkit panel, Settings provider available, 32 manual slots awaiting a definition, and no user input or provider changes during the timed interval.",
+    "baseline": {
+      "slots": 32,
+      "elapsedSeconds": 1.2501,
+      "snapshotReads": 64
+    },
+    "candidate": {
+      "slots": 32,
+      "elapsedSeconds": 1.2503,
+      "snapshotReads": 0
+    },
+    "probeSource": "Documentation~/Validation/ManualSlotIdleProbe.cs.txt"
   },
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.15.9.json",
   "unverified": [
-    "The benchmark covers draft notifications in an isolated Editor fixture. Rendering, device input and live package adoption are separate."
+    "The isolated Editor Play Mode fixture covers God registry and Settings notifications, attached panel scheduling and preserved draft state. Rendering, physical devices, standalone builds and live adoption need their own evidence."
   ]
 }
