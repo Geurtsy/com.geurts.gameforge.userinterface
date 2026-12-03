@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.9
+
+- Retain the Auto Settings Menu category and row order when values change. Rebuild when catalogue visibility, definitions, or filters change.
+
 ## 0.15.8
 
 - Reuse searchable text across filters in the Auto Settings Menu.

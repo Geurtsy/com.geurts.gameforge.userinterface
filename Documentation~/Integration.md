@@ -1,4 +1,4 @@
-# Integration and Codex workflow — 0.15.8
+# Integration and Codex workflow — 0.15.9
 ## Ownership
 The Settings presenter supports stacked editable binding-conflict dialogs and InputBindingList rows from Settings 0.9.0. Setup, current/selected labels, cancellation and ownership are documented in [Auto Settings Menu](AutoSettingsMenu.md#help-key-mapping-and-conflict-popups).
 
@@ -91,7 +91,7 @@ For a changed integration, use a separate God+UI fixture with licensed dependenc
 ```json
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.8",
+  "packageVersion": "0.15.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.49.0",
     "com.unity.inputsystem": "1.20.0",
