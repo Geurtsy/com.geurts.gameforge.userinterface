@@ -49,11 +49,12 @@ namespace Geurts.GameForge.UserInterface
         /// <param name="menu">Caller-supplied MenuAsset input selecting the menu for this operation.</param>
         public void Configure(MenuAsset menu) { _menu = menu; if (Application.isPlaying && isActiveAndEnabled) RefreshMenu(); }
 
-        /// <summary>Clears the quit flag and reconnects the enabled host during play.</summary>
+        /// <summary>Observes registry lifecycle changes and connects the enabled host during play.</summary>
         private void OnEnable()
         {
             _quitting = false;
-            if (Application.isPlaying) Reconnect();
+            BrickHost.CurrentChanged += Reconnect;
+            Reconnect();
         }
         /// <summary>Adds a Panel Renderer only when the host has no existing UI surface.</summary>
         private void Reset()
@@ -68,6 +69,7 @@ namespace Geurts.GameForge.UserInterface
         /// <summary>Releases the host's registry, view, input and surface bindings on disable.</summary>
         private void OnDisable()
         {
+            BrickHost.CurrentChanged -= Reconnect;
             if (_registry != null) _registry.Changed -= RegistryChanged;
             _registry = null;
             Release(); Status = "Host disabled.";

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.4
+
+- Reconnect the UI host and optional Settings screen on God registry events. The minimum God release is 0.49.0.
+
 ## 0.15.3
 
 - Index setting definitions once per external-conflict review and skip the snapshot when changes do not overlap.

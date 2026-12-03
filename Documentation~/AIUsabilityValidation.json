@@ -1,31 +1,18 @@
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.3",
+  "packageVersion": "0.15.4",
+  "testedSourceCommit": "8b09124e4687ae4bd5fe929af115ea8810087328",
   "unityVersion": "6000.6.10f1",
-  "commandmentsVersion": "0.81.42",
-  "commandmentsCommit": "1d1d8605faf4b6127dc631d8410eda1712264cbe",
-  "testedSourceCommit": "550b2892f2f5bb0074abbc56a804794067c1fe7d",
+  "commandmentsVersion": "0.81.82",
+  "commandmentsCommit": "e3d08319823ef1d1c9d1606926e49611369cd815",
+  "publicationReady": true,
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.userinterface",
       "source": "git",
-      "version": "0.15.3",
-      "commit": "550b2892f2f5bb0074abbc56a804794067c1fe7d",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#550b2892f2f5bb0074abbc56a804794067c1fe7d"
-    },
-    {
-      "packageId": "com.geurts.gameforge.objectpooling",
-      "source": "git",
-      "version": "0.8.9",
-      "commit": "52ab43ae347b3b78e7f8a50af67648c23302b0c4",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#52ab43ae347b3b78e7f8a50af67648c23302b0c4"
-    },
-    {
-      "packageId": "com.geurts.gameforge.god",
-      "source": "git",
-      "version": "0.48.6",
-      "commit": "b0511f09c7a174bd1ab3344a95ece52ab4df9047",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b0511f09c7a174bd1ab3344a95ece52ab4df9047"
+      "version": "0.15.4",
+      "commit": "8b09124e4687ae4bd5fe929af115ea8810087328",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#8b09124e4687ae4bd5fe929af115ea8810087328"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -33,9 +20,29 @@
       "version": "0.6.3",
       "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "source": "git",
+      "version": "0.49.0",
+      "commit": "93f20e354820331be2a2670d1f32f17609ece239",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#93f20e354820331be2a2670d1f32f17609ece239"
+    },
+    {
+      "packageId": "com.geurts.gameforge.objectpooling",
+      "source": "git",
+      "version": "0.8.9",
+      "commit": "52ab43ae347b3b78e7f8a50af67648c23302b0c4",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#52ab43ae347b3b78e7f8a50af67648c23302b0c4"
     }
   ],
-  "passed": 40,
+  "localDependencyProfile": {
+    "com.rlabrecque.steamworks.net": "2025.165.1-geurts.1",
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 53,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -45,12 +52,9 @@
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisposingSettingsBeneathAnotherPopupPreservesTheOtherOwner",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.NativeFileDialogStructureHasCorrectWindowsSize",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.OpenScreenTracksProviderMembershipWithoutReopening",
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.SceneSettingsConnectionFollowsRegistryAndProviderEvents",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.TwoViewsHydrateSilentlyAndShareOneDraft",
     "Geurts.GameForge.Examples.Tests.UiIntegrationRecipeTests.ActionNavigatesAndDisposeReleasesOnlyOwnedViews",
-    "Geurts.GameForge.UserInterface.Validation.SettingsMergeCost.ConflictRowsKeepLabelsAndUnknownIdentityFallback",
-    "Geurts.GameForge.UserInterface.Validation.SettingsMergeCost.CountWarmDialogWork(0)",
-    "Geurts.GameForge.UserInterface.Validation.SettingsMergeCost.CountWarmDialogWork(1)",
-    "Geurts.GameForge.UserInterface.Validation.SettingsMergeCost.CountWarmDialogWork(64)",
     "Geurts.GameForge.UserInterface.Tests.AppearanceTests.AppearanceOnlyOffersApprovedUniqueLabelsAndNoApplyAction",
     "Geurts.GameForge.UserInterface.Tests.AppearanceTests.ApprovedFontSavesOnlyItsIdAndRemovedAssetFallsBack",
     "Geurts.GameForge.UserInterface.Tests.AppearanceTests.ChoiceSavesImmediatelyAndPreservesEnvelopeAndDeveloperAsset",
@@ -78,7 +82,23 @@
     "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ReplaceAtDepthLimitCommitsNewViewAndReleasesRetiredViewsOnce",
     "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ReplaceFailurePreservesScreenHistoryPopupAndBindings",
     "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ReplaceReleaseFailureKeepsNewViewUsableAndCleansOtherViews",
-    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ScreensPreserveHistoryAndPopupKeepsUnderlyingViewVisible"
+    "Geurts.GameForge.UserInterface.Tests.NavigatorTests.ScreensPreserveHistoryAndPopupKeepsUnderlyingViewVisible",
+    "Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.DeferredPanelHookupDoesNotTakeExistingSelectionOrSurviveRelease",
+    "Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.InitialFocusConnectsWhenNativePanelHandlerAppearsLater",
+    "Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.RemovingPausedSourceBalancesItsOriginalCloseActionOnce",
+    "Geurts.GameForge.UserInterface.Tests.HostRefreshPlayModeTests.SourceRefreshPreservesHistoryPausePopupAndEmptyNavigation",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.DeferredFocusCallbackCanOpenAnotherPopupWithoutLosingItsFocusWork",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.DeferredFocusCallbackCanYieldToIndependentUi",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.DisposingRestoresOutsideFocusAndReleasedBindingsCannotRun",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.InitialFocusCallbackCanReturnToTheOriginalIndependentControl",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.InitialFocusRetryDoesNotReclaimOutsideFocusAfterAUserChoiceOrDisposal",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.PausedPopupCyclesTabAndRestoresScreenFocusOnCancel",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.PopupTabHonoursExplicitOrderAndSkipsUnavailableControls",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.PopupTabTraversesCompositeSlidersAndKeepsNumericInputEditable",
+    "Geurts.GameForge.UserInterface.Tests.NavigatorPlayModeTests.ToggleAndSliderBindingsStopIndependentlyWhenDisposed",
+    "Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests.DisablingHostRemovesOwnedUiAndReloadSubscription",
+    "Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests.NativeReloadPreservesNavigationAndDoesNotRepeatPauseActions",
+    "Geurts.GameForge.UserInterface.Tests.PanelRendererPlayModeTests.RepeatedBindingDoesNotDuplicateCallbacksOrOwnedViews"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -97,11 +117,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "550b2892f2f5bb0074abbc56a804794067c1fe7d",
+    "testedSourceCommit": "8b09124e4687ae4bd5fe929af115ea8810087328",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 2013,
-    "sourceCount": 1624,
+    "verifiedInputCount": 2015,
+    "sourceCount": 1626,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -312,7 +332,7 @@
       },
       {
         "assembly": "Geurts.GameForge.God.Editor",
-        "sourceCount": 76,
+        "sourceCount": 79,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [
           "-warn:0"
@@ -456,7 +476,7 @@
       },
       {
         "assembly": "Geurts.GameForge.UI.NativeValidation",
-        "sourceCount": 5,
+        "sourceCount": 4,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -487,71 +507,19 @@
       }
     ]
   },
-  "publicationReady": true,
-  "externalMergeObservation": {
-    "baselineSourceCommit": "194aaaccc08629ef4de4a85cb6f0802d2a66a042",
-    "testedSourceCommit": "550b2892f2f5bb0074abbc56a804794067c1fe7d",
-    "scope": "Identical nonvisual benchmark tests on the released and candidate packages in separate Unity Editor fixtures. The owning external-merge row callback builds a detached UI Toolkit tree against an immutable Settings fixture with 128 definitions. The fixture materializes each snapshot. Each sample warmed twice, then recorded current-thread managed allocation events and actual Settings snapshot calls across two builds.",
-    "settingsPerSnapshot": 128,
-    "buildsPerSample": 2,
-    "cases": [
-      {
-        "conflictRows": 0,
-        "baseline": {
-          "snapshotReads": 0,
-          "allocationEvents": 60,
-          "controlEvents": 1
-        },
-        "candidate": {
-          "snapshotReads": 0,
-          "allocationEvents": 60,
-          "controlEvents": 1
-        }
-      },
-      {
-        "conflictRows": 1,
-        "baseline": {
-          "snapshotReads": 2,
-          "allocationEvents": 494,
-          "controlEvents": 1
-        },
-        "candidate": {
-          "snapshotReads": 2,
-          "allocationEvents": 494,
-          "controlEvents": 1
-        }
-      },
-      {
-        "conflictRows": 64,
-        "baseline": {
-          "snapshotReads": 128,
-          "allocationEvents": 28224,
-          "controlEvents": 1
-        },
-        "candidate": {
-          "snapshotReads": 2,
-          "allocationEvents": 11596,
-          "controlEvents": 1
-        }
-      }
-    ],
-    "matchedChecks": [
-      "first matching label",
-      "ordinal unknown-id fallback",
-      "choice order",
-      "disabled initial custom value",
-      "explicit staging boundary"
-    ]
-  },
   "summaryAudit": {
     "sourceFiles": 82,
-    "catalogueSummaryGapsClosed": 189,
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.15.2.json",
-  "scope": "Focused Windows Unity Editor tests for Settings conflict rows, control binding, navigation, appearance and the owning integration recipe. Uses local licensed dependencies and prepared Unity packages.",
+  "registryLifecycle": {
+    "baselineCommit": "85bdab1e152eb05cb7458c1ab9d871bc50572edf",
+    "removedFrameCallbacks": 1,
+    "scope": "An isolated Play Mode lifecycle test uses the exact God registry, native Panel Renderer and an injected optional Settings capability. It checks startup, provider withdrawal beneath another popup, retained provider-owned draft, immediate registry replacement, reattachment and disable cleanup. The Play Mode suite also checks native surface reload and host navigation.",
+    "editorTestCount": 37,
+    "playModeTestCount": 16
+  },
   "unverified": [
-    "The optional native Settings authoring fixture, a new Windows player, physical input, rendering/device evidence and consumer adoption were outside this focused qualification."
+    "Consumer frame time, live package adoption, physical input, standalone player, and use of an actual installed Settings provider were outside the fixture."
   ]
 }
