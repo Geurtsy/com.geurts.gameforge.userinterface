@@ -1,18 +1,18 @@
 {
   "packageId": "com.geurts.gameforge.userinterface",
-  "packageVersion": "0.15.4",
-  "testedSourceCommit": "8b09124e4687ae4bd5fe929af115ea8810087328",
+  "packageVersion": "0.15.5",
+  "testedSourceCommit": "153934e298319f60594c7ac3c7fa08fc8e35f8c1",
   "unityVersion": "6000.6.10f1",
-  "commandmentsVersion": "0.81.82",
-  "commandmentsCommit": "e3d08319823ef1d1c9d1606926e49611369cd815",
+  "commandmentsVersion": "0.81.95",
+  "commandmentsCommit": "7035ae3e5fa95d90abefadbdbc22925f8f1d020e",
   "publicationReady": true,
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.userinterface",
       "source": "git",
-      "version": "0.15.4",
-      "commit": "8b09124e4687ae4bd5fe929af115ea8810087328",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#8b09124e4687ae4bd5fe929af115ea8810087328"
+      "version": "0.15.5",
+      "commit": "153934e298319f60594c7ac3c7fa08fc8e35f8c1",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#153934e298319f60594c7ac3c7fa08fc8e35f8c1"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -24,9 +24,9 @@
     {
       "packageId": "com.geurts.gameforge.god",
       "source": "git",
-      "version": "0.49.0",
-      "commit": "93f20e354820331be2a2670d1f32f17609ece239",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#93f20e354820331be2a2670d1f32f17609ece239"
+      "version": "0.50.0",
+      "commit": "75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#75acf7bded1e21749c9d7c2cf7c5bcfb96f58937"
     },
     {
       "packageId": "com.geurts.gameforge.objectpooling",
@@ -42,7 +42,7 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 53,
+  "passed": 54,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -50,6 +50,7 @@
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DismissRequestPreservesCallerUntilDecision",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisplayDismissalNeverMeansKeep",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.DisposingSettingsBeneathAnotherPopupPreservesTheOtherOwner",
+    "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.GeneratedRowsShareOneSnapshotPerNotification",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.NativeFileDialogStructureHasCorrectWindowsSize",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.OpenScreenTracksProviderMembershipWithoutReopening",
     "Geurts.GameForge.UserInterface.Tests.UiSettingsBindingTests.SceneSettingsConnectionFollowsRegistryAndProviderEvents",
@@ -117,7 +118,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "8b09124e4687ae4bd5fe929af115ea8810087328",
+    "testedSourceCommit": "153934e298319f60594c7ac3c7fa08fc8e35f8c1",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 2015,
@@ -512,12 +513,13 @@
     "missingSummaries": 0,
     "syntaxErrors": 0
   },
-  "registryLifecycle": {
-    "baselineCommit": "85bdab1e152eb05cb7458c1ab9d871bc50572edf",
-    "removedFrameCallbacks": 1,
-    "scope": "An isolated Play Mode lifecycle test uses the exact God registry, native Panel Renderer and an injected optional Settings capability. It checks startup, provider withdrawal beneath another popup, retained provider-owned draft, immediate registry replacement, reattachment and disable cleanup. The Play Mode suite also checks native surface reload and host navigation.",
-    "editorTestCount": 37,
-    "playModeTestCount": 16
+  "settingsScreenRefresh": {
+    "baselineCommit": "2953cf60f067390f2f56e69b8ec856d946969530",
+    "fixtureDefinitions": 128,
+    "materializedRows": 32,
+    "snapshotsPerStageNotification": 1,
+    "snapshotsPerCancelNotification": 1,
+    "scope": "A detached native UI Toolkit tree opens through ScreenNavigator and materializes rows through the ListView callbacks. The fixture counts settings reads during Stage and Cancel notifications. It verifies retained controls, draft hydration, cancellation and no additional staged edits. A separate existing test covers standalone bindings."
   },
   "unverified": [
     "Consumer frame time, live package adoption, physical input, standalone player, and use of an actual installed Settings provider were outside the fixture."
